@@ -429,7 +429,7 @@
         if (Math.abs(d) < 0.5) { return; }
         el.animate(
           [{ transform: "translateY(" + d + "px)" }, { transform: "none" }],
-          { duration: 280, easing: EASE }
+          { duration: 170, easing: EASE }
         );
       };
       cols.forEach(function (el, i) { slide(el, dCol[i]); });
@@ -440,11 +440,14 @@
       if (c.open) {
         c.items.filter(function (li) {
           return !li.hidden && was.indexOf(li) === -1;
-        }).forEach(function (li, i) {
-          /* Opacity only. The column they sit in is already sliding, and a
-             translate of their own on top of it read as two motions. */
+        }).forEach(function (li) {
+          /* Opacity only, all together. The column they sit in is already
+             sliding, and a translate of their own on top of it read as two
+             motions; a stagger on top of that stretched one toggle to
+             nearly half a second, which is where "laggy" comes from even
+             when no frame is late. */
           li.animate([{ opacity: 0 }, { opacity: 1 }],
-            { duration: 220, delay: 60 + Math.min(i, 4) * 35, easing: EASE, fill: "backwards" });
+            { duration: 150, easing: EASE, fill: "backwards" });
         });
       }
     }

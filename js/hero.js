@@ -22,7 +22,13 @@
     function layout() {
       var box = cv.parentNode;
       var cssW = box.clientWidth, cssH = box.clientHeight;
-      dpr = Math.min(2, window.devicePixelRatio || 1);
+      /* Deliberately 1, not the device's ratio. This is a dot-matrix
+         backdrop sitting under a scrim and the name; at 2x it is four
+         times the pixels to rasterize and upload, fifteen times a second,
+         for detail that the scrim over it hides. Everything else on the
+         page still renders at the device's own ratio - this is one canvas,
+         not the site. */
+      dpr = 1;
       cv.width = Math.round(cssW * dpr);
       cv.height = Math.round(cssH * dpr);
       cv.style.width = cssW + "px";

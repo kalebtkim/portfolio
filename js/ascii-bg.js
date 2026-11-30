@@ -100,8 +100,46 @@ window.initAsciiBackground = function () {
     }
   }
 
+  /* The tiles used to be colour-corrected by CSS, which meant the browser
+     held a render surface for every one of them and ran the correction
+     over the whole tile again on each repaint. The correction does not
+     depend on the frame, only on the palette, so it is done once per piece
+     here and the fill colours come out already corrected - same pixels,
+     no surfaces, nothing per frame. These are the two functions the
+     stylesheet used to apply, in the order it applied them: saturate then
+     brightness, each clamped, both in sRGB as CSS filters are. */
+  var SAT = 1.9, BRIGHT = 1.22;
+
+  function correct(hex) {
+    var n = parseInt(hex.slice(1), 16);
+    var c = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    var L = [0.213, 0.715, 0.072];                 /* luminance weights */
+    var out = c.map(function (_, i) {
+      var v = 0;
+      for (var j = 0; j < 3; j++) {
+        v += (L[j] + (i === j ? SAT : 0) - L[j] * SAT) * c[j];
+      }
+      return Math.max(0, Math.min(255, Math.round(
+        Math.max(0, Math.min(255, v)) * BRIGHT)));
+    });
+    return "#" + out.map(function (v) {
+      return (v < 16 ? "0" : "") + v.toString(16);
+    }).join("");
+  }
+
+  var corrected = [];
+  function palette(meta) {
+    for (var i = 0; i < corrected.length; i++) {
+      if (corrected[i].of === meta.palette) { return corrected[i].use; }
+    }
+    var use = meta.palette.map(correct);
+    corrected.push({ of: meta.palette, use: use });
+    return use;
+  }
+
   function paint(tile, t) {
     var m = tile.meta, ctx = tile.ctx, fr = tile.frame(t), last = null;
+    var pal = palette(m);
     ctx.clearRect(0, 0, tile.cv.width, tile.cv.height);
     for (var r = 0; r < m.rows; r++) {
       var y = r * CELL + CELL / 2;
@@ -110,7 +148,7 @@ window.initAsciiBackground = function () {
         var ch = fr.ch[i];
         if (!ch || ch === " ") { continue; }
         var ci = parseInt(fr.co[i], 16);
-        var col = m.palette[isNaN(ci) ? 0 : ci] || m.palette[0];
+        var col = pal[isNaN(ci) ? 0 : ci] || pal[0];
         if (col !== last) { ctx.fillStyle = col; last = col; }
         ctx.fillText(ch, x * CELL + CELL / 2, y);
       }

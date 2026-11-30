@@ -573,9 +573,14 @@
   .bgtile {
     position: absolute; display: block; height: auto;
     min-width: 290px; transform: translateY(-50%);
-    /* saturate, so the syntax colours in the pieces carry at this size
-       instead of greying out as they fade */
-    filter: blur(0.2px) saturate(1.9) brightness(1.22);
+    /* No filter. The colours the pieces ship with grey out at this size,
+       so they are saturated and lifted - but in the canvas, when the
+       palette is first read, rather than here: a filter on this element
+       makes the browser keep a render surface for every tile and redo the
+       work on each repaint, for a correction that never changes. There was
+       also a blur(0.2px) in the chain, sub-pixel and so invisible (a diff
+       puts it at 12/255 over one percent of the tile) but a convolution
+       all the same. See correct() in js/ascii-bg.js. */
   }
   @media (prefers-reduced-motion: reduce) { .bgtile { opacity: 0.12 !important; } }
 
