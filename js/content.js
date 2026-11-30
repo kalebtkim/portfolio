@@ -61,7 +61,7 @@ window.SITE = {
       from: "Aug 2026", to: "May 2030", mark: "img/tamu.png", glow: "#8c1d1d" },
     { school: "Martin High School",
       line: "STEM Academy, Engineering and Computer Science",
-      from: "Aug 2022", to: "May 2026", mark: "img/mhs.png", glow: "#e4002b" },
+      from: "Aug 2022", to: "May 2026", mark: "img/mhs.png", glow: "#000000" },
     { school: "University of Texas at Arlington",
       line: "Summer Dual Enrollment",
       from: "Jun 2025", to: "Aug 2025", mark: "img/uta.png", glow: "#0064b1" },
@@ -81,17 +81,14 @@ window.SITE = {
       from: "Sep 2025", to: "Aug 2026", mark: "img/lockheed.png", glow: "#1b75bb",
       note: "157 defects resolved across C/C++ systems and requirements, F-35." },
     { org: "NCESSE", role: "Student Researcher",
-      from: "Aug 2023", to: "Nov 2024", mark: "img/ncesse.png", glow: "#4f9e6a",
+      from: "Aug 2023", to: "Nov 2024", mark: "img/ncesse.png", glow: "#565b58",
       note: "Microgravity experiment flown to the ISS." },
     { org: "FRC Robotics Team 3676", role: "Engineering Officer",
-      from: "2024", to: "2025", mark: "img/first.png", glow: "#ed1c24",
+      from: "2024", to: "2025", mark: "img/first.png", glow: "#000000",
       note: "CNC machining, milling and CAD design." },
     { org: "AVR Drones", role: "Engineering Officer",
       from: "2024", to: "2025", mark: "img/avr.png", glow: "#1c9ad6",
-      note: "UAV CAD design." },
-    { org: "MHS Research Journal Website Club", role: "Design",
-      from: "", to: "", mark: "img/rjc.svg", glow: "#9b7ddb",
-      note: "UI/UX and graphic design." }
+      note: "UAV CAD design." }
   ],
 
   /* NOTES  newest first. Each one is { title, date, body }; body takes

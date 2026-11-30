@@ -137,8 +137,16 @@
       if (stated) {
         var m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(stated.trim());
         if (m) {
-          img.style.setProperty("--glow",
-            lift(parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)));
+          var cr = parseInt(m[1], 16), cg = parseInt(m[2], 16), cb = parseInt(m[3], 16);
+          var hi = Math.max(cr, cg, cb), lo = Math.min(cr, cg, cb);
+          /* lift() keeps only the hue and forces a vivid version of it, which
+             is right for a brand colour and wrong for a grey: black has no
+             hue to keep and would come back a saturated red. Anything this
+             close to neutral is taken as stated, so a black glow reads as a
+             dark halo rather than a coloured one. */
+          img.style.setProperty("--glow", hi - lo < 34
+            ? "rgba(" + cr + "," + cg + "," + cb + ",0.5)"
+            : lift(cr, cg, cb));
           return;
         }
       }

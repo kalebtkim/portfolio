@@ -1,9 +1,9 @@
 :root {
-    --bg: #090c18;   /* the piece's own ground, so the page continues it */
+    --bg: #0b0812;   /* the piece's own ground, so the page continues it */
     --fg: #ffffff;
     --bright: #ffffff;
     --accent: #f38020;
-    --seam: #090c18;   /* the art hands off to the same colour it sits on */
+    --seam: #0b0812;   /* the art hands off to the same colour it sits on */
     /* Type scales on this rather than on vw alone. A phone on its side is
        wide and short, so vw says "plenty of room" while the screen is 390px
        tall; taking the smaller of the two means one rule covers portrait,
@@ -129,7 +129,7 @@
   .art {
     position: absolute; inset: 0; display: block; width: 100%; height: 100%;
     font-family: var(--mono);
-    filter: blur(1.5px) brightness(1.15) contrast(1.12) saturate(calc(1.4 * var(--vibrance-bg)));
+    filter: blur(3.2px) brightness(1.12) contrast(1.1) saturate(calc(1.4 * var(--vibrance-bg)));
   }
   .hero::after {
     content: ""; position: absolute; inset: 0; pointer-events: none;
@@ -137,22 +137,22 @@
        middle so the peaks and the lake read, then settles into the page
        colour */
     background: linear-gradient(to bottom,
-      rgba(9, 12, 24, 0.52) 0%,
-      rgba(9, 12, 24, 0.44) 22%,
-      rgba(9, 12, 24, 0.30) 36%,
-      rgba(9, 12, 24, 0) 50%,
-      rgba(9, 12, 24, 0.000) 56.0%,
-      rgba(9, 12, 24, 0.023) 60.0%,
-      rgba(9, 12, 24, 0.087) 64.0%,
-      rgba(9, 12, 24, 0.183) 68.0%,
-      rgba(9, 12, 24, 0.301) 72.0%,
-      rgba(9, 12, 24, 0.432) 76.0%,
-      rgba(9, 12, 24, 0.568) 80.0%,
-      rgba(9, 12, 24, 0.699) 84.0%,
-      rgba(9, 12, 24, 0.817) 88.0%,
-      rgba(9, 12, 24, 0.913) 92.0%,
-      rgba(9, 12, 24, 0.977) 96.0%,
-      rgba(9, 12, 24, 1.000) 100.0%,
+      rgba(11, 8, 18, 0.52) 0%,
+      rgba(11, 8, 18, 0.44) 22%,
+      rgba(11, 8, 18, 0.30) 36%,
+      rgba(11, 8, 18, 0) 50%,
+      rgba(11, 8, 18, 0.000) 56.0%,
+      rgba(11, 8, 18, 0.023) 60.0%,
+      rgba(11, 8, 18, 0.087) 64.0%,
+      rgba(11, 8, 18, 0.183) 68.0%,
+      rgba(11, 8, 18, 0.301) 72.0%,
+      rgba(11, 8, 18, 0.432) 76.0%,
+      rgba(11, 8, 18, 0.568) 80.0%,
+      rgba(11, 8, 18, 0.699) 84.0%,
+      rgba(11, 8, 18, 0.817) 88.0%,
+      rgba(11, 8, 18, 0.913) 92.0%,
+      rgba(11, 8, 18, 0.977) 96.0%,
+      rgba(11, 8, 18, 1.000) 100.0%,
       var(--seam) 100%);
   }
 
@@ -172,6 +172,7 @@
      now about half the page, and a viewport-based size overran it. cqw
      keeps the longest line fitting whatever the column turns out to be. */
   .intro-text { position: relative; container-type: inline-size; }
+  /* no pool behind the type: the halos below carry it on their own */
   /* lines stop well short of the column edge rather than running across it */
   .summary { max-width: 520px; }
   /* A pool of the art itself, blurred and dimmed, rather than a panel laid
@@ -185,7 +186,6 @@
      blur itself ramps: about 10px at the rim, about 28px in the middle.
      The two brightness factors multiply to roughly the 0.5 a single layer
      was doing. */
-  .intro-text::before,
   .hero .decks .card::before {
     content: ""; position: absolute; z-index: -2; pointer-events: none;
     inset: -13% -9% -15% -8%;
@@ -204,7 +204,6 @@
       linear-gradient(180deg, transparent 0, #000 13%, #000 87%, transparent 100%);
     mask-composite: intersect;
   }
-  .intro-text::after,
   .hero .decks .card::after {
     content: ""; position: absolute; z-index: -1; pointer-events: none;
     inset: -7% -5% -8% -4%;
@@ -247,9 +246,9 @@
     text-shadow:
       0 0 1px #0e0e0f, 0 0 2px #0e0e0f, 0 0 4px #0e0e0f,
       0 0 6px #0e0e0f, 0 0 9px #0e0e0f, 0 0 13px #0e0e0f,
-      0 0 20px rgba(9, 12, 24, 0.99),
-      0 0 40px rgba(9, 12, 24, 0.96),
-      0 0 84px rgba(9, 12, 24, 0.88);
+      0 0 20px rgba(11, 8, 18, 0.99),
+      0 0 40px rgba(11, 8, 18, 0.96),
+      0 0 84px rgba(11, 8, 18, 0.88);
   }
 
   /* small type needs air: a touch more tracking and leading than the body,
@@ -367,7 +366,7 @@
     .hero { min-height: clamp(420px, 70vh, 620px); }
     /* the sun lands directly behind the text once the art is cropped this
        narrow, so the art itself is dimmed rather than only veiled */
-    .art { filter: blur(2px) brightness(0.92) contrast(1.08) saturate(calc(1.3 * var(--vibrance-bg))); }
+    .art { filter: blur(3.6px) brightness(0.92) contrast(1.06) saturate(calc(1.3 * var(--vibrance-bg))); }
     .summary { max-width: none; }
     /* the wide offset would drop the text onto the sun on a phone */
     .intro { padding-top: clamp(92px, 15vh, 150px); }
@@ -375,22 +374,22 @@
        band is darkened harder to keep the text readable */
     .hero::after {
       background: linear-gradient(to bottom,
-        rgba(9, 12, 24, 0.80) 0%,
-        rgba(9, 12, 24, 0.72) 30%,
-        rgba(9, 12, 24, 0.52) 46%,
-        rgba(9, 12, 24, 0.22) 58%,
-        rgba(9, 12, 24, 0.000) 66.0%,
-        rgba(9, 12, 24, 0.023) 69.1%,
-        rgba(9, 12, 24, 0.087) 72.2%,
-        rgba(9, 12, 24, 0.183) 75.3%,
-        rgba(9, 12, 24, 0.301) 78.4%,
-        rgba(9, 12, 24, 0.432) 81.5%,
-        rgba(9, 12, 24, 0.568) 84.5%,
-        rgba(9, 12, 24, 0.699) 87.6%,
-        rgba(9, 12, 24, 0.817) 90.7%,
-        rgba(9, 12, 24, 0.913) 93.8%,
-        rgba(9, 12, 24, 0.977) 96.9%,
-        rgba(9, 12, 24, 1.000) 100.0%,
+        rgba(11, 8, 18, 0.80) 0%,
+        rgba(11, 8, 18, 0.72) 30%,
+        rgba(11, 8, 18, 0.52) 46%,
+        rgba(11, 8, 18, 0.22) 58%,
+        rgba(11, 8, 18, 0.000) 66.0%,
+        rgba(11, 8, 18, 0.023) 69.1%,
+        rgba(11, 8, 18, 0.087) 72.2%,
+        rgba(11, 8, 18, 0.183) 75.3%,
+        rgba(11, 8, 18, 0.301) 78.4%,
+        rgba(11, 8, 18, 0.432) 81.5%,
+        rgba(11, 8, 18, 0.568) 84.5%,
+        rgba(11, 8, 18, 0.699) 87.6%,
+        rgba(11, 8, 18, 0.817) 90.7%,
+        rgba(11, 8, 18, 0.913) 93.8%,
+        rgba(11, 8, 18, 0.977) 96.9%,
+        rgba(11, 8, 18, 1.000) 100.0%,
         var(--seam) 100%);
     }
   }
@@ -494,7 +493,15 @@
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
     margin-top: var(--stack-gap);
   }
-  .hist-col { display: flex; flex-direction: column; }
+  /* No pane under these two. They keep their rules and their rows but not
+     the glass, so they sit on the page rather than on a card. */
+  .hist-col {
+    display: flex; flex-direction: column;
+    background: none; box-shadow: none; border-radius: 0;
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+  }
+  .hist-col .card-h { padding-left: 0; padding-right: 0; }
+  .hist-list li { padding-left: 0; padding-right: 0; }
   .hist-list { list-style: none; margin: 0; padding: 0; overflow: hidden; }
   .hist-list li {
     display: grid; grid-template-columns: 34px minmax(0, 1fr) auto;
@@ -532,11 +539,14 @@
     mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 26px), transparent 100%);
   }
   .hist-col .more {
-    align-self: flex-start; margin: 10px 16px 12px; margin-top: auto;
-    font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
-    padding: 7px 14px; cursor: pointer;
-    background: none; border: 0; color: rgba(255, 255, 255, 0.78);
+    align-self: flex-start; margin: 12px 0 0; margin-top: auto;
+    font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase;
+    padding: 9px 0 2px; cursor: pointer;
+    background: none; box-shadow: none; border: 0; border-radius: 0;
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+    color: rgba(255, 255, 255, 0.6);
   }
+  .hist-col .more::after { display: none; }
   .hist-col .more:hover { color: #fff; }
 
   /* ====== projects ===================================================== */
@@ -658,8 +668,8 @@
   .contactbar .in {
     /* the cards sit inside .wrap's gutters, so the bar must too */
     max-width: calc(var(--measure) - 2 * var(--gutter));
-    margin: 0 auto; padding: 8px 10px;
-    display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap;
+    margin: 0 auto; padding: 9px 12px 9px 18px;
+    display: flex; align-items: center; gap: 8px 20px; flex-wrap: wrap;
   }
   .contactbar .lab {
     flex: 0 0 auto; padding-left: 8px;
@@ -671,8 +681,19 @@
      take the room the words need and no more. */
   .contactbar .items {
     display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    margin-left: auto; justify-content: flex-end;
   }
-  .contactbar .btn { min-width: 0; padding: 6px 11px; font-size: 11px; }
+  .contactbar .btn {
+    min-width: 0; padding: 7px 12px; font-size: 11px;
+    background: none; box-shadow: none;
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+    border: 1px solid rgba(255, 255, 255, 0.11); border-radius: 2px;
+    transition: border-color 160ms ease, background 160ms ease;
+  }
+  .contactbar .btn:hover {
+    border-color: rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.05);
+  }
   .contactbar .btn { padding: 5px 10px; }
 
   /* ====== cursor glow on interactive things ============================
