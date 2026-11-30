@@ -545,30 +545,31 @@
   }
 
   /* ====== the ascii layer behind the lower half ========================= */
-  /* Orderly rather than scattered: the tiles sit along one diagonal, each
-     overlapping the last, so the layer reads as one surface instead of
-     litter. Heavily blurred and far down in opacity, because this is
-     texture behind content and not a thing to look at. */
+  /* The field runs the whole length of the lower half, and the tiles are
+     placed down it by js/ascii-bg.js, which is the only thing that knows
+     how tall the page turned out to be. Everything positional lives there;
+     what is left here is how a tile looks once it has been placed.
+
+     The side edges are feathered so a tile running off one never shows a
+     cut edge. Top and bottom are left alone: the field is longer than the
+     window, and fading there would pulse as you scroll. */
   .bgfield {
     position: absolute; inset: 0; z-index: 0;
     overflow: hidden; pointer-events: none;
-    -webkit-mask-image: radial-gradient(118% 92% at 50% 48%,
-      #000 0, rgba(0, 0, 0, 0.72) 54%, transparent 100%);
-    mask-image: radial-gradient(118% 92% at 50% 48%,
-      #000 0, rgba(0, 0, 0, 0.72) 54%, transparent 100%);
+    -webkit-mask-image: linear-gradient(90deg,
+      transparent 0, #000 7%, #000 93%, transparent 100%);
+    mask-image: linear-gradient(90deg,
+      transparent 0, #000 7%, #000 93%, transparent 100%);
   }
+  /* top, left, width and opacity are all set per tile from script */
   .bgtile {
-    position: absolute; display: block;
-    width: clamp(360px, 44%, 720px); height: auto;
-    opacity: 0.46;
+    position: absolute; display: block; height: auto;
+    min-width: 290px; transform: translateY(-50%);
     /* saturate, so the syntax colours in the pieces carry at this size
        instead of greying out as they fade */
     filter: blur(0.2px) saturate(1.5) brightness(1.12);
   }
-  .bgtile-1 { left: 1%;  top: 6%; }
-  .bgtile-2 { left: 28%; top: 32%; opacity: 0.4; }
-  .bgtile-3 { left: 55%; top: 9%;  opacity: 0.34; }
-  @media (prefers-reduced-motion: reduce) { .bgtile { opacity: 0.1; } }
+  @media (prefers-reduced-motion: reduce) { .bgtile { opacity: 0.12 !important; } }
 
   /* ====== spotlight: one project, and what the notes amount to ========== */
   .spot {

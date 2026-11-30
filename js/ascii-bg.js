@@ -1,44 +1,86 @@
-/* Paints ascii-magic pieces as a background layer.
+/* Paints ascii-magic pieces as a background layer running the length of
+   the page.
 
-   These are decoration, not content, so the whole thing is built around
-   costing as little as possible:
+   The layout is worked out here rather than written down in CSS, because
+   how many tiles it takes to cover a page depends on how tall that page
+   turns out to be, and that is not known until it has been laid out. Tiles
+   are spaced down the field on a regular rhythm and alternate between a
+   left and a right band, with the piece, the exact offset, the width and
+   the opacity all jittered: regular enough not to read as litter, varied
+   enough not to read as wallpaper.
 
-   - a frame is only drawn when the layer is actually on screen, through an
-     IntersectionObserver, so scrolling past stops the work rather than
-     hiding it;
-   - every tile is driven from one timer rather than each keeping its own,
-     and that timer runs at a fraction of the pieces' native frame rates,
-     because at this blur nobody can see the difference;
-   - the blur and the opacity are CSS on the canvas, not per-pixel work;
-   - a tile whose piece failed to load is dropped rather than left blank.
+   These are decoration, so the whole thing is built around costing little:
 
-   Markup: <div class="bgfield" data-pieces="code-editor,file-tree"></div>
-   The names are the slugs; each needs its js/pieces/<slug>.js loaded. */
+   - each tile is watched on its own, and a tile that is not on screen is
+     not painted at all, so a long page costs no more per frame than a
+     short one;
+   - one timer drives every visible tile, at a fraction of the pieces' own
+     frame rates;
+   - the layer re-lays itself out when the page changes height, debounced,
+     and only when the change is big enough to call for another tile;
+   - reduced motion gets one still frame and no timer.
+
+   Markup: <div class="bgfield" data-pieces="a,b,c"></div> */
 window.initAsciiBackground = function () {
   "use strict";
 
   var FPS = 6;            /* the layer's own rate, well under the pieces' own */
   var CELL = 7;           /* px per character before CSS scales the tile */
+  var SPACING = 380;      /* roughly one tile per this many px of page */
+  var MAX = 18;
 
   var fields = document.querySelectorAll(".bgfield");
   if (!fields.length || !window.ASCII_KIT) { return; }
 
   var tiles = [];
+  var io = null;
+  var visible = 0;
 
-  Array.prototype.forEach.call(fields, function (field) {
-    var names = (field.getAttribute("data-pieces") || "").split(",");
-    names.forEach(function (raw, i) {
-      var slug = raw.trim();
-      if (!slug) { return; }
-      var piece = window["PIECE_" + slug.toUpperCase().replace(/-/g, "_")];
-      if (!piece) { return; }
+  function pieceFor(slug) {
+    return window["PIECE_" + String(slug).trim().toUpperCase().replace(/-/g, "_")];
+  }
 
+  function build(field) {
+    var names = (field.getAttribute("data-pieces") || "").split(",")
+      .map(function (n) { return n.trim(); })
+      .filter(function (n) { return n && pieceFor(n); });
+    if (!names.length) { return; }
+
+    var want = Math.max(2, Math.min(MAX, Math.round(field.offsetHeight / SPACING)));
+
+    /* a bag, reshuffled when it empties, so no piece repeats until every
+       one of them has had a turn */
+    var bag = [];
+    function nextName() {
+      if (!bag.length) {
+        bag = names.slice();
+        for (var i = bag.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = bag[i]; bag[i] = bag[j]; bag[j] = t;
+        }
+      }
+      return bag.pop();
+    }
+
+    for (var i = 0; i < want; i++) {
+      var piece = pieceFor(nextName());
       var meta = piece.meta;
+
       var cv = document.createElement("canvas");
-      cv.className = "bgtile bgtile-" + (i + 1);
+      cv.className = "bgtile";
       cv.setAttribute("aria-hidden", "true");
       cv.width = meta.cols * CELL;
       cv.height = meta.rows * CELL;
+
+      /* the rhythm: one band per tile down the field, sides alternating,
+         every value nudged off the grid by a little */
+      var band = (i + 0.5) / want;
+      var top = (band + (Math.random() - 0.5) * 0.5 / want) * 100;
+      var left = i % 2 ? 44 + Math.random() * 18 : 1 + Math.random() * 16;
+      cv.style.top = top.toFixed(2) + "%";
+      cv.style.left = left.toFixed(2) + "%";
+      cv.style.width = (34 + Math.random() * 14).toFixed(1) + "%";
+      cv.style.opacity = (0.3 + Math.random() * 0.17).toFixed(3);
       field.appendChild(cv);
 
       var ctx = cv.getContext("2d", { alpha: true });
@@ -52,20 +94,15 @@ window.initAsciiBackground = function () {
         meta: meta,
         ctx: ctx,
         cv: cv,
-        /* so the set does not march in lockstep */
-        offset: i * 3.7
+        on: false,
+        offset: Math.random() * 20
       });
-    });
-  });
-
-  if (!tiles.length) { return; }
+    }
+  }
 
   function paint(tile, t) {
-    var m = tile.meta, ctx = tile.ctx;
-    var fr = tile.frame(t);
+    var m = tile.meta, ctx = tile.ctx, fr = tile.frame(t), last = null;
     ctx.clearRect(0, 0, tile.cv.width, tile.cv.height);
-
-    var last = null;
     for (var r = 0; r < m.rows; r++) {
       var y = r * CELL + CELL / 2;
       for (var x = 0; x < m.cols; x++) {
@@ -86,19 +123,16 @@ window.initAsciiBackground = function () {
     if (!running) { return; }
     raf = window.requestAnimationFrame(loop);
     if (!t0) { t0 = now; }
-    var t = (now - t0) / 1000;
-    var s = Math.floor(t * FPS);
-    if (s === step) { return; }          /* one paint per layer frame */
+    var s = Math.floor(((now - t0) / 1000) * FPS);
+    if (s === step) { return; }
     step = s;
     for (var i = 0; i < tiles.length; i++) {
-      paint(tiles[i], s / FPS + tiles[i].offset);
+      if (tiles[i].on) { paint(tiles[i], s / FPS + tiles[i].offset); }
     }
   }
-
   function start() {
     if (running) { return; }
-    running = true;
-    t0 = 0;
+    running = true; t0 = 0;
     raf = window.requestAnimationFrame(loop);
   }
   function stop() {
@@ -106,22 +140,78 @@ window.initAsciiBackground = function () {
     if (raf) { window.cancelAnimationFrame(raf); raf = 0; }
   }
 
-  /* one still frame up front, so the layer is never empty before the
-     observer has had anything to say */
-  for (var i = 0; i < tiles.length; i++) { paint(tiles[i], tiles[i].offset); }
+  function watch() {
+    if (!window.IntersectionObserver) {
+      tiles.forEach(function (t) { t.on = true; });
+      visible = tiles.length;
+      start();
+      return;
+    }
+    io = new window.IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        var tile = null;
+        for (var i = 0; i < tiles.length; i++) {
+          if (tiles[i].cv === e.target) { tile = tiles[i]; break; }
+        }
+        if (!tile || tile.on === e.isIntersecting) { return; }
+        tile.on = e.isIntersecting;
+        visible += e.isIntersecting ? 1 : -1;
+        /* a tile coming into view gets a frame at once rather than waiting
+           for the next tick, so nothing scrolls into an empty rectangle */
+        if (e.isIntersecting) { paint(tile, tile.offset); }
+      });
+      if (visible > 0) { start(); } else { stop(); }
+    }, { rootMargin: "200px 0px" });
+    tiles.forEach(function (t) { io.observe(t.cv); });
+  }
 
-  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
-  if (reduced && reduced.matches) { return; }
+  function layout() {
+    if (io) { io.disconnect(); io = null; }
+    stop();
+    visible = 0;
+    tiles.forEach(function (t) { t.cv.remove(); });
+    tiles = [];
+    Array.prototype.forEach.call(fields, build);
+    tiles.forEach(function (t) { paint(t, t.offset); });
 
-  if (!window.IntersectionObserver) { start(); return; }
-  var seen = 0;
-  var io = new window.IntersectionObserver(function (entries) {
-    entries.forEach(function (e) { seen += e.isIntersecting ? 1 : -1; });
-    if (seen > 0) { start(); } else { stop(); }
-  }, { rootMargin: "120px" });
-  Array.prototype.forEach.call(fields, function (f) { io.observe(f); });
+    var reduced = window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (reduced && reduced.matches) { return; }
+    watch();
+  }
+
+  function wanted() {
+    var n = 0;
+    Array.prototype.forEach.call(fields, function (f) {
+      n += Math.max(2, Math.min(MAX, Math.round(f.offsetHeight / SPACING)));
+    });
+    return n;
+  }
+
+  layout();
+  var lastWant = wanted();
+
+  /* The page grows when a see-more opens and shrinks when it closes, and a
+     taller page wants more tiles. Relaid out only when the count would
+     actually change, so a few pixels of reflow does not reshuffle the whole
+     layer under the reader. */
+  var queued = false;
+  function maybeRelayout() {
+    if (queued) { return; }
+    queued = true;
+    window.setTimeout(function () {
+      queued = false;
+      var w = wanted();
+      if (w !== lastWant) { lastWant = w; layout(); }
+    }, 260);
+  }
+  window.addEventListener("resize", maybeRelayout, { passive: true });
+  if (window.ResizeObserver) {
+    var ro = new window.ResizeObserver(maybeRelayout);
+    Array.prototype.forEach.call(fields, function (f) { ro.observe(f); });
+  }
 
   document.addEventListener("visibilitychange", function () {
-    if (document.hidden) { stop(); } else if (seen > 0) { start(); }
+    if (document.hidden) { stop(); } else if (visible > 0) { start(); }
   });
 };
