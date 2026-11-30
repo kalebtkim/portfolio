@@ -1,13 +1,13 @@
 /* Draws the hero piece onto a canvas and animates it.
 
-   The piece (js/cloud-sea.js) hands back a grid of characters plus one palette
-   index per cell. Each row is drawn as runs of same-coloured characters, which
-   keeps it to a few thousand fillText calls a frame instead of 20,000.
+   The piece (js/alpine-dawn.js) hands back a grid of characters plus one
+   palette index per cell, which this draws onto the canvas one cell at a
+   time at 15fps, pausing whenever the canvas is off screen.
 
    Swap pieces by dropping another file from ascii.rest in alongside this one
    and pointing PIECE at its global. */
 (function () {
-  var PIECE = window.CLOUD_SEA;
+  var PIECE = window.ALPINE_DAWN;
 
   window.initHeroArt = function () {
     var cv = document.getElementById("hero-art");
@@ -33,7 +33,7 @@
       cell = Math.max(cssW / W, cssH / H);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.textBaseline = "middle";
-      ctx.textAlign = "left";
+      ctx.textAlign = "center";
       ctx.font = Math.round(cell * 1.9) + "px " + getComputedStyle(cv).fontFamily;
       // Hold the sun (col 150) in frame when the width overflows. On a
       // phone the crop is tight enough that the sun lands right behind the
@@ -57,15 +57,19 @@
       for (var r = 0; r < H; r++) {
         var y = oy + (r + 0.5) * cell;
         if (y < -cell || y > cv.height / dpr + cell) { continue; }
-        var line = rows[r], x = 0;
-        while (x < W) {
-          var i = r * W + x;
-          if (line[x] === " ") { x++; continue; }
-          var c = color[i], run = x, s = "";
-          while (run < W && line[run] !== " " && color[r * W + run] === c) { s += line[run]; run++; }
-          ctx.fillStyle = meta.palette[c];
-          ctx.fillText(s, ox + x * cell, y);
-          x = run;
+        var line = rows[r], last = -1;
+        for (var x = 0; x < W; x++) {
+          var ch = line[x];
+          if (ch === " ") { continue; }
+          var c = color[r * W + x];
+          if (c !== last) { ctx.fillStyle = meta.palette[c]; last = c; }
+          // One cell at a time, centred on it. A run drawn as a single
+          // string let the font set the spacing inside it, so the dots
+          // drifted off the grid by whatever the glyph advance happened to
+          // be. A heavy blur hid that; a light one does not. Measured the
+          // same speed as the batched version and as a glyph atlas, so the
+          // straightforward one wins.
+          ctx.fillText(ch, ox + (x + 0.5) * cell, y);
         }
       }
     }
