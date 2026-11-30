@@ -66,7 +66,23 @@
     -webkit-font-smoothing: antialiased;
   }
   h1, p { margin: 0; }
-  html { scroll-behavior: smooth; }
+  html {
+    scroll-behavior: smooth;
+    /* Firefox takes these two and nothing else */
+    scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+    scrollbar-width: thin;
+  }
+  /* WebKit wants the parts spelled out. The track is left clear so the bar
+     does not draw a grey channel down the side of the art. */
+  ::-webkit-scrollbar { width: 11px; height: 11px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.18);
+    border: 3px solid transparent; background-clip: padding-box;
+    border-radius: 6px;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.34); background-clip: padding-box; }
+  ::-webkit-scrollbar-corner { background: transparent; }
   /* no fixed bar overhead now: just a little air above whatever you jump to */
   #projects, .proj-list .card, #top, #reach { scroll-margin-top: calc(var(--bar-h) + 14px); }
 
@@ -165,7 +181,7 @@
     padding: clamp(74px, 15vh, 172px) var(--gutter)
              calc(var(--stack-gap) * 1.0) var(--gutter);
     display: grid; align-items: stretch; gap: clamp(26px, 3.4vw, 52px);
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
   }
   /* The name is sized against THIS column, not the window: the column is
      now about half the page, and a viewport-based size overran it. cqw
@@ -248,7 +264,7 @@
     align-self: flex-start; margin: 9px 0 0; padding: 0;
     font: inherit; font-size: 11px; letter-spacing: 0.14em;
     text-transform: uppercase; cursor: pointer;
-    background: none; border: 0; color: rgba(255, 255, 255, 0.72);
+    background: none; border: 0; color: rgba(255, 255, 255, 0.88);
     text-shadow: 0 1px 5px rgba(0, 0, 0, 0.9);
   }
   .hist-col .more:hover { color: #fff; }
@@ -402,6 +418,7 @@
      the page colour, which is the piece's own ground. */
   .lower > .wrap { position: relative; z-index: 1; flex: 1 0 auto; }
   .wrap {
+    position: relative; z-index: 1;
     container-type: inline-size;
     /* width before max-width: this is a column flex item, and the auto
        side margins that centre it also switch off the usual stretch, so
@@ -485,7 +502,7 @@
   .hist-h {
     margin: 0 0 4px; font-size: var(--t-label); font-weight: 400;
     letter-spacing: 0.22em; text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.74);
+    color: rgba(255, 255, 255, 0.9);
     text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
   }
   .hist-list { list-style: none; margin: 0; padding: 0; }
@@ -520,18 +537,41 @@
   }
   .hist-list .sub {
     display: block; margin-top: 2px; font-size: 12px; line-height: 1.35;
-    color: rgba(255, 255, 255, 0.82);
+    color: rgba(255, 255, 255, 0.94);
     text-shadow: 0 1px 5px rgba(0, 0, 0, 0.85);
   }
   .hist-list .when {
-    margin-left: 6px; font-size: 11.5px; color: rgba(255, 255, 255, 0.74); white-space: nowrap;
+    margin-left: 6px; font-size: 11.5px; color: rgba(255, 255, 255, 0.88); white-space: nowrap;
     text-shadow: 0 1px 5px rgba(0, 0, 0, 0.85);
   }
+
+  /* ====== the ascii layer behind the lower half ========================= */
+  /* Orderly rather than scattered: the tiles sit along one diagonal, each
+     overlapping the last, so the layer reads as one surface instead of
+     litter. Heavily blurred and far down in opacity, because this is
+     texture behind content and not a thing to look at. */
+  .bgfield {
+    position: absolute; inset: 0; z-index: 0;
+    overflow: hidden; pointer-events: none;
+    -webkit-mask-image: radial-gradient(118% 92% at 50% 48%,
+      #000 0, rgba(0, 0, 0, 0.72) 54%, transparent 100%);
+    mask-image: radial-gradient(118% 92% at 50% 48%,
+      #000 0, rgba(0, 0, 0, 0.72) 54%, transparent 100%);
+  }
+  .bgtile {
+    position: absolute; display: block;
+    width: clamp(360px, 44%, 720px); height: auto;
+    opacity: 0.24; filter: blur(2.2px);
+  }
+  .bgtile-1 { left: 1%;  top: 6%; }
+  .bgtile-2 { left: 28%; top: 32%; opacity: 0.2; }
+  .bgtile-3 { left: 55%; top: 9%;  opacity: 0.17; }
+  @media (prefers-reduced-motion: reduce) { .bgtile { opacity: 0.1; } }
 
   /* ====== spotlight: one project, and what the notes amount to ========== */
   .spot {
     display: grid; gap: 16px; margin: var(--stack-gap) 0 0;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
     align-items: stretch;
   }
   /* the project is the larger of the two, since it has something to say */
@@ -541,12 +581,14 @@
     display: flex; flex-direction: column; align-items: flex-start;
     padding: clamp(20px, 2.4vw, 32px); text-decoration: none;
     border: 1px solid rgba(255, 255, 255, 0.11); border-radius: 2px;
-    background: rgba(255, 255, 255, 0.022);
+    background: rgba(11, 8, 18, 0.34);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
     transition: border-color 180ms ease, background 180ms ease;
   }
   .spot-card:hover {
     border-color: rgba(255, 255, 255, 0.26);
-    background: rgba(255, 255, 255, 0.05);
+    background: rgba(11, 8, 18, 0.24);
   }
   .spot-k {
     font-size: var(--t-label); font-weight: 400; letter-spacing: 0.22em;

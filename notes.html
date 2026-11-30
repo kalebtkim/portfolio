@@ -28,6 +28,7 @@
 </header>
 
 <main class="lower page" id="top">
+  <div class="bgfield" data-pieces="inbox-list,file-tree,code-editor" aria-hidden="true"></div>
   <div class="wrap">
     <section id="notes"></section>
   </div>
@@ -35,7 +36,17 @@
 </main>
 
 <script src="js/content.js"></script>
+<script src="js/ascii-kit.js"></script>
+<script src="js/pieces/tab-bar.js"></script>
+<script src="js/pieces/toast-stack.js"></script>
+<script src="js/pieces/inbox-list.js"></script>
+<script src="js/pieces/kanban-board.js"></script>
+<script src="js/pieces/file-tree.js"></script>
+<script src="js/pieces/disk-partitioner.js"></script>
+<script src="js/pieces/code-editor.js"></script>
+<script src="js/ascii-bg.js"></script>
 <script src="js/render.js"></script>
 <script src="js/glow.js"></script>
+<script>window.initAsciiBackground();</script>
 </body>
 </html>
