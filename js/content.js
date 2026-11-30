@@ -75,7 +75,7 @@ window.SITE = {
       when: "May 2027 - Aug 2027", mark: "img/lockheed.png", glow: "#1b75bb" },
     { org: "Lockheed Martin", role: "System Design Intern I",
       when: "Sep 2025 - Aug 2026", mark: "img/lockheed.png", glow: "#1b75bb" },
-    { org: "NCESSE", role: "Student Researcher",
+    { org: "NCESSE", role: "Researcher",
       when: "Aug 2023 - Nov 2024", mark: "img/ncesse.png", glow: "#565b58" },
     { org: "FRC Team 3676", role: "Engineering Officer",
       when: "2024 - 2025", mark: "img/first.png", glow: "#000000" },

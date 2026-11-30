@@ -563,16 +563,17 @@
   }
   .hist-list .who { min-width: 0; }
   .hist-list .org {
-    display: block; font-size: 14px; color: #fff; line-height: 1.3;
+    display: block; font-size: 14.5px; font-weight: 200; color: #fff; line-height: 1.3;
     text-shadow: 0 1px 5px rgba(0, 0, 0, 0.95), 0 0 14px rgba(0, 0, 0, 0.7);
   }
   .hist-list .sub {
-    display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.35;
+    display: block; margin-top: 2px; font-size: 13px; font-weight: 200; line-height: 1.35;
     color: #fff;
     text-shadow: 0 1px 5px rgba(0, 0, 0, 0.95), 0 0 14px rgba(0, 0, 0, 0.7);
   }
   .hist-list .when {
-    margin-left: 6px; font-size: 11.5px; color: rgba(255, 255, 255, 0.95); white-space: nowrap;
+    margin-left: 6px; font-size: 12px; font-weight: 200;
+    color: rgba(255, 255, 255, 0.95); white-space: nowrap;
     text-shadow: 0 1px 5px rgba(0, 0, 0, 0.95), 0 0 14px rgba(0, 0, 0, 0.7);
   }
 
