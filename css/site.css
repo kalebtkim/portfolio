@@ -178,8 +178,8 @@
   .intro {
     position: relative; z-index: 2;
     width: 100%; max-width: var(--measure); margin: 0 auto;
-    padding: clamp(74px, 15vh, 172px) var(--gutter)
-             calc(var(--stack-gap) * 1.0) var(--gutter);
+    padding: clamp(38px, 8.6vh, 124px) var(--gutter)
+             calc(var(--stack-gap) * 0.7) var(--gutter);
     display: grid; align-items: stretch; gap: clamp(26px, 3.4vw, 52px);
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
   }
@@ -261,7 +261,7 @@
   .reach .seg:hover .seg-i { opacity: 1; }
   /* the per-list toggle, as quiet as the section headings */
   .hist-col .more {
-    align-self: flex-start; margin: 9px 0 0; padding: 0;
+    align-self: flex-start; margin: clamp(5px, 0.9vh, 9px) 0 0; padding: 0;
     font: inherit; font-size: 11px; letter-spacing: 0.14em;
     text-transform: uppercase; cursor: pointer;
     background: none; border: 0; color: rgba(255, 255, 255, 0.95);
@@ -496,10 +496,10 @@
      text rather than a box around it. */
   .hist-wrap {
     position: relative; z-index: 2;
-    display: grid; gap: clamp(20px, 3vh, 34px); align-content: start;
+    display: grid; gap: clamp(13px, 2.3vh, 34px); align-content: start;
   }
   .hist-h {
-    margin: 0 0 4px; font-size: var(--t-label); font-weight: 400;
+    margin: 0 0 3px; font-size: var(--t-label); font-weight: 400;
     letter-spacing: 0.22em; text-transform: uppercase;
     color: rgba(255, 255, 255, 0.97);
     text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95), 0 0 14px rgba(0, 0, 0, 0.7);
@@ -507,7 +507,7 @@
   .hist-list { list-style: none; margin: 0; padding: 0; }
   .hist-list li {
     display: grid; grid-template-columns: 30px minmax(0, 1fr) auto;
-    gap: 14px; align-items: center; padding: 9px 0;
+    gap: 14px; align-items: center; padding: clamp(5px, 0.85vh, 9px) 0;
     border-bottom: 1px solid rgba(255, 255, 255, 0.07);
   }
   .hist-list li:last-child { border-bottom: 0; }
@@ -573,7 +573,7 @@
 
   /* ====== spotlight: one project, and what the notes amount to ========== */
   .spot {
-    display: grid; gap: 16px; margin: var(--stack-gap) 0 0;
+    display: grid; gap: 16px; margin: calc(var(--stack-gap) * 0.45) 0 0;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
     align-items: stretch;
   }
@@ -582,7 +582,7 @@
   @container (max-width: 760px) { .spot > .spot-card:first-child { grid-column: auto; } }
   .spot-card {
     display: flex; flex-direction: column; align-items: flex-start;
-    padding: clamp(20px, 2.4vw, 32px); text-decoration: none;
+    padding: clamp(14px, 1.9vw, 26px); text-decoration: none;
     border: 1px solid rgba(255, 255, 255, 0.11); border-radius: 2px;
     background: rgba(11, 8, 18, 0.34);
     backdrop-filter: blur(5px);
@@ -598,16 +598,16 @@
     text-transform: uppercase; color: rgba(255, 255, 255, 0.74);
   }
   .spot-card h3 {
-    margin: 14px 0 0; font-family: var(--display); font-weight: 200;
+    margin: 9px 0 0; font-family: var(--display); font-weight: 200;
     font-size: clamp(20px, calc(2.6 * var(--u)), 30px);
     line-height: 1.25; letter-spacing: 0.02em; color: #fff;
   }
   .spot-card p {
-    margin: 10px 0 0; max-width: 54ch;
+    margin: 9px 0 0; max-width: 54ch;
     font-size: var(--t-nav); font-weight: 300; line-height: 1.75;
     color: rgba(255, 255, 255, 0.93);
   }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 13px; }
   .chip {
     padding: 4px 9px; font-size: 11px; letter-spacing: 0.04em;
     color: rgba(255, 255, 255, 0.88);
@@ -615,7 +615,7 @@
   }
   .spot-go {
     display: inline-flex; align-items: center; margin-top: auto;
-    padding-top: 22px; font-size: var(--t-label); letter-spacing: 0.14em;
+    padding-top: clamp(11px, 1.6vh, 18px); font-size: var(--t-label); letter-spacing: 0.14em;
     text-transform: uppercase; color: rgba(255, 255, 255, 0.95);
     white-space: nowrap;
   }
@@ -627,7 +627,7 @@
   }
   .spot-card:hover .spot-go { color: #fff; }
   /* the notes side is a count, not a paragraph */
-  .stat { display: flex; align-items: baseline; gap: 10px; margin-top: 16px; }
+  .stat { display: flex; align-items: baseline; gap: 10px; margin-top: 12px; }
   .stat-n {
     font-family: var(--display); font-weight: 100; line-height: 1;
     font-size: clamp(40px, calc(5 * var(--u)), 64px); color: #fff;
@@ -636,7 +636,7 @@
     font-size: var(--t-label); letter-spacing: 0.16em; text-transform: uppercase;
     color: rgba(255, 255, 255, 0.74);
   }
-  .stat-rows { margin: 18px 0 0; width: 100%; }
+  .stat-rows { margin: 14px 0 0; width: 100%; }
   .stat-rows > div {
     display: flex; justify-content: space-between; gap: 14px;
     padding: 7px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.07);
