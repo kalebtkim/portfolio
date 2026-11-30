@@ -384,12 +384,20 @@
     }
 
     /* The toggle used to land in one frame, which reads as the list being
-       replaced rather than opened. There is no height to transition
-       between - the rows are display:none and come back at whatever height
-       their content wants - so the list is measured either side of the
-       change and the gap between the two is what gets animated, with the
-       rows arriving just behind it. Nothing is measured until a click, so
-       this costs nothing on load. */
+       replaced rather than opened.
+
+       Animating the list's height was the obvious way to soften that and
+       the wrong one: height is a layout property, so every frame relaid
+       out and repainted this block, over a background whose tiles carry a
+       CSS filter. The work is small per frame and still enough to stutter.
+
+       So the layout change happens once, up front, and what moves after
+       that moves on the compositor. Measured either side of the change,
+       exactly four things shift: the two columns and the two buttons
+       inside them. Each is offset back to where it was and released, which
+       looks like the list growing and costs no layout at all. The buttons
+       are inside the columns they follow, so their own offset has the
+       column's taken out of it or the two transforms would compound. */
     var slow = window.matchMedia &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var can = !slow && typeof document.createElement("div").animate === "function";
@@ -398,20 +406,34 @@
     function toggle(c) {
       if (!can) { c.open = !c.open; apply(); return; }
 
-      var before = c.list.offsetHeight;
+      var cols = [].slice.call(wrap.querySelectorAll(".hist-col"));
+      var btns = cols.map(function (col) { return col.querySelector(".more"); });
+      var top = function (el) { return el.getBoundingClientRect().top; };
+      var wasCol = cols.map(top), wasBtn = btns.map(top);
       var was = c.items.filter(function (li) { return !li.hidden; });
-      c.open = !c.open;
-      apply();
-      var after = c.list.offsetHeight;
 
-      if (before !== after) {
-        c.list.style.overflow = "hidden";
-        var run = c.list.animate(
-          [{ height: before + "px" }, { height: after + "px" }],
-          { duration: 260, easing: EASE }
+      c.open = !c.open;
+      apply();                                  /* the one layout pass */
+
+      var dCol = cols.map(function (el, i) { return wasCol[i] - top(el); });
+      var dBtn = btns.map(function (el, i) { return wasBtn[i] - top(el) - dCol[i]; });
+
+      /* Clicked again mid-slide, the offset is measured from where the
+         element visibly is, since a rect carries the transform with it -
+         so it picks up from there rather than snapping back. The run still
+         in flight is dropped, or two animations would drive the same
+         property at once. */
+      var slide = function (el, d) {
+        if (!el) { return; }
+        el.getAnimations().forEach(function (a) { a.cancel(); });
+        if (Math.abs(d) < 0.5) { return; }
+        el.animate(
+          [{ transform: "translateY(" + d + "px)" }, { transform: "none" }],
+          { duration: 280, easing: EASE }
         );
-        run.onfinish = run.oncancel = function () { c.list.style.overflow = ""; };
-      }
+      };
+      cols.forEach(function (el, i) { slide(el, dCol[i]); });
+      btns.forEach(function (el, i) { slide(el, dBtn[i]); });
 
       /* Only the rows that were not already there move: on the way back in
          the ones staying put would otherwise flicker. */
@@ -419,10 +441,10 @@
         c.items.filter(function (li) {
           return !li.hidden && was.indexOf(li) === -1;
         }).forEach(function (li, i) {
-          li.animate(
-            [{ opacity: 0, transform: "translateY(-6px)" }, { opacity: 1, transform: "none" }],
-            { duration: 240, delay: Math.min(i, 4) * 40, easing: EASE, fill: "backwards" }
-          );
+          /* Opacity only. The column they sit in is already sliding, and a
+             translate of their own on top of it read as two motions. */
+          li.animate([{ opacity: 0 }, { opacity: 1 }],
+            { duration: 220, delay: 60 + Math.min(i, 4) * 35, easing: EASE, fill: "backwards" });
         });
       }
     }
