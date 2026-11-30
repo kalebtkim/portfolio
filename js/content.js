@@ -52,43 +52,32 @@ window.SITE = {
     ["GitHub", "@kalebtkim", "https://github.com/kalebtkim"]
   ],
 
-  /* EDUCATION  newest first. No descriptions here by design: the logo, the
-     institution, what was studied and when. `mark` is any square image in
-     img/; swap a placeholder tile for a real logo and nothing else changes. */
+  /* EDUCATION  newest first. One line each: where, what, and the years.
+     `mark` is any square image in img/; `glow` is the halo colour behind it,
+     and a near-neutral one is taken as stated rather than brightened. */
   education: [
-    { school: "Texas A&M University",
-      line: "B.S. Computer Engineering",
-      from: "Aug 2026", to: "May 2030", mark: "img/tamu.png", glow: "#8c1d1d" },
-    { school: "Martin High School",
-      line: "STEM Academy, Engineering and Computer Science",
-      from: "Aug 2022", to: "May 2026", mark: "img/mhs.png", glow: "#000000" },
-    { school: "University of Texas at Arlington",
-      line: "Summer Dual Enrollment",
-      from: "Jun 2025", to: "Aug 2025", mark: "img/uta.png", glow: "#0064b1" },
-    { school: "University of Texas at Dallas",
-      line: "Computer Science Outreach Program",
-      from: "May 2022", to: "Jul 2022", mark: "img/utd.png", glow: "#e87500" }
+    { school: "Texas A&M University", line: "B.S. Computer Engineering",
+      when: "2026 \u2013 2030", mark: "img/tamu.png", glow: "#8c1d1d" },
+    { school: "Martin High School", line: "STEM Academy",
+      when: "2022 \u2013 2026", mark: "img/mhs.png", glow: "#000000" },
+    { school: "UT Arlington", line: "Dual enrollment",
+      when: "2025", mark: "img/uta.png", glow: "#0064b1" },
+    { school: "UT Dallas", line: "CS outreach program",
+      when: "2022", mark: "img/utd.png", glow: "#e87500" }
   ],
 
-  /* EXPERIENCE  newest first. One short line each. The column is capped to
-     the height of the education column beside it and the rest fold behind a
-     Show more button, so the order here is what decides what is seen first. */
+  /* EXPERIENCE  newest first, same shape. */
   experience: [
     { org: "Lockheed Martin", role: "System Design Engineer",
-      from: "May 2027", to: "Aug 2027", mark: "img/lockheed.png", glow: "#1b75bb",
-      note: "Incoming, F-35 program." },
+      when: "2027", mark: "img/lockheed.png", glow: "#1b75bb" },
     { org: "Lockheed Martin", role: "System Design Engineer",
-      from: "Sep 2025", to: "Aug 2026", mark: "img/lockheed.png", glow: "#1b75bb",
-      note: "157 defects resolved across C/C++ systems and requirements, F-35." },
+      when: "2025 \u2013 2026", mark: "img/lockheed.png", glow: "#1b75bb" },
     { org: "NCESSE", role: "Student Researcher",
-      from: "Aug 2023", to: "Nov 2024", mark: "img/ncesse.png", glow: "#565b58",
-      note: "Microgravity experiment flown to the ISS." },
-    { org: "FRC Robotics Team 3676", role: "Engineering Officer",
-      from: "2024", to: "2025", mark: "img/first.png", glow: "#000000",
-      note: "CNC machining, milling and CAD design." },
+      when: "2023 \u2013 2024", mark: "img/ncesse.png", glow: "#565b58" },
+    { org: "FRC Team 3676", role: "Engineering Officer",
+      when: "2024 \u2013 2025", mark: "img/first.png", glow: "#000000" },
     { org: "AVR Drones", role: "Engineering Officer",
-      from: "2024", to: "2025", mark: "img/avr.png", glow: "#1c9ad6",
-      note: "UAV CAD design." }
+      when: "2024 \u2013 2025", mark: "img/avr.png", glow: "#1c9ad6" }
   ],
 
   /* NOTES  newest first. Each one is { title, date, body }; body takes

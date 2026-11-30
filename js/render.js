@@ -162,32 +162,38 @@
   }
 
   /* --- profile + latest post ------------------------------------------- */
-  function decks() {
-    var el = mount("decks");
+  /* The three ways to reach him, as one strip rather than three loose
+     buttons: a single outline with hairline divisions, so it reads as one
+     object on one line under the summary.
+
+     Worded rather than drawn: LinkedIn's and GitHub's marks are their
+     trademarks, and an approximation of someone's logo is worse than their
+     name set properly. The envelope is a generic shape and no one's
+     property, so it is drawn; nothing here is an emoji, which would arrive
+     in whatever face and colour the device felt like. */
+  function reach() {
+    var el = mount("reach");
     if (!el) { return; }
 
-    var rows = (S.profile || []).map(function (r) {
-      var mark = r[3]
-        ? '<img class="mark" src="' + esc(r[3]) + '" alt="' + esc(r[4] || "") + '">'
-        : "<span></span>";
-      return "<div><dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) +
-        (r[2] ? '<span class="sep">|</span><span class="sub">' + esc(r[2]) + "</span>" : "") +
-        "</dd>" + mark + "</div>";
+    var links = (S.links || []).map(function (l) {
+      return '<a class="seg" href="' + esc(l[2]) + '" target="_blank" rel="noopener">' +
+        esc(l[0]) + arrow() + "</a>";
     }).join("");
 
-    var linkRows = (S.links || []).map(function (l) {
-      return "<div><dt>" + esc(l[0]) + "</dt><dd>" + esc(l[1]) + "</dd>" +
-        '<a class="btn" href="' + esc(l[2]) + '" target="_blank" rel="noopener">Open' + arrow() + '</a></div>';
-    }).join("");
+    var envelope =
+      '<svg class="seg-i" viewBox="0 0 16 12" aria-hidden="true" fill="none" ' +
+      'stroke="currentColor" stroke-width="1.3" stroke-linejoin="round">' +
+      '<rect x="0.75" y="0.75" width="14.5" height="10.5" rx="1.4"/>' +
+      '<path d="M1.2 1.6 8 7 14.8 1.6"/></svg>';
 
-    var emailRow = "<div><dt>Email</dt><dd class=\"addr\">" + emailMarkup() + "</dd>" +
-      '<button class="btn" data-copy-email type="button">Copy</button></div>';
-
-    el.innerHTML =
-      '<section class="card"><dl>' + rows + linkRows + emailRow + "</dl></section>";
-
-    glows();
+    el.innerHTML = links +
+      '<button class="seg" data-copy-email type="button">' + envelope +
+      "<span>" + emailMarkup() + "</span></button>";
   }
+
+
+
+
 
   /* --- projects: index bar and cards ------------------------------------ */
   function projects() {
@@ -243,121 +249,81 @@
     spy(list);
   }
 
-  /* Education and experience, side by side. */
+  /* Education and experience, stacked where the profile panel used to be.
+     One row each: the mark, who, what, and the years. */
   function history() {
     var el = mount("history");
     if (!el) { return; }
     var edu = S.education || [], exp = S.experience || [];
     if (!edu.length && !exp.length) { return; }
 
-    function when(a, b) {
-      if (!a && !b) { return ""; }
-      return '<span class="when">' + esc(a && b ? a + " \u2013 " + b : a || b) + "</span>";
-    }
-    function mark(src, alt, glow) {
-      return src
-        ? '<img class="mark" src="' + esc(src) + '" alt="' + esc(alt || "") + '"' +
-          (glow ? ' data-glow="' + esc(glow) + '"' : "") + ' loading="lazy">'
-        : '<span class="mark"></span>';
-    }
-    function row(m, alt, title, sub, a, b, glow) {
-      return "<li>" + mark(m, alt, glow) +
-        '<div class="who"><span class="org">' + esc(title) + "</span>" +
-        (sub ? '<span class="sub">' + esc(sub) + "</span>" : "") + "</div>" +
-        when(a, b) + "</li>";
+    function rows(list, name, sub) {
+      return list.map(function (e, i) {
+        /* A second stint at the same place repeats nothing: the mark is
+           held back and a spur runs down from the one above it instead,
+           so the two rows read as one run rather than as a duplicate. */
+        var same = i > 0 && list[i - 1][name] === e[name];
+        return '<li' + (same ? ' class="same"' : "") + ">" +
+          (e.mark
+            ? '<img class="mark" src="' + esc(e.mark) + '" alt="' + esc(same ? "" : e[name]) + '"' +
+              (e.glow ? ' data-glow="' + esc(e.glow) + '"' : "") + ' loading="lazy">'
+            : '<span class="mark"></span>') +
+          '<span class="who"><span class="org">' + esc(e[name]) + "</span>" +
+          (e[sub] ? '<span class="sub">' + esc(e[sub]) + "</span>" : "") + "</span>" +
+          (e.when ? '<span class="when">' + esc(e.when) + "</span>" : "") +
+          "</li>";
+      }).join("");
     }
 
-    var eduRows = edu.map(function (e) {
-      return row(e.mark, e.school, e.school, e.line, e.from, e.to, e.glow);
-    }).join("");
-    var expRows = exp.map(function (e) {
-      return row(e.mark, e.org, e.org,
-        [e.role, e.note].filter(Boolean).join(" \u00b7 "), e.from, e.to, e.glow);
-    }).join("");
+    function block(title, html) {
+      return '<section class="hist-col"><h2 class="hist-h">' + title + "</h2>" +
+        '<ol class="hist-list">' + html + "</ol>" +
+        '<button class="more" type="button" hidden></button></section>';
+    }
 
     el.innerHTML =
-      '<div class="hist">' +
-        '<section class="card hist-col" data-col="edu">' +
-          '<div class="card-h"><span>Education</span></div>' +
-          '<ol class="hist-list">' + eduRows + "</ol>" +
-        "</section>" +
-        '<section class="card hist-col" data-col="exp">' +
-          '<div class="card-h"><span>Experience</span></div>' +
-          '<ol class="hist-list">' + expRows + "</ol>" +
-          '<button class="btn more" type="button" hidden></button>' +
-        "</section>" +
-      "</div>";
-
-    clampExperience(el);
+      block("Education", rows(edu, "school", "line")) +
+      block("Experience", rows(exp, "org", "role"));
     glows();
+    fitHistory(el);
   }
 
-  /* The experience column is cut to the height of the education column
-     beside it, and whatever did not fit folds behind a button. Measured
-     rather than counted: the two columns hold different numbers of rows of
-     different heights, and the rows reflow at every width, so any fixed
-     count would be wrong at some size. Recomputed on resize for the same
-     reason, and skipped entirely once the two columns have stacked, where
-     there is no height to match and cutting the list would only hide
-     things for no reason. */
-  function clampExperience(root) {
-    var eduCol = root.querySelector('[data-col="edu"]');
-    var expCol = root.querySelector('[data-col="exp"]');
-    if (!eduCol || !expCol) { return; }
-    var list = expCol.querySelector(".hist-list");
-    var btn = expCol.querySelector(".more");
-    var items = [].slice.call(list.children);
+  /* Both lists are cut to the same number of rows. The contact strip is
+     pushed to the foot of the column beside this one, so the two columns
+     end level without either having to measure the other.
+
+     Once the columns have stacked there is nothing to line up with and no
+     reason to hide anything, so the cut is dropped. */
+  var SHOWN = 2;
+  function fitHistory(wrap) {
+    var strip = document.querySelector(".reach");
+    var cols = [].slice.call(wrap.querySelectorAll(".hist-col"));
+    if (!cols.length) { return; }
+
+    var state = cols.map(function (col) {
+      return {
+        items: [].slice.call(col.querySelectorAll(".hist-list > li")),
+        btn: col.querySelector(".more")
+      };
+    });
+    var most = Math.max.apply(null, state.map(function (c) { return c.items.length; }));
     var open = false;
 
     function apply() {
-      list.style.maxHeight = "";
-      expCol.classList.remove("is-clamped");
-      if (open) { btn.hidden = items.length === 0; btn.textContent = "Show less"; return; }
-
-      var stacked = Math.abs(eduCol.getBoundingClientRect().top -
-                             expCol.getBoundingClientRect().top) > 4;
-      if (stacked) { btn.hidden = true; return; }
-
-      /* The education column's own content height, not its box: the two
-         are stretched to match each other, so reading the box back would
-         be reading this function's own output. */
-      var eduList = eduCol.querySelector(".hist-list");
-      var target = eduCol.querySelector(".card-h").getBoundingClientRect().height +
-                   eduList.scrollHeight;
-      var head = expCol.querySelector(".card-h").getBoundingClientRect().height;
-      var top = list.getBoundingClientRect().top;
-      var full = target - head;
-      var count = function (room) {
-        return items.filter(function (li) {
-          return li.getBoundingClientRect().bottom - top <= room + 1;
-        }).length;
-      };
-
-      if (count(full) >= items.length) { btn.hidden = true; return; }
-
-      /* The button is part of this column's height, so the rows have to
-         give up the space it will occupy. Measured with it shown, since
-         a hidden element has no height to read. */
-      btn.hidden = false;
-      btn.textContent = "Show more";
-      /* margin-top is auto here, which computes to the string "auto" and
-         would make this NaN and the whole measurement meaningless */
-      var bs = window.getComputedStyle(btn);
-      var num = function (v) { var n = parseFloat(v); return isNaN(n) ? 0 : n; };
-      var btnH = btn.getBoundingClientRect().height +
-                 num(bs.marginTop) + num(bs.marginBottom);
-      /* Cut to the space available rather than to the last row that fits
-         whole. Stopping on a row boundary left as much as a row's worth of
-         dead space above the button, and a part-row under the fade reads
-         as a list that carries on, which is what it is. */
-      var room = Math.max(60, full - btnH);
-      var fits = Math.max(1, count(room - 6));
-      list.style.maxHeight = room + "px";
-      expCol.classList.add("is-clamped");
-      btn.textContent = "Show " + (items.length - fits) + " more";
+      var stacked = !strip ||
+        strip.getBoundingClientRect().bottom <= wrap.getBoundingClientRect().top + 4;
+      var n = open || stacked ? most : SHOWN;
+      state.forEach(function (c) {
+        c.items.forEach(function (li, i) { li.hidden = i >= n; });
+        var rest = c.items.length - n;
+        c.btn.hidden = stacked || (rest <= 0 && !open);
+        c.btn.textContent = open ? "see less" : "see " + rest + " more";
+      });
     }
 
-    btn.addEventListener("click", function () { open = !open; apply(); });
+    state.forEach(function (c) {
+      c.btn.addEventListener("click", function () { open = !open; apply(); });
+    });
 
     apply();
     var queued = false;
@@ -367,6 +333,8 @@
       window.requestAnimationFrame(function () { queued = false; apply(); });
     }, { passive: true });
   }
+
+
 
   /* Notes: short written entries, newest first. Same card shell as a
      project so the two pages read as one site. */
@@ -543,7 +511,7 @@
     });
   }
 
-  decks();
+  reach();
   history();
   projects();
   notes();
