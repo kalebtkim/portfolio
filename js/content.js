@@ -40,15 +40,12 @@ window.SITE = {
          [label, value, "dim trailing text", "img/logo.svg", "alt text"]
        Pass "" for the dim text if you only want the logo. Any colour of
        logo works, it is flattened to white and set to one height. */
-    ["Discipline", "B.S. Computer Engineering", "", "img/tamu.png", "Texas A&M University"],
+    ["Major", "B.S. Computer Engineering", "", "img/tamu.png", "Texas A&M University"],
     ["Focus", "Flight software and embedded systems"],
     ["Role", "System design intern", "", "img/lockheed.png", "Lockheed Martin"]
   ],
 
-  /* The address is kept in three pieces and only joined when someone presses
-     Copy, so it never sits in the page as text for a scraper to find. Edit the
-     pieces. Never write it out as one string. */
-  email: ["caeroseoul", "outlook", "com"],
+  email: "caeroseoul@outlook.com",
 
   links: [
     ["LinkedIn", "linkedin.com/in/kalebtkim", "https://www.linkedin.com/in/kalebtkim/"],

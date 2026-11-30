@@ -60,8 +60,6 @@
   };
   var prepped = function (list) { return (list || []).map(fill); };
 
-  var at = function () { return '<i class="at"></i>'; };
-  var dot = function () { return '<i class="dot"></i>'; };
   /* U+2197 has an emoji presentation, and iOS picks it: the arrow came
      out as a blue sticker instead of a letterform. Drawn here so it
      takes currentColor and the surrounding weight, and cannot be
@@ -72,11 +70,7 @@
   };
   var mount = function (id) { return document.getElementById(id); };
 
-  /* the address, shown as pieces with images standing in for @ and . */
-  function emailMarkup() {
-    var e = S.email || [];
-    return esc(e[0]) + at() + esc(e[1]) + dot() + esc(e[2]);
-  }
+  function emailMarkup() { return esc(S.email || ""); }
 
   /* Reads a logo's own dominant colour off a canvas, so the glow behind
      each mark matches the file without anyone writing the colour down.
@@ -173,7 +167,7 @@
       '<button class="btn" data-copy-email type="button">Copy</button></div>';
 
     el.innerHTML =
-      '<section class="card"><h2>Profile</h2><dl>' + rows + linkRows + emailRow + "</dl></section>";
+      '<section class="card"><dl>' + rows + linkRows + emailRow + "</dl></section>";
 
     glows();
   }
@@ -184,12 +178,26 @@
     if (!el) { return; }
     var list = prepped(S.projects);
 
-    var index = '<nav class="card index" aria-label="Project index"><div class="card-h">' +
-      '<span>Index</span><span class="tag">' + list.length + "</span></div>" +
+    /* A terminal file tree rather than a list of titles. Each project is a
+       directory; its blurb hangs under it as the file inside. The branch
+       glyphs are text, so they stay selectable and screen readers skip
+       them as punctuation rather than announcing a graphic. */
+    var slug = function (t) {
+      return String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "") || "notes";
+    };
+    var index = '<nav class="card index tree" aria-label="Project index">' +
+      '<div class="card-h"><span>projects/</span><span class="tag">' + list.length + "</span></div>" +
       (list.length
-        ? "<ol>" + list.map(function (p) {
-            return '<li><a href="#' + esc(p.id) + '"><span class="n">' + esc(p.name) +
-              '</span><span class="d">' + esc(p.blurb || "") + "</span></a></li>";
+        ? "<ol>" + list.map(function (p, i) {
+            var last = i === list.length - 1;
+            return "<li>" +
+              '<a href="#' + esc(p.id) + '">' +
+              '<span class="br">' + (last ? "\u2514\u2500\u2500 " : "\u251c\u2500\u2500 ") + "</span>" +
+              '<span class="n">' + esc(slug(p.name) + "/") + "</span></a>" +
+              '<p class="leaf"><span class="br">' +
+              (last ? "    \u2514\u2500\u2500 " : "\u2502   \u2514\u2500\u2500 ") + "</span>" +
+              '<span class="d">' + esc(slug(p.blurb) + ".md") + "</span></p></li>";
           }).join("") + "</ol>"
         : '<p class="empty-note">Nothing listed yet.</p>') + "</nav>";
 
@@ -307,7 +315,7 @@
     }).filter(function (n) { return n.el; });
     if (!nodes.length) { return; }
 
-    var TOP = 120;   /* the fixed bar, plus a little breathing room */
+    var TOP = 24;   /* just breathing room; there is no fixed bar now */
 
     /* Whichever card covers the most screen is the one being read. Not
        "the first card past a line": the last cards never cross one,
@@ -370,11 +378,11 @@
 
   /* --- copy buttons ----------------------------------------------------- */
   function copyButtons() {
-    var parts = S.email || [];
+    var addrText = S.email || "";
     [].forEach.call(document.querySelectorAll("[data-copy-email]"), function (b) {
       var original = b.innerHTML;
       b.addEventListener("click", function () {
-        var addr = parts[0] + String.fromCharCode(64) + parts[1] + "." + parts[2];
+        var addr = addrText;
         var legacy = function () {
           var t = document.createElement("textarea");
           t.value = addr;

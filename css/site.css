@@ -22,6 +22,9 @@
     --t-lead:  clamp(17px,   3.8vh, 21px);     /* project titles */
     --row-h:   clamp(36px,   7.8vh, 42px);     /* card header band */
     --mono: "Inter", "Helvetica Neue", Arial, sans-serif;
+    /* the file tree's branch glyphs only line up in a fixed pitch */
+    --term: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+            "Liberation Mono", monospace;
     /* every block on the page shares this measure and these gutters, so the
        contact bar lines up with the cards above it at any width */
     /* panels are lifted off the page with shadow instead of outlined */
@@ -86,10 +89,19 @@
       rgba(9, 12, 24, 0.52) 0%,
       rgba(9, 12, 24, 0.44) 22%,
       rgba(9, 12, 24, 0.30) 36%,
-      rgba(9, 12, 24, 0) 52%,
-      rgba(9, 12, 24, 0) 64%,
-      rgba(9, 12, 24, 0.34) 80%,
-      rgba(9, 12, 24, 0.76) 93%,
+      rgba(9, 12, 24, 0) 50%,
+      rgba(9, 12, 24, 0.000) 56.0%,
+      rgba(9, 12, 24, 0.023) 60.0%,
+      rgba(9, 12, 24, 0.087) 64.0%,
+      rgba(9, 12, 24, 0.183) 68.0%,
+      rgba(9, 12, 24, 0.301) 72.0%,
+      rgba(9, 12, 24, 0.432) 76.0%,
+      rgba(9, 12, 24, 0.568) 80.0%,
+      rgba(9, 12, 24, 0.699) 84.0%,
+      rgba(9, 12, 24, 0.817) 88.0%,
+      rgba(9, 12, 24, 0.913) 92.0%,
+      rgba(9, 12, 24, 0.977) 96.0%,
+      rgba(9, 12, 24, 1.000) 100.0%,
       var(--seam) 100%);
   }
 
@@ -267,29 +279,6 @@
                 inset 0 -1px 0 rgba(0, 0, 0, 0.34),
                 0 1px 2px rgba(0, 0, 0, 0.55), 0 6px 16px rgba(0, 0, 0, 0.46);
   }
-  /* The @ and the . never appear as characters in the markup, so the
-     address cannot be lifted by reading the DOM as text. Use:
-     name<i class="at"></i>host<i class="dot"></i>tld
-
-     The @ is a mask rather than a background image, and the dot is drawn
-     outright. Both are painted in currentColor, so they take whatever
-     colour the surrounding address is in instead of being locked to the
-     one baked into a PNG. */
-  .at, .dot { display: inline-block; background-color: currentColor; }
-  .at {
-    width: .72em; height: 1.1em; vertical-align: -.24em; margin: 0 .02em;
-    -webkit-mask: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACUAAAA2CAYAAABA3FA2AAAEqElEQVR42sWZW4hWVRTHf994mdHJGdFKRkfFsQwLGTLNRhMth0LwIcGHIMhyojeZtygQynyohHwpLUOjeoioHqRCuxCFWj6M4UQXsVLzNiNjTM2kzdX597Imjpt1Lt/5vrE/HD6+dfZe57/XvqzLLkiiBFQAi4E1QCOwAJgF3ABUAd3AJaATOAh8DhwFriZqlZTnaZD0oqROFY8zklokjY/TXyyZGZJekzSk0nFC0qJSSa2X9IfKi15J6/KQKkh6KUHxgKQDklolrZI0U1K1pImS6iU1SXpW0o8x/a9Kai6GVIWkd2KUXZa01aY0y+AqJD0qqcvRdUnS7KykXo0htF/SrJybZL6kXxydn2Uh1RpDaJtNKSU8cyV1O7qXJZG609ZKiKdLJBN9Njj698WRGi/pB6fD7jISGn3anU0z2Wu42SF0TNKEMSC1yflWcyFwM9XAGWB6RDYMLAG+p/yYDZwNZNsqAkFLQAjgzTEiBHAOOB/I5kRJFYDWoMEgsLXIDy0DXgbagAvAANBh/3cATfatUXQG/W+Mzu8KZ37fLWJ93C7pYEb38q2kRut3IHh3JGqph51Rv5HROhuBdmBlxvZNFsKsN0tGMSk60pMB4y5zDWkWapE0ktMh90s6FcjaRy01B2gIGO8HRjKMeHewRgAuA9uBpcA0C/ruAJ6xdTaKSmBeXJD3iDOKTSkWqpb0a8yZNi+h31RJHydY7z9LLXKscCTFSpuBWwLZaeBB+43DX8AG4FBaOPxJwHYwKVy1d2edUT5QZLTQn2SpcD39Zid5HNbaaRzF15YYZMVJYG9cNgJQ55y0SbjPkb2V40R/O45UFTA1kHelKLvXkX2Rg1Qb0OuRqnEad6coW+gMoiMHKdmh61oqRH+Cogl27kRxvgSnfMEjVek0HEhQMs2R9ZRAqscjNZKwATwUMsqyouB9vM9pWJWgxFtvNSWQqslKqjpByaD5tijqSyBV75HqcQ7KGSmKjgf/b7ZqS56pa4xbU2H0NzNF2WFH1pyD1NK46fO29K0pyr6KCfSKxcYkh7zXcYx1KQ75nJceFVnj6ktyyMccvksSRjgM7HTkrwM3ZbDQRHPGVUkO+ajz7v4Uxa9YNBHFfOBTYG5Cv1rgfWB1Wjw1TtKfgRl/zjAFyyUNxxTDXpB0l6RaSZMlLZT0VMy0XzN90Q986DRozEDsiRIShytWZnTXFMAHjiEfy7A+9gCPA0NF7rxhS+uOJ1WHK52aUa8F+lmT0UMZLfSdpMXWb1/S9CFph6Pg+SIrKfeYnjZJHVbeuWhZzk5Ja2wNx+oIqy51wKlgq/ZbUPc71wlhiNIJ7HIihj0p4Ux54ZhvSsy23TIGRbOibhzWOaRGLJP+30ghabtDbPB6EEt6Oc7q5Z7FnkvbQWNFCkmTJH2ZofB1XUlhfuujGGIjkt6TtLKcpAoZLyELVvvckpC5nLYs+TBwwqrMf1tMX2up2XTgNru4XGWVwl2lXkIuT7iNyoOfynEJiRX5n3TKkXmxOvxGnlN6yMy+AHjIoou+nGd3n03ltWulxIvtaO3ybmCF1TYbrH41xXLIAnAFuGi+tR34xhKQf0Jl/wIptLFQ08dD2QAAAABJRU5ErkJggg==") center / contain no-repeat;
-    mask: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACUAAAA2CAYAAABA3FA2AAAEqElEQVR42sWZW4hWVRTHf994mdHJGdFKRkfFsQwLGTLNRhMth0LwIcGHIMhyojeZtygQynyohHwpLUOjeoioHqRCuxCFWj6M4UQXsVLzNiNjTM2kzdX597Imjpt1Lt/5vrE/HD6+dfZe57/XvqzLLkiiBFQAi4E1QCOwAJgF3ABUAd3AJaATOAh8DhwFriZqlZTnaZD0oqROFY8zklokjY/TXyyZGZJekzSk0nFC0qJSSa2X9IfKi15J6/KQKkh6KUHxgKQDklolrZI0U1K1pImS6iU1SXpW0o8x/a9Kai6GVIWkd2KUXZa01aY0y+AqJD0qqcvRdUnS7KykXo0htF/SrJybZL6kXxydn2Uh1RpDaJtNKSU8cyV1O7qXJZG609ZKiKdLJBN9Njj698WRGi/pB6fD7jISGn3anU0z2Wu42SF0TNKEMSC1yflWcyFwM9XAGWB6RDYMLAG+p/yYDZwNZNsqAkFLQAjgzTEiBHAOOB/I5kRJFYDWoMEgsLXIDy0DXgbagAvAANBh/3cATfatUXQG/W+Mzu8KZ37fLWJ93C7pYEb38q2kRut3IHh3JGqph51Rv5HROhuBdmBlxvZNFsKsN0tGMSk60pMB4y5zDWkWapE0ktMh90s6FcjaRy01B2gIGO8HRjKMeHewRgAuA9uBpcA0C/ruAJ6xdTaKSmBeXJD3iDOKTSkWqpb0a8yZNi+h31RJHydY7z9LLXKscCTFSpuBWwLZaeBB+43DX8AG4FBaOPxJwHYwKVy1d2edUT5QZLTQn2SpcD39Zid5HNbaaRzF15YYZMVJYG9cNgJQ55y0SbjPkb2V40R/O45UFTA1kHelKLvXkX2Rg1Qb0OuRqnEad6coW+gMoiMHKdmh61oqRH+Cogl27kRxvgSnfMEjVek0HEhQMs2R9ZRAqscjNZKwATwUMsqyouB9vM9pWJWgxFtvNSWQqslKqjpByaD5tijqSyBV75HqcQ7KGSmKjgf/b7ZqS56pa4xbU2H0NzNF2WFH1pyD1NK46fO29K0pyr6KCfSKxcYkh7zXcYx1KQ75nJceFVnj6ktyyMccvksSRjgM7HTkrwM3ZbDQRHPGVUkO+ajz7v4Uxa9YNBHFfOBTYG5Cv1rgfWB1Wjw1TtKfgRl/zjAFyyUNxxTDXpB0l6RaSZMlLZT0VMy0XzN90Q986DRozEDsiRIShytWZnTXFMAHjiEfy7A+9gCPA0NF7rxhS+uOJ1WHK52aUa8F+lmT0UMZLfSdpMXWb1/S9CFph6Pg+SIrKfeYnjZJHVbeuWhZzk5Ja2wNx+oIqy51wKlgq/ZbUPc71wlhiNIJ7HIihj0p4Ux54ZhvSsy23TIGRbOibhzWOaRGLJP+30ghabtDbPB6EEt6Oc7q5Z7FnkvbQWNFCkmTJH2ZofB1XUlhfuujGGIjkt6TtLKcpAoZLyELVvvckpC5nLYs+TBwwqrMf1tMX2up2XTgNru4XGWVwl2lXkIuT7iNyoOfynEJiRX5n3TKkXmxOvxGnlN6yMy+AHjIoou+nGd3n03ltWulxIvtaO3ybmCF1TYbrH41xXLIAnAFuGi+tR34xhKQf0Jl/wIptLFQ08dD2QAAAABJRU5ErkJggg==") center / contain no-repeat;
-  }
-  /* Sized and spaced like a real full stop: an inline-block sits its
-     bottom edge on the baseline, which is where a period sits, and the
-     old .22em square with .22em of air each side read as a bullet with
-     gaps around it rather than as punctuation. */
-  .dot {
-    width: .115em; height: .115em; border-radius: 50%;
-    vertical-align: baseline; margin: 0 .085em 0 .02em;
-  }
-
   /* The card is the thing that got narrow, not necessarily the window: a
      two-up deck makes a 400px card on a 1200px screen. Asking the card
      itself means the rows restack whenever they actually need to. */
@@ -328,13 +317,21 @@
     .hero::after {
       background: linear-gradient(to bottom,
         rgba(9, 12, 24, 0.80) 0%,
-        rgba(9, 12, 24, 0.72) 34%,
-        rgba(9, 12, 24, 0.60) 56%,
-        rgba(9, 12, 24, 0.34) 70%,
-        rgba(9, 12, 24, 0.08) 80%,
-        rgba(9, 12, 24, 0.45) 88%,
-        rgba(9, 12, 24, 0.9) 91%,
-        var(--seam) 98%,
+        rgba(9, 12, 24, 0.72) 30%,
+        rgba(9, 12, 24, 0.52) 46%,
+        rgba(9, 12, 24, 0.22) 58%,
+        rgba(9, 12, 24, 0.000) 66.0%,
+        rgba(9, 12, 24, 0.023) 69.1%,
+        rgba(9, 12, 24, 0.087) 72.2%,
+        rgba(9, 12, 24, 0.183) 75.3%,
+        rgba(9, 12, 24, 0.301) 78.4%,
+        rgba(9, 12, 24, 0.432) 81.5%,
+        rgba(9, 12, 24, 0.568) 84.5%,
+        rgba(9, 12, 24, 0.699) 87.6%,
+        rgba(9, 12, 24, 0.817) 90.7%,
+        rgba(9, 12, 24, 0.913) 93.8%,
+        rgba(9, 12, 24, 0.977) 96.9%,
+        rgba(9, 12, 24, 1.000) 100.0%,
         var(--seam) 100%);
     }
   }
@@ -476,6 +473,32 @@
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
 
+  /* the tree: one line per directory, its file hanging under it. Rows are
+     tight because the branch glyphs carry the structure, so the padding
+     does not have to. */
+  .index.tree a { padding: 6px 14px 1px; line-height: 1.5; }
+  /* a wrapped directory name would step out of its own branch and break
+     the alignment the tree is made of */
+  .index.tree a { display: flex; white-space: nowrap; }
+  .index.tree .n {
+    display: block; font-size: 12.5px; min-width: 0;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .index.tree .leaf { display: flex; }
+  .index.tree .leaf {
+    margin: 0; padding: 0 14px 6px; font-size: 11.5px; line-height: 1.5;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .index.tree .d { display: inline; font-size: 11.5px; }
+  .index.tree .br {
+    white-space: pre; color: rgba(255, 255, 255, 0.28);
+    font-family: var(--term);
+  }
+  .index.tree .n, .index.tree .d { font-family: var(--term); }
+  /* the highlight has to cover the file line too, not just the directory */
+  .index.tree li:has(a[aria-current]) { background: rgba(255, 255, 255, 0.09); }
+  .index.tree a[aria-current] { background: none; }
+
   .proj-list { display: grid; gap: 14px; align-content: start; }
   /* left column is the thumbnail slot; set `image:` on a project to fill it */
   .proj-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 18px; padding: 16px; }
@@ -511,14 +534,23 @@
   .contactbar .in {
     /* the cards sit inside .wrap's gutters, so the bar must too */
     max-width: calc(var(--measure) - 2 * var(--gutter));
-    margin: 0 auto; padding: 10px 12px 10px 20px;
-    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    margin: 0 auto; padding: 12px;
+    display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap;
   }
   .contactbar .lab {
+    flex: 0 0 auto; padding-left: 8px;
     font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase;
     color: rgba(255, 255, 255, 0.62);
   }
-  .contactbar .items { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  /* An intrinsic grid, not ragged flex. Four across on a wide bar, two on
+     a tablet, one per row on a phone, every button the same width at every
+     step — so there is a single predictable thing to test rather than a
+     wrap order that depends on how long each label happens to be. */
+  .contactbar .items {
+    display: grid; align-items: center; gap: 8px; flex: 1 1 300px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 232px), 1fr));
+  }
+  .contactbar .btn { min-width: 0; }
   .contactbar .btn { padding: 5px 10px; }
 
   /* ====== cursor glow on interactive things ============================

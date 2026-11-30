@@ -1,0 +1,232 @@
+#!/usr/bin/env python3
+"""Layout tests for kalebkim.dev.
+
+Loads every page at a spread of viewport sizes, in both orientations, and
+checks the things that actually break when a layout is tuned by hand: content
+running off the side, text clipped by its own box, rows landing on top of each
+other, and the contact bar being unreachable or cut off.
+
+The contact bar gets the most attention because it is the one element that has
+to survive every width: it carries the only way to reach me from a phone.
+
+Usage:
+    python3 tools/layout-test.py              # serves the folder itself
+    python3 tools/layout-test.py --url ...    # test a deployed copy
+    python3 tools/layout-test.py --keep-going # report everything, don't stop
+
+Exit code is 0 when every check passes, 1 otherwise, so it can gate a deploy.
+"""
+
+import argparse
+import http.server
+import os
+import socketserver
+import subprocess
+import sys
+import threading
+
+PAGES = ["index.html", "projects.html", "notes.html"]
+
+# width, height, label. Each is also run rotated, so this covers both
+# orientations without naming them twice.
+SIZES = [
+    (320, 568, "small phone"),
+    (360, 780, "phone"),
+    (390, 844, "phone"),
+    (430, 932, "large phone"),
+    (768, 1024, "tablet"),
+    (834, 1112, "tablet"),
+    (1024, 1366, "large tablet"),
+    (1280, 800, "laptop"),
+    (1440, 900, "laptop"),
+    (1920, 1080, "desktop"),
+    (2560, 1080, "ultrawide"),
+]
+
+# Runs in the page. Returns a dict of measurements; the assertions live in
+# Python so failures can explain themselves.
+PROBE = r"""
+() => {
+  const vw = innerWidth, vh = innerHeight;
+  const r = e => e.getBoundingClientRect();
+  const out = { vw, vh };
+
+  const de = document.documentElement;
+  out.hscroll = Math.round(de.scrollWidth - de.clientWidth);
+
+  // anything in normal flow poking out the side. Absolutely positioned
+  // layers are the art and its scrim, which are meant to bleed.
+  const spill = [];
+  document.querySelectorAll('body *').forEach(e => {
+    const b = r(e);
+    if (!b.width || !b.height) return;
+    const cs = getComputedStyle(e);
+    if (cs.position === 'absolute' || cs.position === 'fixed') return;
+    if (b.right > vw + 1.5 || b.left < -1.5) {
+      spill.push((e.className || e.tagName).toString().trim().slice(0, 28));
+    }
+  });
+  out.spill = [...new Set(spill)].slice(0, 5);
+
+  // text clipped by its own box
+  const clipped = [];
+  document.querySelectorAll('h1, h2, h3, dt, dd, .n, .lab, .btn').forEach(e => {
+    const cs = getComputedStyle(e);
+    if (cs.textOverflow === 'ellipsis' || cs.overflow === 'hidden') return;
+    if (e.scrollWidth > e.clientWidth + 1 && cs.whiteSpace === 'nowrap') {
+      clipped.push((e.className || e.tagName).toString().trim().slice(0, 28));
+    }
+  });
+  out.clipped = [...new Set(clipped)].slice(0, 5);
+
+  // profile rows: a label must never sit on top of its value
+  out.rowOverlap = [...document.querySelectorAll('.card dl > div')].some(row => {
+    const dt = row.querySelector('dt'), dd = row.querySelector('dd');
+    if (!dt || !dd) return false;
+    const a = r(dt), b = r(dd);
+    return a.right > b.left + 1 && a.left < b.right - 1 &&
+           a.bottom > b.top + 1 && a.top < b.bottom - 1;
+  });
+
+  // ---- the contact bar ----
+  const bar = document.querySelector('.contactbar');
+  if (!bar) { out.bar = null; return out; }
+  bar.scrollIntoView({ block: 'end', behavior: 'instant' });
+  const bb = r(bar), inn = r(bar.querySelector('.in'));
+  const btns = [...bar.querySelectorAll('.btn')];
+  out.bar = {
+    w: Math.round(bb.width), h: Math.round(bb.height),
+    inLeft: Math.round(inn.left), inRight: Math.round(inn.right),
+    // fully inside the viewport, horizontally, after scrolling to it
+    inView: inn.left >= -1 && inn.right <= vw + 1 &&
+            bb.bottom <= vh + 1 && bb.top >= -1,
+    count: btns.length,
+    tiny: btns.filter(b => { const x = r(b); return x.width < 44 || x.height < 20; }).length,
+    outside: btns.filter(b => {
+      const x = r(b);
+      return x.right > vw + 1 || x.left < -1 || x.right > inn.right + 1;
+    }).length,
+    overlapping: btns.some((b, i) => btns.slice(i + 1).some(c => {
+      const a = r(b), d = r(c);
+      return a.right > d.left + 1 && a.left < d.right - 1 &&
+             a.bottom > d.top + 1 && a.top < d.bottom - 1;
+    })),
+    hidden: btns.filter(b => {
+      const cs = getComputedStyle(b);
+      return cs.visibility === 'hidden' || cs.display === 'none' ||
+             parseFloat(cs.opacity) < 0.1;
+    }).length,
+  };
+  return out;
+}
+"""
+
+
+def checks(page, label, w, h, m, console, failed_requests):
+    """Every rule, as (ok, message) pairs."""
+    out = []
+    add = lambda ok, msg: out.append((ok, msg))
+
+    add(m["hscroll"] <= 1, "no sideways scroll (is %dpx)" % m["hscroll"])
+    add(not m["spill"], "nothing hangs off the side (%s)" % ", ".join(m["spill"]))
+    add(not m["clipped"], "no text cut off by its box (%s)" % ", ".join(m["clipped"]))
+    add(not m["rowOverlap"], "profile labels clear of their values")
+
+    bar = m["bar"]
+    add(bar is not None, "the contact bar is on the page")
+    if bar:
+        add(bar["h"] > 0 and bar["w"] > 0, "the contact bar has a size")
+        add(bar["inView"], "the whole contact bar fits on screen once scrolled to")
+        add(bar["count"] >= 3, "all contact buttons present (%d)" % bar["count"])
+        add(bar["hidden"] == 0, "no contact button is invisible (%d hidden)" % bar["hidden"])
+        add(bar["outside"] == 0, "no contact button overhangs the bar (%d do)" % bar["outside"])
+        add(not bar["overlapping"], "contact buttons do not overlap")
+        add(bar["tiny"] == 0, "every contact button is big enough to tap (%d too small)" % bar["tiny"])
+
+    add(not console, "no console errors (%s)" % "; ".join(console[:2]))
+    add(not failed_requests, "nothing failed to load (%s)" % ", ".join(failed_requests[:3]))
+    return out
+
+
+def serve(directory):
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def __init__(self, *a, **k):
+            super().__init__(*a, directory=directory, **k)
+
+        def log_message(self, *a):
+            pass
+
+    httpd = socketserver.TCPServer(("127.0.0.1", 0), Quiet)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    return httpd, "http://127.0.0.1:%d" % httpd.server_address[1]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--url", help="test a deployed copy instead of this folder")
+    ap.add_argument("--keep-going", action="store_true",
+                    help="report every failure rather than stopping at the first page")
+    args = ap.parse_args()
+
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        sys.exit("playwright is not installed:  pip install playwright && playwright install chromium")
+
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    httpd = None
+    if args.url:
+        base = args.url.rstrip("/")
+    else:
+        httpd, base = serve(root)
+
+    chrome = None
+    for c in ("/usr/bin/google-chrome", "/usr/bin/chromium"):
+        if os.path.exists(c):
+            chrome = c
+            break
+
+    failures, total = [], 0
+    with sync_playwright() as p:
+        browser = p.chromium.launch(executable_path=chrome, args=["--no-sandbox"])
+        for page_name in PAGES:
+            for w, h, label in SIZES:
+                for vw, vh, orient in ((w, h, "portrait"), (h, w, "landscape")):
+                    ctx = browser.new_page(viewport={"width": vw, "height": vh})
+                    console, bad = [], []
+                    ctx.on("console", lambda msg: console.append(msg.text)
+                           if msg.type == "error" else None)
+                    ctx.on("response", lambda r: bad.append("%s %d" % (r.url.split("/")[-1], r.status))
+                           if r.status >= 400 else None)
+                    ctx.goto("%s/%s" % (base, page_name))
+                    ctx.wait_for_timeout(900)
+                    m = ctx.evaluate(PROBE)
+                    ctx.close()
+
+                    # the font CDN is unreachable from a sandbox; that is the
+                    # environment, not the page
+                    console = [c for c in console
+                               if "TUNNEL" not in c and "ERR_" not in c]
+
+                    where = "%-13s %-9s %4dx%-4d %s" % (page_name, label, vw, vh, orient)
+                    for ok, msg in checks(page_name, label, vw, vh, m, console, bad):
+                        total += 1
+                        if not ok:
+                            failures.append("%s  %s" % (where, msg))
+        browser.close()
+    if httpd:
+        httpd.shutdown()
+
+    print("%d checks across %d pages x %d sizes x 2 orientations"
+          % (total, len(PAGES), len(SIZES)))
+    if failures:
+        print("\n%d FAILED:\n" % len(failures))
+        for f in failures:
+            print("  " + f)
+        return 1
+    print("all passed")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
