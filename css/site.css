@@ -139,7 +139,7 @@
   /* min-height, not height: the intro is in normal flow, so a narrow window
      makes the hero taller rather than slicing the buttons off the bottom */
   .hero {
-    position: relative; min-height: min(88vh, clamp(360px, 52vh, 520px));
+    position: relative; min-height: min(88vh, clamp(300px, 40vh, 460px));
     overflow: hidden; display: flex; align-items: flex-start;
   }
   .art {
@@ -178,8 +178,8 @@
   .intro {
     position: relative; z-index: 2;
     width: 100%; max-width: var(--measure); margin: 0 auto;
-    padding: clamp(38px, 8.6vh, 124px) var(--gutter)
-             calc(var(--stack-gap) * 0.7) var(--gutter);
+    padding: clamp(56px, 16vh, 220px) var(--gutter)
+             calc(var(--stack-gap) * 0.12) var(--gutter);
     display: grid; align-items: stretch; gap: clamp(26px, 3.4vw, 52px);
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
   }
@@ -415,7 +415,7 @@
   .lower.page > .wrap { padding-top: calc(var(--bar-h) + 26px); }
   /* No picture layer under the hero any more: the art fades straight into
      the page colour, which is the piece's own ground. */
-  .lower > .wrap { position: relative; z-index: 1; flex: 1 0 auto; }
+  .lower > .wrap { position: relative; z-index: 1; flex: 0 0 auto; }
   .wrap {
     position: relative; z-index: 1;
     container-type: inline-size;
@@ -573,7 +573,7 @@
 
   /* ====== spotlight: one project, and what the notes amount to ========== */
   .spot {
-    display: grid; gap: 16px; margin: calc(var(--stack-gap) * 0.45) 0 0;
+    display: grid; gap: 16px; margin: calc(var(--stack-gap) * 0.08) 0 0;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
     align-items: stretch;
   }
@@ -582,7 +582,7 @@
   @container (max-width: 760px) { .spot > .spot-card:first-child { grid-column: auto; } }
   .spot-card {
     display: flex; flex-direction: column; align-items: flex-start;
-    padding: clamp(14px, 1.9vw, 26px); text-decoration: none;
+    padding: clamp(13px, 1.7vw, 24px); text-decoration: none;
     border: 1px solid rgba(255, 255, 255, 0.11); border-radius: 2px;
     background: rgba(11, 8, 18, 0.34);
     backdrop-filter: blur(5px);
