@@ -19,9 +19,7 @@
     --t-label: clamp(10px,   2.1vh, 11px);     /* card headers, role */
     --t-dt:    clamp(10px,  2.15vh, 11.5px);   /* row labels */
     --t-body:  clamp(12px,   2.5vh, 12.5px);   /* the summary */
-    --t-brand: clamp(13px,   2.7vh, 14px);
     --t-lead:  clamp(17px,   3.8vh, 21px);     /* project titles */
-    --bar-h:   clamp(44px,   9.6vh, 52px);
     --row-h:   clamp(36px,   7.8vh, 42px);     /* card header band */
     --mono: "Inter", "Helvetica Neue", Arial, sans-serif;
     /* every block on the page shares this measure and these gutters, so the
@@ -47,8 +45,8 @@
     /* the gap below the hero buttons and the gap above Projects are the
        same measure, split either side of the hero's bottom edge */
     --stack-gap: clamp(26px, 6vh, 76px);
-    --measure: 1320px;
-    --gutter: clamp(18px, 5vw, 48px);
+    --measure: 1180px;
+    --gutter: clamp(24px, 7vw, 104px);
     --display: "Inter", "Helvetica Neue", Arial, sans-serif;
     /* optical nudge pulling the name back into line with the text under it;
        retune this one value if the glyph edge looks off */
@@ -64,8 +62,8 @@
   }
   h1, p { margin: 0; }
   html { scroll-behavior: smooth; }
-  /* jumping to #projects or a card must not tuck it under the fixed bar */
-  #projects, .proj-list .card, #top { scroll-margin-top: calc(var(--bar-h) + 14px); }
+  /* no fixed bar overhead now: just a little air above whatever you jump to */
+  #projects, .proj-list .card, #top { scroll-margin-top: 20px; }
 
   /* the art, and a gradient that fades it into the page */
   /* min-height, not height: the intro is in normal flow, so a narrow window
@@ -96,18 +94,46 @@
   }
 
 
-  /* name and summary sit over the art, top left */
+  /* the text, and the profile panel beside it. Two columns while there is
+     room for both, one when there is not — the same intrinsic rule the rest
+     of the page uses, so no width or orientation is named. */
   .intro {
     position: relative; z-index: 2;
     width: 100%; max-width: var(--measure); margin: 0 auto;
-    padding: clamp(56px, 15vh, 180px) var(--gutter)
-             calc(var(--stack-gap) * 0.7) var(--gutter);
+    padding: clamp(56px, 13vh, 150px) var(--gutter)
+             calc(var(--stack-gap) * 1.1) var(--gutter);
+    display: grid; align-items: center; gap: clamp(28px, 4vw, 56px);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
   }
-  /* lines stop well short of the page edge rather than running across it */
-  .role, .summary { max-width: 600px; }
+  /* The name is sized against THIS column, not the window: the column is
+     now about half the page, and a viewport-based size overran it. cqw
+     keeps the longest line fitting whatever the column turns out to be. */
+  .intro-text { position: relative; container-type: inline-size; }
+  /* lines stop well short of the column edge rather than running across it */
+  .summary { max-width: 520px; }
+  /* The halos below lift the type off the art, but over the bright peaks
+     white on hairline Inter still thins out. This pools the art itself:
+     a blur with the brightness pulled down, sitting behind the text and
+     masked to nothing at its edges so it reads as shade rather than as a
+     panel. backdrop-filter stops dead at the element's own edge, hence
+     the generous inset and the soft mask. */
+  .intro-text::before {
+    content: ""; position: absolute; z-index: -1; pointer-events: none;
+    inset: -26% -20% -28% -18%;
+    backdrop-filter: blur(30px) brightness(0.52) saturate(0.78);
+    -webkit-backdrop-filter: blur(30px) brightness(0.52) saturate(0.78);
+    /* feathered across most of its width: any visible corner or edge turns
+       the whole thing back into a rectangle sitting on the art */
+    -webkit-mask-image: radial-gradient(74% 68% at 36% 50%,
+      #000 0, rgba(0, 0, 0, 0.95) 30%, rgba(0, 0, 0, 0.72) 50%,
+      rgba(0, 0, 0, 0.34) 70%, rgba(0, 0, 0, 0.10) 85%, transparent 100%);
+    mask-image: radial-gradient(74% 68% at 36% 50%,
+      #000 0, rgba(0, 0, 0, 0.95) 30%, rgba(0, 0, 0, 0.72) 50%,
+      rgba(0, 0, 0, 0.34) 70%, rgba(0, 0, 0, 0.10) 85%, transparent 100%);
+  }
   .name {
     font-family: var(--display); font-weight: 100;
-    font-size: clamp(30px, calc(8 * var(--u)), 88px); line-height: 1;
+    font-size: clamp(30px, min(calc(8 * var(--u)), 18cqw), 88px); line-height: 1;
     letter-spacing: 0.1em; white-space: nowrap;
     margin-left: var(--name-nudge);
     color: #fff;
@@ -118,49 +144,9 @@
       0 0 46px rgba(0, 0, 0, 0.9),
       0 0 96px rgba(0, 0, 0, 0.8);
   }
-  /* thin bar across the top: wordmark left, links right */
-  .bar {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 10;
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 16px; height: var(--bar-h); padding: 0 clamp(16px, 5vw, 72px);
-  }
-  /* The blur and tint sit on a taller layer that fades out underneath
-     the bar, rather than on .bar itself. A backdrop-filter stops dead at
-     its own element's edge, so a 52px bar drew a hard step straight
-     across the full width of the page — a visible line with nothing
-     casting it. Masking the layer lets the blur taper instead. It stays
-     off .bar so the wordmark and links are not faded along with it, and
-     pointer-events are off so the overhang does not eat clicks. */
-  .bar::before {
-    content: ""; position: absolute; left: 0; right: 0; top: 0;
-    height: 86px; pointer-events: none; z-index: -1;
-    background: linear-gradient(180deg,
-      rgba(24, 24, 23, 0.40) 0,
-      rgba(12, 12, 12, 0.26) 52%,
-      rgba(12, 12, 12, 0) 100%);
-    backdrop-filter: blur(30px) saturate(calc(180% * var(--vibrance)));
-    -webkit-backdrop-filter: blur(30px) saturate(calc(180% * var(--vibrance)));
-    -webkit-mask-image: linear-gradient(180deg, #000 0, #000 48%, transparent 100%);
-    mask-image: linear-gradient(180deg, #000 0, #000 48%, transparent 100%);
-  }
-  /* Whichever page or section you are on, lit exactly the way hover
-     lights it: the text goes white, and nothing else changes. */
-  .nav a[aria-current] { color: #fff; }
-  .brand {
-    color: #fff; font-size: var(--t-brand); font-weight: 200; letter-spacing: 0.04em;
-    text-decoration: none; white-space: nowrap;
-  }
-  .brand span { color: rgba(255, 255, 255, 0.34); }
-  .nav { display: flex; gap: clamp(16px, 2.6vw, 34px); }
-  .nav a {
-    color: rgba(255, 255, 255, 0.72); font-size: var(--t-nav); font-weight: 200;
-    text-decoration: none; white-space: nowrap;
-  }
-  .nav a:hover { color: #fff; }
 
-  /* shared: a tight opaque ring so the dots do not read through the
-     letterforms, then widening halos to lift the text off the art */
-  .role,
+  /* a tight opaque ring so the dots do not read through the letterforms,
+     then widening halos to lift the text off the art */
   .summary p {
     text-shadow:
       0 0 1px #0e0e0f, 0 0 2px #0e0e0f, 0 0 4px #0e0e0f,
@@ -169,19 +155,10 @@
       0 0 40px rgba(9, 12, 24, 0.96),
       0 0 84px rgba(9, 12, 24, 0.88);
   }
-  /* Full white, and a little more weight than the body. At 11px,
-     uppercase, with 0.2em of tracking, Inter's thinnest cuts leave
-     almost no ink on screen and the line disappeared into the art. */
-  .role {
-    margin-top: 6px; font-size: var(--t-label); font-weight: 300;
-    letter-spacing: 0.2em; text-transform: uppercase;
-    color: #fff;
-  }
-  .role span { color: rgba(255, 255, 255, 0.45); margin: 0 0.62em; letter-spacing: 0; }
 
   /* small type needs air: a touch more tracking and leading than the body,
      and more contrast to hold up against the art */
-  .summary { margin-top: 16px; display: grid; gap: 15px; }
+  .summary { margin-top: 18px; display: grid; gap: 15px; }
   .summary p {
     font-size: var(--t-body); font-weight: 200; line-height: 1.95;
     letter-spacing: 0.022em; color: rgba(255, 255, 255, 0.86);
@@ -202,9 +179,16 @@
   /* the whole photo, full width, uncropped, running to the bottom of the page */
   /* rows inside any card: profile, index, project bodies */
   .card dl { margin: 0; }
+  /* Metrics come through variables rather than a more specific selector.
+     The hero's panel is tighter than the full-width one, but when it also
+     gets narrow the container query below has to be able to restack it,
+     and a .hero-prefixed override would have outranked that query and left
+     the label column in place with the values wrapping to pieces. */
   .card dl > div {
-    display: grid; grid-template-columns: 96px minmax(0, 1fr) auto;
-    gap: 12px; align-items: center; padding: 9px 16px; min-height: 50px;
+    display: grid;
+    grid-template-columns: var(--label-col, 96px) minmax(0, 1fr) auto;
+    gap: var(--row-gap, 12px); align-items: center;
+    padding: var(--row-pad, 9px 16px); min-height: var(--row-min, 50px);
     border-bottom: var(--rule);
   }
   .card dl > div:last-child { border-bottom: 0; }
@@ -334,7 +318,7 @@
   /* no overflow here: an overflow ancestor would stop the index sticking */
   .lower { position: relative; flex: 1 0 auto; display: flex; flex-direction: column; }
   /* pages with no hero need clearance under the fixed bar */
-  .lower.page > .wrap { padding-top: calc(var(--bar-h) + 18px); }
+  .lower.page > .wrap { padding-top: 28px; }
   /* No picture layer under the hero any more: the art fades straight into
      the page colour, which is the piece's own ground. */
   .lower > .wrap { position: relative; z-index: 1; flex: 1 0 auto; }
@@ -368,7 +352,7 @@
       radial-gradient(130% 150% at 50% -20%,
         rgba(255, 255, 255, 0.055) 0, rgba(255, 255, 255, 0.012) 42%,
         rgba(255, 255, 255, 0) 72%),
-      linear-gradient(180deg, rgba(22, 22, 21, 0.24), rgba(9, 9, 9, 0.32));
+      linear-gradient(180deg, rgba(22, 22, 21, 0.15), rgba(9, 9, 9, 0.21));
     backdrop-filter: var(--glass-body); -webkit-backdrop-filter: var(--glass-body);
     /* no edge lines at all. The panel is read as raised purely by what
        it does to the light behind it and by what it casts below: a
@@ -392,7 +376,7 @@
       radial-gradient(150% 420% at 18% -60%,
         rgba(255, 255, 255, 0.075) 0, rgba(255, 255, 255, 0.022) 46%,
         rgba(255, 255, 255, 0) 78%),
-      linear-gradient(180deg, rgba(22, 22, 21, 0.24), rgba(9, 9, 9, 0.32));
+      linear-gradient(180deg, rgba(22, 22, 21, 0.15), rgba(9, 9, 9, 0.21));
   }
 
 
@@ -413,6 +397,27 @@
   .meta-chip {
     font-size: 11px; letter-spacing: 0.1em; color: rgba(255, 255, 255, 0.66);
   }
+
+  /* The panel sits beside the name now rather than under it, so it reads as
+     a companion to the text: shorter rows, a narrower label column, and a
+     shadow kept short enough to fade out well inside the hero's clipped
+     bottom edge instead of being sliced into a line across it. */
+  .hero .card {
+    /* The art keeps moving behind it, but a hot spot in the art must not
+       decide whether a row is readable, so this pane dims what it samples
+       rather than tinting itself opaque. */
+    backdrop-filter: blur(20px) saturate(calc(170% * var(--vibrance))) brightness(0.54);
+    -webkit-backdrop-filter: blur(20px) saturate(calc(170% * var(--vibrance))) brightness(0.54);
+    box-shadow:
+      0 2px 6px rgba(0, 0, 0, 0.26),
+      0 6px 14px rgba(0, 0, 0, 0.28),
+      0 12px 28px rgba(0, 0, 0, 0.26);
+  }
+  .hero .decks {
+    --label-col: 84px; --row-gap: 10px; --row-pad: 7px 14px; --row-min: 42px;
+  }
+  .hero .card dl .mark { width: 26px; height: 26px; }
+  .hero .card-h { height: clamp(30px, 6.4vh, 34px); padding: 0 14px; }
 
   /* ====== projects ===================================================== */
   .sec-h {
@@ -443,7 +448,7 @@
   .proj-layout { display: flex; flex-wrap: wrap; gap: 14px; }
   .index-col { flex: 1 1 232px; max-width: 232px; }
   .proj-list { flex: 999 1 min(100%, 420px); min-width: 0; }
-  .index { position: sticky; top: calc(var(--bar-h) + 18px); }
+  .index { position: sticky; top: 20px; }
   /* No padding on the list and none on the card, so a highlighted entry
      fills the full width of the panel edge to edge. The 16px inset on
      the link lines its text up with the INDEX header above it. */
