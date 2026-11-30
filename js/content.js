@@ -72,7 +72,7 @@ window.SITE = {
      own title; only the repeated mark is held back, in the rendering. */
   experience: [
     { org: "Lockheed Martin", role: "System Design Intern II",
-      when: "May 2027 - Aug 2027", mark: "img/lockheed.png", glow: "#1b75bb" },
+      when: "Incoming", mark: "img/lockheed.png", glow: "#1b75bb" },
     { org: "Lockheed Martin", role: "System Design Intern I",
       when: "Sep 2025 - Aug 2026", mark: "img/lockheed.png", glow: "#1b75bb" },
     { org: "NCESSE", role: "Researcher",

@@ -458,7 +458,7 @@
   .card, .contactbar .in {
     position: relative;
     border: 1px solid rgba(255, 255, 255, 0.11); border-radius: 2px;
-    background: rgba(11, 8, 18, 0.34);
+    background: rgba(11, 8, 18, 0.22);
     backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
   }
 
@@ -596,7 +596,7 @@
     display: flex; flex-direction: column; align-items: flex-start;
     padding: clamp(13px, 1.7vw, 24px);
     border: 1px solid rgba(255, 255, 255, 0.11); border-radius: 2px;
-    background: rgba(11, 8, 18, 0.34);
+    background: rgba(11, 8, 18, 0.22);
     backdrop-filter: blur(5px);
     -webkit-backdrop-filter: blur(5px);
   }

@@ -359,6 +359,7 @@
 
     var state = cols.map(function (col) {
       return {
+        list: col.querySelector(".hist-list"),
         items: [].slice.call(col.querySelectorAll(".hist-list > li")),
         btn: col.querySelector(".more"),
         shown: parseInt(col.getAttribute("data-shown"), 10) || 2
@@ -382,9 +383,53 @@
       });
     }
 
+    /* The toggle used to land in one frame, which reads as the list being
+       replaced rather than opened. There is no height to transition
+       between - the rows are display:none and come back at whatever height
+       their content wants - so the list is measured either side of the
+       change and the gap between the two is what gets animated, with the
+       rows arriving just behind it. Nothing is measured until a click, so
+       this costs nothing on load. */
+    var slow = window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var can = !slow && typeof document.createElement("div").animate === "function";
+    var EASE = "cubic-bezier(.33, .9, .36, 1)";
+
+    function toggle(c) {
+      if (!can) { c.open = !c.open; apply(); return; }
+
+      var before = c.list.offsetHeight;
+      var was = c.items.filter(function (li) { return !li.hidden; });
+      c.open = !c.open;
+      apply();
+      var after = c.list.offsetHeight;
+
+      if (before !== after) {
+        c.list.style.overflow = "hidden";
+        var run = c.list.animate(
+          [{ height: before + "px" }, { height: after + "px" }],
+          { duration: 260, easing: EASE }
+        );
+        run.onfinish = run.oncancel = function () { c.list.style.overflow = ""; };
+      }
+
+      /* Only the rows that were not already there move: on the way back in
+         the ones staying put would otherwise flicker. */
+      if (c.open) {
+        c.items.filter(function (li) {
+          return !li.hidden && was.indexOf(li) === -1;
+        }).forEach(function (li, i) {
+          li.animate(
+            [{ opacity: 0, transform: "translateY(-6px)" }, { opacity: 1, transform: "none" }],
+            { duration: 240, delay: Math.min(i, 4) * 40, easing: EASE, fill: "backwards" }
+          );
+        });
+      }
+    }
+
     state.forEach(function (c) {
       c.open = false;
-      c.btn.addEventListener("click", function () { c.open = !c.open; apply(); });
+      c.btn.addEventListener("click", function () { toggle(c); });
     });
 
     apply();
