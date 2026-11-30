@@ -526,9 +526,13 @@
   /* ====== education and experience ===================================== */
   /* No pane, so these need their own lift off the art: shadow under the
      text rather than a box around it. */
+  /* Centred against the column beside it rather than pinned to its top:
+     with one row in each list this side is much the shorter of the two,
+     and starting both at the same line left it hanging from the top with
+     the whole difference as a gap underneath. */
   .hist-wrap {
     position: relative; z-index: 2;
-    display: grid; gap: clamp(13px, 2.3vh, 34px); align-content: start;
+    display: grid; gap: clamp(13px, 2.3vh, 34px); align-content: center;
   }
   .hist-h {
     margin: 0 0 3px; font-size: var(--t-label); font-weight: 400;

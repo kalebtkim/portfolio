@@ -342,19 +342,16 @@
 
     el.innerHTML =
       block("Education", rows(edu, "school", "line"), 1) +
-      block("Experience", rows(exp, "org", "role"), 3);
+      block("Experience", rows(exp, "org", "role"), 1);
     glows();
     fitHistory(el);
   }
 
   /* Each list is cut to its own count, stated on the block. The contact
-     strip is pushed to the foot of the column beside this one, so the two
-     columns end level without either having to measure the other.
-
-     Once the columns have stacked there is nothing to line up with and no
-     reason to hide anything, so the cut is dropped. */
+     strip is pushed to the foot of the column beside this one with an auto
+     margin, so the two columns end level without either measuring the
+     other, which is why nothing here needs to know the window size. */
   function fitHistory(wrap) {
-    var strip = document.querySelector(".reach");
     var cols = [].slice.call(wrap.querySelectorAll(".hist-col"));
     if (!cols.length) { return; }
 
@@ -366,15 +363,19 @@
       };
     });
     /* open is per list: one flag for both meant a click on either toggle
-       expanded the pair */
+       expanded the pair.
+
+       The cut holds at every width. It used to be lifted once the columns
+       fell into one, on the reasoning that there was nothing left to line
+       up with, but that is backwards: a phone is where a long list costs
+       the most to scroll past, so arriving with both lists already open is
+       worse there than anywhere. */
     function apply() {
-      var stacked = !strip ||
-        strip.getBoundingClientRect().bottom <= wrap.getBoundingClientRect().top + 4;
       state.forEach(function (c) {
-        var n = c.open || stacked ? c.items.length : c.shown;
+        var n = c.open ? c.items.length : c.shown;
         c.items.forEach(function (li, i) { li.hidden = i >= n; });
         var rest = c.items.length - n;
-        c.btn.hidden = stacked || (rest <= 0 && !c.open);
+        c.btn.hidden = rest <= 0 && !c.open;
         c.btn.textContent = c.open ? "see less" : "see " + rest + " more";
       });
     }
@@ -385,12 +386,6 @@
     });
 
     apply();
-    var queued = false;
-    window.addEventListener("resize", function () {
-      if (queued) { return; }
-      queued = true;
-      window.requestAnimationFrame(function () { queued = false; apply(); });
-    }, { passive: true });
   }
 
 
