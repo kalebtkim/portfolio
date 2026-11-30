@@ -55,6 +55,10 @@ window.SITE = {
     ["GitHub", "@kalebtkim", "https://github.com/kalebtkim"]
   ],
 
+  /* NOTES  newest first. Each one is { title, date, body }; body takes
+     the same text as a project body, blank line between paragraphs. */
+  notes: [],
+
   projects: [
 
     /* ---- CubeSat attitude control on F´ ----

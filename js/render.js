@@ -223,6 +223,32 @@
     spy(list);
   }
 
+  /* Notes: short written entries, newest first. Same card shell as a
+     project so the two pages read as one site. */
+  function notes() {
+    var el = mount("notes");
+    if (!el) { return; }
+    var list = (S.notes || []).slice();
+
+    var cards = list.length
+      ? list.map(function (n, i) {
+          return '<article class="card" id="note-' + (i + 1) + '">' +
+            '<div class="card-h"><span>' + esc(n.title || "Untitled") + "</span>" +
+            (n.date ? '<span class="tag">' + esc(n.date) + "</span>" : "<span></span>") + "</div>" +
+            '<div class="proj-body solo"><div class="proj-text">' +
+            paras(n.body) + "</div></div></article>";
+        }).join("")
+      : '<section class="card"><div class="card-h"><span>Notes</span></div>' +
+        '<div class="post"><h3>Nothing here yet</h3>' +
+        '<p class="empty">Add an entry to the <code>notes</code> list in ' +
+        "js/content.js and it shows up here.</p></div></section>";
+
+    el.innerHTML =
+      '<div class="sec-h"><h2>Notes</h2><span class="count">' + list.length +
+      (list.length === 1 ? " entry" : " entries") + "</span></div>" +
+      '<div class="proj-list">' + cards + "</div>";
+  }
+
   /* Mark the nav link for wherever you are. A link to another file is
      current only when that file IS this page; an in-page anchor becomes
      current while its section is in view, the same way the project index
@@ -375,6 +401,7 @@
 
   decks();
   projects();
+  notes();
   contact();
   copyButtons();
   navspy();
