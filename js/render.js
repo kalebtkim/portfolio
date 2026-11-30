@@ -177,7 +177,7 @@
 
     var links = (S.links || []).map(function (l) {
       return '<a class="seg" href="' + esc(l[2]) + '" target="_blank" rel="noopener">' +
-        esc(l[0]) + arrow() + "</a>";
+        '<span class="seg-k">' + esc(l[0]) + "</span>" + esc(l[1]) + "</a>";
     }).join("");
 
     var envelope =
@@ -186,9 +186,19 @@
       '<rect x="0.75" y="0.75" width="14.5" height="10.5" rx="1.4"/>' +
       '<path d="M1.2 1.6 8 7 14.8 1.6"/></svg>';
 
+    /* a plain pin: a teardrop with a hole, no brand and no emoji */
+    var pin =
+      '<svg class="seg-i seg-pin" viewBox="0 0 12 15" aria-hidden="true" fill="none" ' +
+      'stroke="currentColor" stroke-width="1.25" stroke-linejoin="round">' +
+      '<path d="M6 14.2C6 14.2 10.9 9.1 10.9 5.9A4.9 4.9 0 0 0 1.1 5.9C1.1 9.1 6 14.2 6 14.2Z"/>' +
+      '<circle cx="6" cy="5.8" r="1.75"/></svg>';
+
     el.innerHTML = links +
       '<button class="seg" data-copy-email type="button">' + envelope +
-      "<span>" + emailMarkup() + "</span></button>";
+      "<span>" + emailMarkup() + "</span></button>" +
+      (S.location
+        ? '<span class="seg seg-flat">' + pin + "<span>" + esc(S.location) + "</span></span>"
+        : "");
   }
 
 
@@ -275,26 +285,26 @@
       }).join("");
     }
 
-    function block(title, html) {
-      return '<section class="hist-col"><h2 class="hist-h">' + title + "</h2>" +
+    function block(title, html, shown) {
+      return '<section class="hist-col" data-shown="' + shown + '">' +
+        '<h2 class="hist-h">' + title + "</h2>" +
         '<ol class="hist-list">' + html + "</ol>" +
         '<button class="more" type="button" hidden></button></section>';
     }
 
     el.innerHTML =
-      block("Education", rows(edu, "school", "line")) +
-      block("Experience", rows(exp, "org", "role"));
+      block("Education", rows(edu, "school", "line"), 1) +
+      block("Experience", rows(exp, "org", "role"), 3);
     glows();
     fitHistory(el);
   }
 
-  /* Both lists are cut to the same number of rows. The contact strip is
-     pushed to the foot of the column beside this one, so the two columns
-     end level without either having to measure the other.
+  /* Each list is cut to its own count, stated on the block. The contact
+     strip is pushed to the foot of the column beside this one, so the two
+     columns end level without either having to measure the other.
 
      Once the columns have stacked there is nothing to line up with and no
      reason to hide anything, so the cut is dropped. */
-  var SHOWN = 2;
   function fitHistory(wrap) {
     var strip = document.querySelector(".reach");
     var cols = [].slice.call(wrap.querySelectorAll(".hist-col"));
@@ -303,7 +313,8 @@
     var state = cols.map(function (col) {
       return {
         items: [].slice.call(col.querySelectorAll(".hist-list > li")),
-        btn: col.querySelector(".more")
+        btn: col.querySelector(".more"),
+        shown: parseInt(col.getAttribute("data-shown"), 10) || 2
       };
     });
     var most = Math.max.apply(null, state.map(function (c) { return c.items.length; }));
@@ -312,8 +323,8 @@
     function apply() {
       var stacked = !strip ||
         strip.getBoundingClientRect().bottom <= wrap.getBoundingClientRect().top + 4;
-      var n = open || stacked ? most : SHOWN;
       state.forEach(function (c) {
+        var n = open || stacked ? most : c.shown;
         c.items.forEach(function (li, i) { li.hidden = i >= n; });
         var rest = c.items.length - n;
         c.btn.hidden = stacked || (rest <= 0 && !open);

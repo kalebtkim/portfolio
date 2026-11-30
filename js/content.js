@@ -47,33 +47,36 @@ window.SITE = {
 
   email: "caeroseoul@outlook.com",
 
+  location: "DFW, Texas",
+
   links: [
-    ["LinkedIn", "linkedin.com/in/kalebtkim", "https://www.linkedin.com/in/kalebtkim/"],
+    ["LinkedIn", "/in/kalebtkim", "https://www.linkedin.com/in/kalebtkim/"],
     ["GitHub", "@kalebtkim", "https://github.com/kalebtkim"]
   ],
 
-  /* EDUCATION  newest first. One line each: where, what, and the years.
-     `mark` is any square image in img/; `glow` is the halo colour behind it,
-     and a near-neutral one is taken as stated rather than brightened. */
+  /* EDUCATION  newest first. `mark` is any square image in img/; `glow` is
+     the halo colour behind it, and a near-neutral one is taken as stated
+     rather than brightened. */
   education: [
     { school: "Texas A&M University", line: "B.S. Computer Engineering",
-      when: "2026 \u2013 2030", mark: "img/tamu.png", glow: "#8c1d1d" },
+      when: "Aug 2026 \u2013 May 2030", mark: "img/tamu.png", glow: "#8c1d1d" },
     { school: "Martin High School", line: "STEM Academy",
-      when: "2022 \u2013 2026", mark: "img/mhs.png", glow: "#000000" },
+      when: "Aug 2022 \u2013 May 2026", mark: "img/mhs.png", glow: "#000000" },
     { school: "UT Arlington", line: "Dual enrollment",
-      when: "2025", mark: "img/uta.png", glow: "#0064b1" },
+      when: "Jun 2025 \u2013 Aug 2025", mark: "img/uta.png", glow: "#0064b1" },
     { school: "UT Dallas", line: "CS outreach program",
-      when: "2022", mark: "img/utd.png", glow: "#e87500" }
+      when: "May 2022 \u2013 Jul 2022", mark: "img/utd.png", glow: "#e87500" }
   ],
 
-  /* EXPERIENCE  newest first, same shape. */
+  /* EXPERIENCE  newest first. A second stint at the same place leaves `role`
+     out: repeating an identical title says nothing. */
   experience: [
-    { org: "Lockheed Martin", role: "System Design Engineer",
-      when: "2027", mark: "img/lockheed.png", glow: "#1b75bb" },
-    { org: "Lockheed Martin", role: "System Design Engineer",
-      when: "2025 \u2013 2026", mark: "img/lockheed.png", glow: "#1b75bb" },
+    { org: "Lockheed Martin", role: "System Design Intern",
+      when: "May 2027 \u2013 Aug 2027", mark: "img/lockheed.png", glow: "#1b75bb" },
+    { org: "Lockheed Martin",
+      when: "Sep 2025 \u2013 Aug 2026", mark: "img/lockheed.png", glow: "#1b75bb" },
     { org: "NCESSE", role: "Student Researcher",
-      when: "2023 \u2013 2024", mark: "img/ncesse.png", glow: "#565b58" },
+      when: "Aug 2023 \u2013 Nov 2024", mark: "img/ncesse.png", glow: "#565b58" },
     { org: "FRC Team 3676", role: "Engineering Officer",
       when: "2024 \u2013 2025", mark: "img/first.png", glow: "#000000" },
     { org: "AVR Drones", role: "Engineering Officer",

@@ -136,7 +136,10 @@
     /* darkens the top so the name stays legible over the sky, clears the
        middle so the peaks and the lake read, then settles into the page
        colour */
-    background: linear-gradient(to bottom,
+    /* a flat wash first, then the gradient over it: the gradient alone
+       left the busiest parts of the art fighting the type */
+    background-color: rgba(11, 8, 18, 0.3);
+    background-image: linear-gradient(to bottom,
       rgba(11, 8, 18, 0.58) 0%,
       rgba(11, 8, 18, 0.44) 20%,
       rgba(11, 8, 18, 0.30) 34%,
@@ -209,24 +212,36 @@
   /* the floor under the strip's auto margin, so it never rides up into
      the text when the column is short */
   .summary { margin-top: 18px; margin-bottom: 34px; display: grid; gap: 15px; }
-  /* One strip, three segments, divided by hairlines rather than gaps: the
-     three used to wrap onto a second line as three separate outlines. */
+  /* A two by two table: the two profiles across the top, the address and
+     where he is underneath. One outline with hairlines inside it, rather
+     than four separate boxes with gaps between them. */
   .reach {
-    margin-top: auto; display: inline-flex; align-items: stretch;
-    flex-wrap: wrap; max-width: 100%;
+    margin-top: auto; display: grid; align-items: stretch;
+    grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 100%;
     border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 2px;
     background: rgba(10, 8, 16, 0.44);
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5), 0 8px 22px rgba(0, 0, 0, 0.42);
   }
+  /* The three have to share one line inside a column that is half the
+     page, so the segments are trimmed to what identifies them: the handle
+     without the host in front of it, and no external-link arrow, which the
+     outline and the hover already say. */
   .reach .seg {
-    display: inline-flex; align-items: center; gap: 7px;
-    padding: 9px 14px; font: inherit; font-size: 11.5px; font-weight: 300;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 12px; font: inherit; font-size: 11.5px; font-weight: 300;
     color: rgba(255, 255, 255, 0.84); text-decoration: none; cursor: pointer;
     background: none; border: 0; border-radius: 0; white-space: nowrap;
     transition: background 150ms ease, color 150ms ease;
   }
-  .reach .seg + .seg { border-left: 1px solid rgba(255, 255, 255, 0.12); }
+  .reach .seg:nth-child(odd) { border-right: 1px solid rgba(255, 255, 255, 0.12); }
+  .reach .seg:nth-child(-n+2) { border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
+  .reach .seg > span { overflow: hidden; text-overflow: ellipsis; }
+  /* where he is, not somewhere to go: no hover, no pointer */
+  .reach .seg-flat { cursor: default; color: rgba(255, 255, 255, 0.62); }
+  .reach .seg-flat:hover { background: none; color: rgba(255, 255, 255, 0.62); }
+  .reach .seg-pin { width: 10px; height: 12.5px; }
   .reach .seg:hover { color: #fff; background: rgba(255, 255, 255, 0.07); }
+  .reach .seg-k { color: rgba(255, 255, 255, 0.44); margin-right: 1px; }
   .reach .seg-i { width: 13px; height: 10px; flex: none; opacity: 0.62; }
   .reach .seg:hover .seg-i { opacity: 1; }
   /* the per-list toggle, as quiet as the section headings */
@@ -358,7 +373,8 @@
     /* narrow screens crop into the bright part of the art, so the top of the
        band is darkened harder to keep the text readable */
     .hero::after {
-      background: linear-gradient(to bottom,
+      background-color: rgba(11, 8, 18, 0.34);
+      background-image: linear-gradient(to bottom,
         rgba(11, 8, 18, 0.80) 0%,
         rgba(11, 8, 18, 0.72) 30%,
         rgba(11, 8, 18, 0.52) 46%,
@@ -483,22 +499,13 @@
   /* the row sets its own display, which outranks the [hidden] rule the
      browser supplies, so hiding one needs saying here */
   .hist-list li[hidden] { display: none; }
-  /* A run at one place: the repeat keeps the mark's column but not the
-     mark, and one unbroken line runs from under the mark above down to the
-     middle of this row. The rule between the two rows is dropped as well,
-     so the run reads as one block rather than two entries that happen to
-     be adjacent. */
-  .hist-list li:has(+ li.same) { border-bottom: 0; position: relative; }
-  .hist-list li.same { position: relative; }
+  /* A run at one place: the repeat holds its mark back and drops the rule
+     above it, so the two rows read as one block. No connector drawn; with
+     the title gone from the repeat as well, there is nothing left to
+     explain. */
+  .hist-list li:has(+ li.same) { border-bottom: 0; }
   .hist-list li.same .mark { visibility: hidden; }
-  .hist-list li:has(+ li.same)::after {
-    content: ""; position: absolute; left: 12.5px; top: 50%; bottom: 0;
-    border-left: 1px solid rgba(255, 255, 255, 0.2);
-  }
-  .hist-list li.same::before {
-    content: ""; position: absolute; left: 12.5px; top: 0; height: 50%;
-    border-left: 1px solid rgba(255, 255, 255, 0.2);
-  }
+
   .hist-list .mark {
     display: block; width: 26px; height: 26px; border-radius: 2px;
     object-fit: contain; opacity: 0.92;
@@ -517,7 +524,7 @@
     text-shadow: 0 1px 5px rgba(0, 0, 0, 0.85);
   }
   .hist-list .when {
-    font-size: 10.5px; color: rgba(255, 255, 255, 0.42); white-space: nowrap;
+    margin-left: 6px; font-size: 10.5px; color: rgba(255, 255, 255, 0.42); white-space: nowrap;
     text-shadow: 0 1px 5px rgba(0, 0, 0, 0.85);
   }
 
