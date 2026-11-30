@@ -124,10 +124,42 @@
      lights it: the text goes white, and nothing else changes. */
   .nav a[aria-current] { color: #fff; }
   .brand {
+    display: inline-flex; align-items: center; gap: clamp(8px, 1vw, 13px);
     color: #fff; font-size: var(--t-brand); font-weight: 200; letter-spacing: 0.04em;
     text-decoration: none; white-space: nowrap;
   }
-  .brand span { color: rgba(255, 255, 255, 0.34); }
+  .brand-t span { color: rgba(255, 255, 255, 0.34); }
+  /* The mark draws itself in on load. Every segment is a stroked path, so
+     hiding one is a dash as long as the segment and an offset to match;
+     animating the offset to nothing walks the stroke along its own line.
+     The order is the file's order, which is the order the cube is built
+     in, so it assembles rather than flickering on at random.
+
+     The occluders cannot be drawn, only revealed, so they fade in over the
+     same stretch. They are the page colour rather than black: this mark is
+     transparent, and on the bar what sits behind it is the page. */
+  .brand-mark {
+    width: clamp(19px, 2.1vh, 23px); height: clamp(19px, 2.1vh, 23px);
+    flex: none; overflow: visible; color: #fff;
+  }
+  .brand-mark .ln {
+    fill: none; stroke: currentColor; stroke-width: 2.1;
+    stroke-linecap: round; stroke-linejoin: round;
+    stroke-dasharray: 46; stroke-dashoffset: 46;
+    animation: mark-draw 520ms cubic-bezier(.4, 0, .2, 1) forwards;
+    animation-delay: calc(var(--i, 0) * 22ms + 120ms);
+  }
+  .brand-mark .faint .ln { stroke-width: 0.8; stroke-opacity: 0.5; }
+  .brand-mark .oc {
+    fill: var(--bg); stroke: none;
+    opacity: 0; animation: mark-fill 360ms linear forwards; animation-delay: 160ms;
+  }
+  @keyframes mark-draw { to { stroke-dashoffset: 0; } }
+  @keyframes mark-fill { to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .brand-mark .ln { animation: none; stroke-dashoffset: 0; }
+    .brand-mark .oc { animation: none; opacity: 1; }
+  }
   .nav { display: flex; gap: clamp(16px, 2.6vw, 34px); }
   .nav a {
     color: rgba(255, 255, 255, 0.72); font-size: var(--t-nav); font-weight: 200;
