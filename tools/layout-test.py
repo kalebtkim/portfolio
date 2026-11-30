@@ -89,6 +89,17 @@ PROBE = r"""
   });
 
   // ---- however this page offers contact ----
+  // the two spotlight buttons are the only way off the home page apart
+  // from the nav, now that the cards around them are panels and not links
+  const goes = [...document.querySelectorAll('.spot-go')];
+  out.goes = goes.map(g => {
+    const x = r(g), card = r(g.closest('.spot-card'));
+    return {
+      w: Math.round(x.width), h: Math.round(x.height),
+      inside: x.right <= card.right + 1 && x.left >= card.left - 1,
+    };
+  });
+
   // the home page carries a table of its own in the hero, the inner pages
   // carry the bar at their foot, and whichever one is here has to survive
   // every width: it is the only way to reach him from that page
@@ -135,6 +146,11 @@ def checks(page, label, w, h, m, console, failed_requests):
     add(not m["spill"], "nothing hangs off the side (%s)" % ", ".join(m["spill"]))
     add(not m["clipped"], "no text cut off by its box (%s)" % ", ".join(m["clipped"]))
     add(not m["rowOverlap"], "profile labels clear of their values")
+
+    for i, g in enumerate(m["goes"]):
+        add(g["h"] >= 44 and g["w"] >= 44,
+            "spotlight button %d is big enough to tap (%dx%d)" % (i + 1, g["w"], g["h"]))
+        add(g["inside"], "spotlight button %d sits inside its card" % (i + 1))
 
     bar = m["bar"]
     add(bar is not None, "the page offers a way to get in touch")

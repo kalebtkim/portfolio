@@ -280,18 +280,19 @@
         return '<span class="chip">' + esc(t) + "</span>";
       }).join("");
       feature =
-        '<a class="spot-card" href="projects.html#' + esc(p.id || slug(p.title || p.name)) + '">' +
+        '<article class="spot-card">' +
           '<span class="spot-k">Project highlight</span>' +
           "<h3>" + esc(p.title || p.name) + "</h3>" +
           (p.blurb ? "<p>" + esc(p.blurb) + "</p>" : "") +
           (stack ? '<span class="chips">' + stack + "</span>" : "") +
-          '<span class="spot-go">All ' + list.length + " projects" + arrow() + "</span>" +
-        "</a>";
+          '<div class="spot-foot"><a class="spot-go" href="projects.html">All ' +
+            list.length + " projects" + arrow() + "</a></div>" +
+        "</article>";
     }
 
     var latest = notes.length ? (notes[0].date || "-") : "Nothing yet";
     var stats =
-      '<a class="spot-card spot-notes" href="notes.html">' +
+      '<article class="spot-card spot-notes">' +
         '<span class="spot-k">Notes</span>' +
         '<span class="stat"><span class="stat-n">' + notes.length + "</span>" +
         '<span class="stat-l">' + (notes.length === 1 ? "entry" : "entries") + "</span></span>" +
@@ -299,8 +300,9 @@
           "<div><dt>Latest</dt><dd>" + esc(latest) + "</dd></div>" +
           "<div><dt>Source</dt><dd>Obsidian vault</dd></div>" +
         "</dl>" +
-        '<span class="spot-go">Open notes' + arrow() + "</span>" +
-      "</a>";
+        '<div class="spot-foot"><a class="spot-go" href="notes.html">Open notes' +
+          arrow() + "</a></div>" +
+      "</article>";
 
     el.innerHTML = '<div class="spot">' + feature + stats + "</div>";
   }

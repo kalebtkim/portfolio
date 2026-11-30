@@ -508,9 +508,16 @@
   .hist-list li {
     display: grid; grid-template-columns: 30px minmax(0, 1fr) auto;
     gap: 14px; align-items: center; padding: clamp(5px, 0.85vh, 9px) 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
   }
-  .hist-list li:last-child { border-bottom: 0; }
+  /* The rule divides two rows, so it hangs off the top of the lower one
+     and the first row has none. It used to hang off the bottom and be
+     taken back on :last-child, which drew a line under a list showing one
+     item: the rows below it are hidden, not removed, so the one on screen
+     is not the last child of anything. Anchoring it to the top needs no
+     such exception - truncation only ever cuts the tail, so the first row
+     is always the first one visible. */
+  .hist-list li:first-child { border-top: 0; }
   /* the row sets its own display, which outranks the [hidden] rule the
      browser supplies, so hiding one needs saying here */
   .hist-list li[hidden] { display: none; }
@@ -518,7 +525,7 @@
      above it, so the two rows read as one block. No connector drawn; with
      the title gone from the repeat as well, there is nothing left to
      explain. */
-  .hist-list li:has(+ li.same) { border-bottom: 0; }
+  .hist-list li.same { border-top: 0; }
   .hist-list li.same .mark { visibility: hidden; }
   .hist-list li.same::before { left: 14.5px; }
 
@@ -581,18 +588,17 @@
   /* the project is the larger of the two, since it has something to say */
   .spot > .spot-card:first-child { grid-column: span 2; }
   @container (max-width: 760px) { .spot > .spot-card:first-child { grid-column: auto; } }
+  /* The card is a panel, not a link. The whole box used to be one anchor,
+     which meant there was no way to read it without being sent somewhere -
+     no text selection, and every stray click navigated. The only thing
+     that goes anywhere now is the button at its foot. */
   .spot-card {
     display: flex; flex-direction: column; align-items: flex-start;
-    padding: clamp(13px, 1.7vw, 24px); text-decoration: none;
+    padding: clamp(13px, 1.7vw, 24px);
     border: 1px solid rgba(255, 255, 255, 0.11); border-radius: 2px;
     background: rgba(11, 8, 18, 0.34);
     backdrop-filter: blur(5px);
     -webkit-backdrop-filter: blur(5px);
-    transition: border-color 180ms ease, background 180ms ease;
-  }
-  .spot-card:hover {
-    border-color: rgba(255, 255, 255, 0.26);
-    background: rgba(11, 8, 18, 0.24);
   }
   .spot-k {
     font-size: var(--t-label); font-weight: 400; letter-spacing: 0.22em;
@@ -614,11 +620,22 @@
     color: rgba(255, 255, 255, 0.88);
     border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 2px;
   }
+  /* The foot carries the push-to-bottom so the button beside it can be an
+     ordinary box with its own edges; both cards end with their button on
+     the same line whatever sits above it. */
+  .spot-foot { margin-top: auto; padding-top: clamp(11px, 1.6vh, 18px); }
   .spot-go {
-    display: inline-flex; align-items: center; margin-top: auto;
-    padding-top: clamp(11px, 1.6vh, 18px); font-size: var(--t-label); letter-spacing: 0.14em;
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 44px; padding: 0 15px; text-decoration: none;
+    font-size: var(--t-label); letter-spacing: 0.14em;
     text-transform: uppercase; color: rgba(255, 255, 255, 0.95);
     white-space: nowrap;
+    border: 1px solid rgba(255, 255, 255, 0.17); border-radius: 2px;
+    transition: border-color 180ms ease, background 180ms ease, color 180ms ease;
+  }
+  .spot-go:hover, .spot-go:focus-visible {
+    color: #fff; border-color: rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.05);
   }
   /* the arrow is a stroked path: without a stroke it fills black */
   .spot-go .ico {
@@ -626,7 +643,6 @@
     fill: none; stroke: currentColor; stroke-width: 1.15;
     stroke-linecap: round; stroke-linejoin: round;
   }
-  .spot-card:hover .spot-go { color: #fff; }
   /* the notes side is a count, not a paragraph */
   .stat { display: flex; align-items: baseline; gap: 10px; margin-top: 12px; }
   .stat-n {
