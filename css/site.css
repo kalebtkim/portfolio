@@ -427,6 +427,75 @@
   .hero .card dl .mark { width: 26px; height: 26px; }
   .hero .card-h { height: clamp(30px, 6.4vh, 34px); padding: 0 14px; }
 
+  /* ====== path line on the inner pages ================================= */
+  .pathbar {
+    display: flex; align-items: baseline; gap: 0;
+    font-family: var(--term); font-size: 12px; line-height: 1;
+    padding: 0 2px 14px; margin-bottom: 4px;
+    border-bottom: var(--rule);
+  }
+  .pathbar a { color: rgba(255, 255, 255, 0.62); text-decoration: none; }
+  .pathbar a:hover { color: #fff; }
+  .pathbar .root { letter-spacing: -0.01em; }
+  .pathbar .sep { color: rgba(255, 255, 255, 0.3); margin: 0 0.5em; }
+  .pathbar .here { color: #fff; }
+  .pathbar .gap { flex: 1 1 auto; min-width: 16px; }
+  .pathbar .jump { display: flex; align-items: baseline; white-space: nowrap; }
+  .pathbar .dot { color: rgba(255, 255, 255, 0.26); margin: 0 0.7em; }
+
+  /* ====== education and experience ===================================== */
+  /* stretch, so the two columns end level even when whole rows cannot
+     divide the height exactly */
+  .hist {
+    display: grid; gap: 14px; align-items: stretch;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+    margin-top: var(--stack-gap);
+  }
+  .hist-col { display: flex; flex-direction: column; }
+  .hist-list { list-style: none; margin: 0; padding: 0; overflow: hidden; }
+  .hist-list li {
+    display: grid; grid-template-columns: 34px minmax(0, 1fr) auto;
+    gap: 13px; align-items: center; padding: 10px 16px; min-height: 56px;
+    border-bottom: var(--rule);
+  }
+  .hist-list li:last-child { border-bottom: 0; }
+  /* same treatment as the marks on the profile rows: one box, any colour,
+     lit by the glow render.js reads off the file itself */
+  .hist-list .mark {
+    display: block; width: 34px; height: 34px;
+    object-fit: contain; object-position: center; opacity: 0.88;
+    filter:
+      drop-shadow(0 0 3px var(--glow, transparent))
+      drop-shadow(0 0 10px var(--glow, transparent));
+    transition: opacity 140ms ease, filter 180ms ease;
+  }
+  .hist-list li:hover .mark { opacity: 1; }
+  .hist-list .who { min-width: 0; }
+  .hist-list .org {
+    display: block; font-size: 13px; color: #fff; line-height: 1.35;
+  }
+  .hist-list .sub {
+    display: block; margin-top: 2px; font-size: 11.5px; line-height: 1.5;
+    color: rgba(255, 255, 255, 0.54);
+  }
+  .hist-list .when {
+    font-family: var(--term); font-size: 10.5px; letter-spacing: -0.01em;
+    color: rgba(255, 255, 255, 0.44); white-space: nowrap; align-self: center;
+  }
+  /* the cut is softened so the list reads as continuing rather than as
+     having simply stopped mid-row */
+  .hist-col.is-clamped .hist-list {
+    -webkit-mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 26px), transparent 100%);
+    mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 26px), transparent 100%);
+  }
+  .hist-col .more {
+    align-self: flex-start; margin: 10px 16px 12px; margin-top: auto;
+    font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 7px 14px; cursor: pointer;
+    background: none; border: 0; color: rgba(255, 255, 255, 0.78);
+  }
+  .hist-col .more:hover { color: #fff; }
+
   /* ====== projects ===================================================== */
   .sec-h {
     display: flex; align-items: baseline; justify-content: space-between;
@@ -473,31 +542,43 @@
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
 
-  /* the tree: one line per directory, its file hanging under it. Rows are
-     tight because the branch glyphs carry the structure, so the padding
-     does not have to. */
-  .index.tree a { padding: 6px 14px 1px; line-height: 1.5; }
-  /* a wrapped directory name would step out of its own branch and break
-     the alignment the tree is made of */
-  .index.tree a { display: flex; white-space: nowrap; }
-  .index.tree .n {
-    display: block; font-size: 12.5px; min-width: 0;
-    overflow: hidden; text-overflow: ellipsis;
+  /* The trunk and its ticks are borders, not characters, so every corner
+     meets cleanly whatever font is resolved. The trunk stops halfway down
+     the last row, which is what makes the final branch read as the end of
+     the list rather than a line running off the bottom. */
+  .index.tree ol { list-style: none; margin: 0; padding: 4px 0 8px; }
+  .index.tree li { position: relative; }
+  .index.tree li::before {
+    content: ""; position: absolute; left: 20px; top: 0; bottom: 0;
+    border-left: 1px solid rgba(255, 255, 255, 0.16);
   }
-  .index.tree .leaf { display: flex; }
-  .index.tree .leaf {
-    margin: 0; padding: 0 14px 6px; font-size: 11.5px; line-height: 1.5;
+  .index.tree li:last-child::before { bottom: auto; height: 17px; }
+  .index.tree li::after {
+    content: ""; position: absolute; left: 20px; top: 17px; width: 11px;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+  }
+  .index.tree a {
+    display: block; padding: 7px 14px 8px 37px; text-decoration: none;
+  }
+  .index.tree .n {
+    display: block; font-family: var(--term); font-size: 12px;
+    letter-spacing: -0.01em; color: #fff; line-height: 1.3;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .index.tree .d { display: inline; font-size: 11.5px; }
-  .index.tree .br {
-    white-space: pre; color: rgba(255, 255, 255, 0.28);
-    font-family: var(--term);
+  .index.tree .d {
+    display: block; margin-top: 2px; font-size: 11px; line-height: 1.35;
+    color: rgba(255, 255, 255, 0.5);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .index.tree .n, .index.tree .d { font-family: var(--term); }
-  /* the highlight has to cover the file line too, not just the directory */
-  .index.tree li:has(a[aria-current]) { background: rgba(255, 255, 255, 0.09); }
-  .index.tree a[aria-current] { background: none; }
+  /* the row highlight has to clear the trunk, so it is inset to the left
+     of the text rather than running the full width of the panel */
+  .index.tree a:hover, .index.tree a[aria-current] { background: none; }
+  .index.tree li:hover::after,
+  .index.tree li:has(a[aria-current])::after { border-top-color: rgba(255, 255, 255, 0.5); }
+  .index.tree li:has(a[aria-current]) .n { color: #fff; }
+  .index.tree li:has(a[aria-current]) { background: rgba(255, 255, 255, 0.07); }
+  .index.tree li:hover { background: rgba(255, 255, 255, 0.04); }
+  .index.tree .card-h span:first-child { font-family: var(--term); letter-spacing: 0.08em; }
 
   .proj-list { display: grid; gap: 14px; align-content: start; }
   /* left column is the thumbnail slot; set `image:` on a project to fill it */

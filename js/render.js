@@ -178,26 +178,22 @@
     if (!el) { return; }
     var list = prepped(S.projects);
 
-    /* A terminal file tree rather than a list of titles. Each project is a
-       directory; its blurb hangs under it as the file inside. The branch
-       glyphs are text, so they stay selectable and screen readers skip
-       them as punctuation rather than announcing a graphic. */
+    /* A file tree. The branch lines are drawn in CSS rather than typed as
+       box-drawing characters: those only join up in a font that has them
+       cut to meet, and in the usual fallbacks they arrive with visible
+       gaps at every corner. Borders meet exactly, at any size. */
     var slug = function (t) {
       return String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "") || "notes";
+        .replace(/^-+|-+$/g, "");
     };
     var index = '<nav class="card index tree" aria-label="Project index">' +
       '<div class="card-h"><span>projects/</span><span class="tag">' + list.length + "</span></div>" +
       (list.length
-        ? "<ol>" + list.map(function (p, i) {
-            var last = i === list.length - 1;
-            return "<li>" +
-              '<a href="#' + esc(p.id) + '">' +
-              '<span class="br">' + (last ? "\u2514\u2500\u2500 " : "\u251c\u2500\u2500 ") + "</span>" +
-              '<span class="n">' + esc(slug(p.name) + "/") + "</span></a>" +
-              '<p class="leaf"><span class="br">' +
-              (last ? "    \u2514\u2500\u2500 " : "\u2502   \u2514\u2500\u2500 ") + "</span>" +
-              '<span class="d">' + esc(slug(p.blurb) + ".md") + "</span></p></li>";
+        ? "<ol>" + list.map(function (p) {
+            return '<li><a href="#' + esc(p.id) + '">' +
+              '<span class="n">' + esc(slug(p.name)) + "</span>" +
+              (p.blurb ? '<span class="d">' + esc(p.blurb) + "</span>" : "") +
+              "</a></li>";
           }).join("") + "</ol>"
         : '<p class="empty-note">Nothing listed yet.</p>') + "</nav>";
 
@@ -229,6 +225,159 @@
       '<div class="proj-layout"><div class="index-col">' + index + '</div>' + '<div class="proj-list">' + cards + "</div></div>";
 
     spy(list);
+  }
+
+  /* Every page but the home page carries a path line: where you are,
+     written the way the project index writes a directory, and the sibling
+     pages beside it. It reuses the file tree's idiom rather than inventing
+     a second navigation language for the two inner pages, and it says what
+     a bare pair of buttons could not: which page this is. */
+  var PAGES = [
+    ["index.html", "home"],
+    ["projects.html", "projects"],
+    ["notes.html", "notes"]
+  ];
+  function pathbar() {
+    var el = mount("pathbar");
+    if (!el) { return; }
+    var here = location.pathname.split("/").pop() || "index.html";
+    var self = PAGES.filter(function (p) { return p[0] === here; })[0];
+    if (!self) { return; }
+
+    var siblings = PAGES.filter(function (p) { return p[0] !== here; })
+      .map(function (p) {
+        return '<a href="' + p[0] + '">' + esc(p[1]) + "</a>";
+      }).join('<span class="dot">\u00b7</span>');
+
+    el.innerHTML =
+      '<a class="root" href="index.html">' + esc(S.site || "kalebkim.dev") + "</a>" +
+      '<span class="sep">/</span><span class="here">' + esc(self[1]) + "</span>" +
+      '<span class="gap"></span><span class="jump">' + siblings + "</span>";
+    el.setAttribute("aria-label", "Site");
+  }
+
+  /* Education and experience, side by side. */
+  function history() {
+    var el = mount("history");
+    if (!el) { return; }
+    var edu = S.education || [], exp = S.experience || [];
+    if (!edu.length && !exp.length) { return; }
+
+    function when(a, b) {
+      if (!a && !b) { return ""; }
+      return '<span class="when">' + esc(a && b ? a + " \u2013 " + b : a || b) + "</span>";
+    }
+    function mark(src, alt) {
+      return src
+        ? '<img class="mark" src="' + esc(src) + '" alt="' + esc(alt || "") + '" loading="lazy">'
+        : '<span class="mark"></span>';
+    }
+    function row(m, alt, title, sub, a, b) {
+      return "<li>" + mark(m, alt) +
+        '<div class="who"><span class="org">' + esc(title) + "</span>" +
+        (sub ? '<span class="sub">' + esc(sub) + "</span>" : "") + "</div>" +
+        when(a, b) + "</li>";
+    }
+
+    var eduRows = edu.map(function (e) {
+      return row(e.mark, e.school, e.school, e.line, e.from, e.to);
+    }).join("");
+    var expRows = exp.map(function (e) {
+      return row(e.mark, e.org, e.org,
+        [e.role, e.note].filter(Boolean).join(" \u00b7 "), e.from, e.to);
+    }).join("");
+
+    el.innerHTML =
+      '<div class="hist">' +
+        '<section class="card hist-col" data-col="edu">' +
+          '<div class="card-h"><span>Education</span><span class="tag">' + edu.length + "</span></div>" +
+          '<ol class="hist-list">' + eduRows + "</ol>" +
+        "</section>" +
+        '<section class="card hist-col" data-col="exp">' +
+          '<div class="card-h"><span>Experience</span><span class="tag">' + exp.length + "</span></div>" +
+          '<ol class="hist-list">' + expRows + "</ol>" +
+          '<button class="btn more" type="button" hidden></button>' +
+        "</section>" +
+      "</div>";
+
+    clampExperience(el);
+    glows();
+  }
+
+  /* The experience column is cut to the height of the education column
+     beside it, and whatever did not fit folds behind a button. Measured
+     rather than counted: the two columns hold different numbers of rows of
+     different heights, and the rows reflow at every width, so any fixed
+     count would be wrong at some size. Recomputed on resize for the same
+     reason, and skipped entirely once the two columns have stacked, where
+     there is no height to match and cutting the list would only hide
+     things for no reason. */
+  function clampExperience(root) {
+    var eduCol = root.querySelector('[data-col="edu"]');
+    var expCol = root.querySelector('[data-col="exp"]');
+    if (!eduCol || !expCol) { return; }
+    var list = expCol.querySelector(".hist-list");
+    var btn = expCol.querySelector(".more");
+    var items = [].slice.call(list.children);
+    var open = false;
+
+    function apply() {
+      list.style.maxHeight = "";
+      expCol.classList.remove("is-clamped");
+      if (open) { btn.hidden = items.length === 0; btn.textContent = "Show less"; return; }
+
+      var stacked = Math.abs(eduCol.getBoundingClientRect().top -
+                             expCol.getBoundingClientRect().top) > 4;
+      if (stacked) { btn.hidden = true; return; }
+
+      /* The education column's own content height, not its box: the two
+         are stretched to match each other, so reading the box back would
+         be reading this function's own output. */
+      var eduList = eduCol.querySelector(".hist-list");
+      var target = eduCol.querySelector(".card-h").getBoundingClientRect().height +
+                   eduList.scrollHeight;
+      var head = expCol.querySelector(".card-h").getBoundingClientRect().height;
+      var top = list.getBoundingClientRect().top;
+      var full = target - head;
+      var count = function (room) {
+        return items.filter(function (li) {
+          return li.getBoundingClientRect().bottom - top <= room + 1;
+        }).length;
+      };
+
+      if (count(full) >= items.length) { btn.hidden = true; return; }
+
+      /* The button is part of this column's height, so the rows have to
+         give up the space it will occupy. Measured with it shown, since
+         a hidden element has no height to read. */
+      btn.hidden = false;
+      btn.textContent = "Show more";
+      /* margin-top is auto here, which computes to the string "auto" and
+         would make this NaN and the whole measurement meaningless */
+      var bs = window.getComputedStyle(btn);
+      var num = function (v) { var n = parseFloat(v); return isNaN(n) ? 0 : n; };
+      var btnH = btn.getBoundingClientRect().height +
+                 num(bs.marginTop) + num(bs.marginBottom);
+      /* Cut to the space available rather than to the last row that fits
+         whole. Stopping on a row boundary left as much as a row's worth of
+         dead space above the button, and a part-row under the fade reads
+         as a list that carries on, which is what it is. */
+      var room = Math.max(60, full - btnH);
+      var fits = Math.max(1, count(room - 6));
+      list.style.maxHeight = room + "px";
+      expCol.classList.add("is-clamped");
+      btn.textContent = "Show " + (items.length - fits) + " more";
+    }
+
+    btn.addEventListener("click", function () { open = !open; apply(); });
+
+    apply();
+    var queued = false;
+    window.addEventListener("resize", function () {
+      if (queued) { return; }
+      queued = true;
+      window.requestAnimationFrame(function () { queued = false; apply(); });
+    }, { passive: true });
   }
 
   /* Notes: short written entries, newest first. Same card shell as a
@@ -407,7 +556,9 @@
     });
   }
 
+  pathbar();
   decks();
+  history();
   projects();
   notes();
   contact();
