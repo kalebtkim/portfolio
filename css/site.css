@@ -561,11 +561,14 @@
   .bgtile {
     position: absolute; display: block;
     width: clamp(360px, 44%, 720px); height: auto;
-    opacity: 0.34; filter: blur(1.2px);
+    opacity: 0.46;
+    /* saturate, so the syntax colours in the pieces carry at this size
+       instead of greying out as they fade */
+    filter: blur(0.5px) saturate(1.45) brightness(1.1);
   }
   .bgtile-1 { left: 1%;  top: 6%; }
-  .bgtile-2 { left: 28%; top: 32%; opacity: 0.29; }
-  .bgtile-3 { left: 55%; top: 9%;  opacity: 0.25; }
+  .bgtile-2 { left: 28%; top: 32%; opacity: 0.4; }
+  .bgtile-3 { left: 55%; top: 9%;  opacity: 0.34; }
   @media (prefers-reduced-motion: reduce) { .bgtile { opacity: 0.1; } }
 
   /* ====== spotlight: one project, and what the notes amount to ========== */
