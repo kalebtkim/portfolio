@@ -68,12 +68,12 @@ window.SITE = {
       when: "May 2022 - Jul 2022", mark: "img/utd.png", glow: "#e87500" }
   ],
 
-  /* EXPERIENCE  newest first. A second stint at the same place leaves `role`
-     out: repeating an identical title says nothing. */
+  /* EXPERIENCE  newest first. A second stint at the same place keeps its
+     own title; only the repeated mark is held back, in the rendering. */
   experience: [
-    { org: "Lockheed Martin", role: "System Design Intern",
+    { org: "Lockheed Martin", role: "System Design Intern II",
       when: "May 2027 - Aug 2027", mark: "img/lockheed.png", glow: "#1b75bb" },
-    { org: "Lockheed Martin",
+    { org: "Lockheed Martin", role: "System Design Intern I",
       when: "Sep 2025 - Aug 2026", mark: "img/lockheed.png", glow: "#1b75bb" },
     { org: "NCESSE", role: "Student Researcher",
       when: "Aug 2023 - Nov 2024", mark: "img/ncesse.png", glow: "#565b58" },

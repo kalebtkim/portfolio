@@ -242,7 +242,7 @@
   .reach .seg {
     display: inline-flex; align-items: center; gap: 6px;
     padding: 11px 14px; font: inherit; font-size: 12.5px; font-weight: 300;
-    color: rgba(255, 255, 255, 0.92); text-decoration: none; cursor: pointer;
+    color: rgba(255, 255, 255, 0.97); text-decoration: none; cursor: pointer;
     background: none; border: 0; border-radius: 0; white-space: nowrap;
     transition: background 150ms ease, color 150ms ease;
   }
@@ -250,11 +250,11 @@
   .reach .seg:nth-child(-n+2) { border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
   .reach .seg > span { overflow: hidden; text-overflow: ellipsis; }
   /* where he is, not somewhere to go: no hover, no pointer */
-  .reach .seg-flat { cursor: default; color: rgba(255, 255, 255, 0.62); }
-  .reach .seg-flat:hover { background: none; color: rgba(255, 255, 255, 0.62); }
+  .reach .seg-flat { cursor: default; color: rgba(255, 255, 255, 0.88); }
+  .reach .seg-flat:hover { background: none; color: rgba(255, 255, 255, 0.88); }
   .reach .seg-pin { width: 10px; height: 12.5px; }
   .reach .seg:hover { color: #fff; background: rgba(255, 255, 255, 0.07); }
-  .reach .seg-k { color: rgba(255, 255, 255, 0.5); margin-right: 1px; }
+  .reach .seg-k { color: rgba(255, 255, 255, 0.72); margin-right: 1px; }
   .reach .seg-logo { width: 15px; height: 15px; flex: none; opacity: 0.82; }
   .reach .seg:hover .seg-logo { opacity: 1; }
   .reach .seg-i { width: 13px; height: 10px; flex: none; opacity: 0.62; }
@@ -264,8 +264,8 @@
     align-self: flex-start; margin: 9px 0 0; padding: 0;
     font: inherit; font-size: 11px; letter-spacing: 0.14em;
     text-transform: uppercase; cursor: pointer;
-    background: none; border: 0; color: rgba(255, 255, 255, 0.88);
-    text-shadow: 0 1px 5px rgba(0, 0, 0, 0.9);
+    background: none; border: 0; color: rgba(255, 255, 255, 0.95);
+    text-shadow: 0 1px 5px rgba(0, 0, 0, 0.95), 0 0 14px rgba(0, 0, 0, 0.7);
   }
   .hist-col .more:hover { color: #fff; }
   .hist-col { display: flex; flex-direction: column; }
@@ -502,8 +502,8 @@
   .hist-h {
     margin: 0 0 4px; font-size: var(--t-label); font-weight: 400;
     letter-spacing: 0.22em; text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.9);
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+    color: rgba(255, 255, 255, 0.97);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95), 0 0 14px rgba(0, 0, 0, 0.7);
   }
   .hist-list { list-style: none; margin: 0; padding: 0; }
   .hist-list li {
@@ -533,16 +533,16 @@
   .hist-list .who { min-width: 0; }
   .hist-list .org {
     display: block; font-size: 14px; color: #fff; line-height: 1.3;
-    text-shadow: 0 1px 5px rgba(0, 0, 0, 0.85);
+    text-shadow: 0 1px 5px rgba(0, 0, 0, 0.95), 0 0 14px rgba(0, 0, 0, 0.7);
   }
   .hist-list .sub {
-    display: block; margin-top: 2px; font-size: 12px; line-height: 1.35;
-    color: rgba(255, 255, 255, 0.94);
-    text-shadow: 0 1px 5px rgba(0, 0, 0, 0.85);
+    display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.35;
+    color: #fff;
+    text-shadow: 0 1px 5px rgba(0, 0, 0, 0.95), 0 0 14px rgba(0, 0, 0, 0.7);
   }
   .hist-list .when {
-    margin-left: 6px; font-size: 11.5px; color: rgba(255, 255, 255, 0.88); white-space: nowrap;
-    text-shadow: 0 1px 5px rgba(0, 0, 0, 0.85);
+    margin-left: 6px; font-size: 11.5px; color: rgba(255, 255, 255, 0.95); white-space: nowrap;
+    text-shadow: 0 1px 5px rgba(0, 0, 0, 0.95), 0 0 14px rgba(0, 0, 0, 0.7);
   }
 
   /* ====== the ascii layer behind the lower half ========================= */
@@ -592,7 +592,7 @@
   }
   .spot-k {
     font-size: var(--t-label); font-weight: 400; letter-spacing: 0.22em;
-    text-transform: uppercase; color: rgba(255, 255, 255, 0.5);
+    text-transform: uppercase; color: rgba(255, 255, 255, 0.74);
   }
   .spot-card h3 {
     margin: 14px 0 0; font-family: var(--display); font-weight: 200;
@@ -601,19 +601,19 @@
   }
   .spot-card p {
     margin: 10px 0 0; max-width: 54ch;
-    font-size: var(--t-nav); font-weight: 200; line-height: 1.75;
-    color: rgba(255, 255, 255, 0.72);
+    font-size: var(--t-nav); font-weight: 300; line-height: 1.75;
+    color: rgba(255, 255, 255, 0.93);
   }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
   .chip {
-    padding: 4px 9px; font-size: 10.5px; letter-spacing: 0.04em;
-    color: rgba(255, 255, 255, 0.66);
+    padding: 4px 9px; font-size: 11px; letter-spacing: 0.04em;
+    color: rgba(255, 255, 255, 0.88);
     border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 2px;
   }
   .spot-go {
     display: inline-flex; align-items: center; margin-top: auto;
     padding-top: 22px; font-size: var(--t-label); letter-spacing: 0.14em;
-    text-transform: uppercase; color: rgba(255, 255, 255, 0.78);
+    text-transform: uppercase; color: rgba(255, 255, 255, 0.95);
     white-space: nowrap;
   }
   /* the arrow is a stroked path: without a stroke it fills black */
@@ -631,7 +631,7 @@
   }
   .stat-l {
     font-size: var(--t-label); letter-spacing: 0.16em; text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.5);
+    color: rgba(255, 255, 255, 0.74);
   }
   .stat-rows { margin: 18px 0 0; width: 100%; }
   .stat-rows > div {
@@ -640,9 +640,9 @@
   }
   .stat-rows dt {
     font-size: var(--t-label); letter-spacing: 0.16em; text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.44);
+    color: rgba(255, 255, 255, 0.68);
   }
-  .stat-rows dd { margin: 0; font-size: 12px; color: rgba(255, 255, 255, 0.82); }
+  .stat-rows dd { margin: 0; font-size: 12.5px; color: rgba(255, 255, 255, 0.95); }
 
   /* ====== projects ===================================================== */
   .sec-h {
