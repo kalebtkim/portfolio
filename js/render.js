@@ -187,7 +187,7 @@
         .replace(/^-+|-+$/g, "");
     };
     var index = '<nav class="card index tree" aria-label="Project index">' +
-      '<div class="card-h"><span>projects/</span><span class="tag">' + list.length + "</span></div>" +
+      '<div class="card-h"><span>projects/</span></div>' +
       (list.length
         ? "<ol>" + list.map(function (p) {
             return '<li><a href="#' + esc(p.id) + '">' +
@@ -220,40 +220,10 @@
         "js/content.js and it shows up here and in the index.</p></div></section>";
 
     el.innerHTML =
-      '<div class="sec-h"><h2>Projects</h2><span class="count">' + list.length +
-      (list.length === 1 ? " entry" : " entries") + "</span></div>" +
+      '<div class="sec-h"><h2>Projects</h2></div>' +
       '<div class="proj-layout"><div class="index-col">' + index + '</div>' + '<div class="proj-list">' + cards + "</div></div>";
 
     spy(list);
-  }
-
-  /* Every page but the home page carries a path line: where you are,
-     written the way the project index writes a directory, and the sibling
-     pages beside it. It reuses the file tree's idiom rather than inventing
-     a second navigation language for the two inner pages, and it says what
-     a bare pair of buttons could not: which page this is. */
-  var PAGES = [
-    ["index.html", "home"],
-    ["projects.html", "projects"],
-    ["notes.html", "notes"]
-  ];
-  function pathbar() {
-    var el = mount("pathbar");
-    if (!el) { return; }
-    var here = location.pathname.split("/").pop() || "index.html";
-    var self = PAGES.filter(function (p) { return p[0] === here; })[0];
-    if (!self) { return; }
-
-    var siblings = PAGES.filter(function (p) { return p[0] !== here; })
-      .map(function (p) {
-        return '<a href="' + p[0] + '">' + esc(p[1]) + "</a>";
-      }).join('<span class="dot">\u00b7</span>');
-
-    el.innerHTML =
-      '<a class="root" href="index.html">' + esc(S.site || "kalebkim.dev") + "</a>" +
-      '<span class="sep">/</span><span class="here">' + esc(self[1]) + "</span>" +
-      '<span class="gap"></span><span class="jump">' + siblings + "</span>";
-    el.setAttribute("aria-label", "Site");
   }
 
   /* Education and experience, side by side. */
@@ -290,11 +260,11 @@
     el.innerHTML =
       '<div class="hist">' +
         '<section class="card hist-col" data-col="edu">' +
-          '<div class="card-h"><span>Education</span><span class="tag">' + edu.length + "</span></div>" +
+          '<div class="card-h"><span>Education</span></div>' +
           '<ol class="hist-list">' + eduRows + "</ol>" +
         "</section>" +
         '<section class="card hist-col" data-col="exp">' +
-          '<div class="card-h"><span>Experience</span><span class="tag">' + exp.length + "</span></div>" +
+          '<div class="card-h"><span>Experience</span></div>' +
           '<ol class="hist-list">' + expRows + "</ol>" +
           '<button class="btn more" type="button" hidden></button>' +
         "</section>" +
@@ -401,8 +371,7 @@
         "js/content.js and it shows up here.</p></div></section>";
 
     el.innerHTML =
-      '<div class="sec-h"><h2>Notes</h2><span class="count">' + list.length +
-      (list.length === 1 ? " entry" : " entries") + "</span></div>" +
+      '<div class="sec-h"><h2>Notes</h2></div>' +
       '<div class="proj-list">' + cards + "</div>";
   }
 
@@ -556,7 +525,6 @@
     });
   }
 
-  pathbar();
   decks();
   history();
   projects();

@@ -9,6 +9,8 @@
        tall; taking the smaller of the two means one rule covers portrait,
        landscape and desktop without asking which is which. */
     --u: min(1vw, 1.25vh);
+    --bar-h:   clamp(44px,   9.6vh, 52px);
+    --t-brand: clamp(13px,   2.7vh, 14px);
 
     /* A short screen is the hard case, and it is short whichever way the
        device is held, so these ramp on height instead of naming an
@@ -66,7 +68,56 @@
   h1, p { margin: 0; }
   html { scroll-behavior: smooth; }
   /* no fixed bar overhead now: just a little air above whatever you jump to */
-  #projects, .proj-list .card, #top { scroll-margin-top: 20px; }
+  #projects, .proj-list .card, #top { scroll-margin-top: calc(var(--bar-h) + 14px); }
+
+  /* thin bar across the top: wordmark left, links right */
+  .bar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; height: var(--bar-h); padding: 0 clamp(16px, 5vw, 72px);
+    container-type: inline-size;
+  }
+  /* Three links and the full wordmark do not fit across a phone, so the
+     trailing half of the wordmark goes rather than the navigation. Asked
+     of the bar itself, not the window, so it answers to the room it
+     actually has. */
+  @container (max-width: 430px) {
+    .brand span { display: none; }
+    .nav { gap: 14px; }
+  }
+  /* The blur and tint sit on a taller layer that fades out underneath
+     the bar, rather than on .bar itself. A backdrop-filter stops dead at
+     its own element's edge, so a 52px bar drew a hard step straight
+     across the full width of the page — a visible line with nothing
+     casting it. Masking the layer lets the blur taper instead. It stays
+     off .bar so the wordmark and links are not faded along with it, and
+     pointer-events are off so the overhang does not eat clicks. */
+  .bar::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0;
+    height: 86px; pointer-events: none; z-index: -1;
+    background: linear-gradient(180deg,
+      rgba(24, 24, 23, 0.40) 0,
+      rgba(12, 12, 12, 0.26) 52%,
+      rgba(12, 12, 12, 0) 100%);
+    backdrop-filter: blur(30px) saturate(calc(180% * var(--vibrance)));
+    -webkit-backdrop-filter: blur(30px) saturate(calc(180% * var(--vibrance)));
+    -webkit-mask-image: linear-gradient(180deg, #000 0, #000 48%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 0, #000 48%, transparent 100%);
+  }
+  /* Whichever page or section you are on, lit exactly the way hover
+     lights it: the text goes white, and nothing else changes. */
+  .nav a[aria-current] { color: #fff; }
+  .brand {
+    color: #fff; font-size: var(--t-brand); font-weight: 200; letter-spacing: 0.04em;
+    text-decoration: none; white-space: nowrap;
+  }
+  .brand span { color: rgba(255, 255, 255, 0.34); }
+  .nav { display: flex; gap: clamp(16px, 2.6vw, 34px); }
+  .nav a {
+    color: rgba(255, 255, 255, 0.72); font-size: var(--t-nav); font-weight: 200;
+    text-decoration: none; white-space: nowrap;
+  }
+  .nav a:hover { color: #fff; }
 
   /* the art, and a gradient that fades it into the page */
   /* min-height, not height: the intro is in normal flow, so a narrow window
@@ -137,28 +188,36 @@
   .intro-text::before,
   .hero .decks .card::before {
     content: ""; position: absolute; z-index: -2; pointer-events: none;
-    inset: -30% -24% -32% -22%;
-    backdrop-filter: blur(10px) brightness(0.74) saturate(0.86);
-    -webkit-backdrop-filter: blur(10px) brightness(0.74) saturate(0.86);
-    -webkit-mask-image: radial-gradient(80% 76% at 40% 50%, #000 0,
-      rgba(0, 0, 0, 0.92) 34%, rgba(0, 0, 0, 0.62) 58%,
-      rgba(0, 0, 0, 0.26) 80%, transparent 100%);
-    mask-image: radial-gradient(80% 76% at 40% 50%, #000 0,
-      rgba(0, 0, 0, 0.92) 34%, rgba(0, 0, 0, 0.62) 58%,
-      rgba(0, 0, 0, 0.26) 80%, transparent 100%);
+    inset: -13% -9% -15% -8%;
+    backdrop-filter: blur(9px) brightness(0.72) saturate(0.88);
+    -webkit-backdrop-filter: blur(9px) brightness(0.72) saturate(0.88);
+    /* Feathered on each side independently rather than by one radial
+       gradient. A radial mask on a box this wide is an ellipse, and its
+       arc cuts visibly across the corners — worst at the lower left,
+       where the art behind is busiest. */
+    -webkit-mask-image:
+      linear-gradient(90deg, transparent 0, #000 15%, #000 85%, transparent 100%),
+      linear-gradient(180deg, transparent 0, #000 13%, #000 87%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(90deg, transparent 0, #000 15%, #000 85%, transparent 100%),
+      linear-gradient(180deg, transparent 0, #000 13%, #000 87%, transparent 100%);
+    mask-composite: intersect;
   }
   .intro-text::after,
   .hero .decks .card::after {
     content: ""; position: absolute; z-index: -1; pointer-events: none;
-    inset: -17% -13% -19% -12%;
-    backdrop-filter: blur(26px) brightness(0.68) saturate(0.9);
-    -webkit-backdrop-filter: blur(26px) brightness(0.68) saturate(0.9);
-    -webkit-mask-image: radial-gradient(72% 70% at 40% 50%, #000 0,
-      rgba(0, 0, 0, 0.94) 32%, rgba(0, 0, 0, 0.58) 60%,
-      rgba(0, 0, 0, 0.18) 82%, transparent 100%);
-    mask-image: radial-gradient(72% 70% at 40% 50%, #000 0,
-      rgba(0, 0, 0, 0.94) 32%, rgba(0, 0, 0, 0.58) 60%,
-      rgba(0, 0, 0, 0.18) 82%, transparent 100%);
+    inset: -7% -5% -8% -4%;
+    backdrop-filter: blur(22px) brightness(0.72) saturate(0.9);
+    -webkit-backdrop-filter: blur(22px) brightness(0.72) saturate(0.9);
+    -webkit-mask-image:
+      linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%),
+      linear-gradient(180deg, transparent 0, #000 8%, #000 92%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%),
+      linear-gradient(180deg, transparent 0, #000 8%, #000 92%, transparent 100%);
+    mask-composite: intersect;
   }
   /* the panel in the hero is that pool with rows on it: no pane of its own,
      so no tint, no reflection, no cast shadow and no rounded corner */
@@ -340,7 +399,7 @@
   /* no overflow here: an overflow ancestor would stop the index sticking */
   .lower { position: relative; flex: 1 0 auto; display: flex; flex-direction: column; }
   /* pages with no hero need clearance under the fixed bar */
-  .lower.page > .wrap { padding-top: 28px; }
+  .lower.page > .wrap { padding-top: calc(var(--bar-h) + 26px); }
   /* No picture layer under the hero any more: the art fades straight into
      the page colour, which is the piece's own ground. */
   .lower > .wrap { position: relative; z-index: 1; flex: 1 0 auto; }
@@ -427,22 +486,6 @@
   .hero .card dl .mark { width: 26px; height: 26px; }
   .hero .card-h { height: clamp(30px, 6.4vh, 34px); padding: 0 14px; }
 
-  /* ====== path line on the inner pages ================================= */
-  .pathbar {
-    display: flex; align-items: baseline; gap: 0;
-    font-family: var(--term); font-size: 12px; line-height: 1;
-    padding: 0 2px 14px; margin-bottom: 4px;
-    border-bottom: var(--rule);
-  }
-  .pathbar a { color: rgba(255, 255, 255, 0.62); text-decoration: none; }
-  .pathbar a:hover { color: #fff; }
-  .pathbar .root { letter-spacing: -0.01em; }
-  .pathbar .sep { color: rgba(255, 255, 255, 0.3); margin: 0 0.5em; }
-  .pathbar .here { color: #fff; }
-  .pathbar .gap { flex: 1 1 auto; min-width: 16px; }
-  .pathbar .jump { display: flex; align-items: baseline; white-space: nowrap; }
-  .pathbar .dot { color: rgba(255, 255, 255, 0.26); margin: 0 0.7em; }
-
   /* ====== education and experience ===================================== */
   /* stretch, so the two columns end level even when whole rows cannot
      divide the height exactly */
@@ -479,8 +522,8 @@
     color: rgba(255, 255, 255, 0.54);
   }
   .hist-list .when {
-    font-family: var(--term); font-size: 10.5px; letter-spacing: -0.01em;
-    color: rgba(255, 255, 255, 0.44); white-space: nowrap; align-self: center;
+    font-size: 11px; color: rgba(255, 255, 255, 0.44);
+    white-space: nowrap; align-self: center;
   }
   /* the cut is softened so the list reads as continuing rather than as
      having simply stopped mid-row */
@@ -525,7 +568,7 @@
   .proj-layout { display: flex; flex-wrap: wrap; gap: 14px; }
   .index-col { flex: 1 1 232px; max-width: 232px; }
   .proj-list { flex: 999 1 min(100%, 420px); min-width: 0; }
-  .index { position: sticky; top: 20px; }
+  .index { position: sticky; top: calc(var(--bar-h) + 18px); }
   /* No padding on the list and none on the card, so a highlighted entry
      fills the full width of the panel edge to edge. The 16px inset on
      the link lines its text up with the INDEX header above it. */
@@ -615,23 +658,21 @@
   .contactbar .in {
     /* the cards sit inside .wrap's gutters, so the bar must too */
     max-width: calc(var(--measure) - 2 * var(--gutter));
-    margin: 0 auto; padding: 12px;
-    display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap;
+    margin: 0 auto; padding: 8px 10px;
+    display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap;
   }
   .contactbar .lab {
     flex: 0 0 auto; padding-left: 8px;
     font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase;
     color: rgba(255, 255, 255, 0.62);
   }
-  /* An intrinsic grid, not ragged flex. Four across on a wide bar, two on
-     a tablet, one per row on a phone, every button the same width at every
-     step — so there is a single predictable thing to test rather than a
-     wrap order that depends on how long each label happens to be. */
+  /* Buttons sized to their own text. Stretching them to equal widths on a
+     grid made four slabs across the bar; these are links, and they should
+     take the room the words need and no more. */
   .contactbar .items {
-    display: grid; align-items: center; gap: 8px; flex: 1 1 300px;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 232px), 1fr));
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
   }
-  .contactbar .btn { min-width: 0; }
+  .contactbar .btn { min-width: 0; padding: 6px 11px; font-size: 11px; }
   .contactbar .btn { padding: 5px 10px; }
 
   /* ====== cursor glow on interactive things ============================
