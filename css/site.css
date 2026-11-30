@@ -1,9 +1,9 @@
 :root {
-    --bg: #04060c;   /* the piece's own ground, so the page continues it */
+    --bg: #090c18;   /* the piece's own ground, so the page continues it */
     --fg: #ffffff;
     --bright: #ffffff;
     --accent: #f38020;
-    --seam: #04060c;   /* the art hands off to the same colour it sits on */
+    --seam: #090c18;   /* the art hands off to the same colour it sits on */
     /* Type scales on this rather than on vw alone. A phone on its side is
        wide and short, so vw says "plenty of room" while the screen is 390px
        tall; taking the smaller of the two means one rule covers portrait,
@@ -82,15 +82,16 @@
   .hero::after {
     content: ""; position: absolute; inset: 0; pointer-events: none;
     /* darkens the top so the name stays legible over the sky, clears the
-       middle so the galaxy reads, then settles into the page colour */
+       middle so the peaks and the lake read, then settles into the page
+       colour */
     background: linear-gradient(to bottom,
-      rgba(4, 6, 12, 0.52) 0%,
-      rgba(4, 6, 12, 0.44) 22%,
-      rgba(4, 6, 12, 0.30) 36%,
-      rgba(4, 6, 12, 0) 52%,
-      rgba(4, 6, 12, 0) 64%,
-      rgba(4, 6, 12, 0.34) 80%,
-      rgba(4, 6, 12, 0.76) 93%,
+      rgba(9, 12, 24, 0.52) 0%,
+      rgba(9, 12, 24, 0.44) 22%,
+      rgba(9, 12, 24, 0.30) 36%,
+      rgba(9, 12, 24, 0) 52%,
+      rgba(9, 12, 24, 0) 64%,
+      rgba(9, 12, 24, 0.34) 80%,
+      rgba(9, 12, 24, 0.76) 93%,
       var(--seam) 100%);
   }
 
@@ -164,9 +165,9 @@
     text-shadow:
       0 0 1px #0e0e0f, 0 0 2px #0e0e0f, 0 0 4px #0e0e0f,
       0 0 6px #0e0e0f, 0 0 9px #0e0e0f, 0 0 13px #0e0e0f,
-      0 0 20px rgba(4, 6, 12, 0.99),
-      0 0 40px rgba(4, 6, 12, 0.96),
-      0 0 84px rgba(4, 6, 12, 0.88);
+      0 0 20px rgba(9, 12, 24, 0.99),
+      0 0 40px rgba(9, 12, 24, 0.96),
+      0 0 84px rgba(9, 12, 24, 0.88);
   }
   /* Full white, and a little more weight than the body. At 11px,
      uppercase, with 0.2em of tracking, Inter's thinnest cuts leave
@@ -317,13 +318,13 @@
        band is darkened harder to keep the text readable */
     .hero::after {
       background: linear-gradient(to bottom,
-        rgba(4, 6, 12, 0.80) 0%,
-        rgba(4, 6, 12, 0.72) 34%,
-        rgba(4, 6, 12, 0.60) 56%,
-        rgba(4, 6, 12, 0.34) 70%,
-        rgba(4, 6, 12, 0.08) 80%,
-        rgba(4, 6, 12, 0.45) 88%,
-        rgba(4, 6, 12, 0.9) 91%,
+        rgba(9, 12, 24, 0.80) 0%,
+        rgba(9, 12, 24, 0.72) 34%,
+        rgba(9, 12, 24, 0.60) 56%,
+        rgba(9, 12, 24, 0.34) 70%,
+        rgba(9, 12, 24, 0.08) 80%,
+        rgba(9, 12, 24, 0.45) 88%,
+        rgba(9, 12, 24, 0.9) 91%,
         var(--seam) 98%,
         var(--seam) 100%);
     }

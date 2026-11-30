@@ -7,7 +7,7 @@
    Swap pieces by dropping another file from ascii.rest in alongside this one
    and pointing PIECE at its global. */
 (function () {
-  var PIECE = window.DESERT_NIGHT;
+  var PIECE = window.ALPINE_DAWN;
 
   window.initHeroArt = function () {
     var cv = document.getElementById("hero-art");
