@@ -27,7 +27,7 @@
 
    OPTIONAL EXTRAS
      projects   tag, title, result, stack, blurb, id,
-                links: [["GitHub", "https://..."]]
+                links: [[label, shown, href, mark]]  mark is optional
    ============================================================================ */
 
 window.SITE = {
@@ -50,8 +50,8 @@ window.SITE = {
   location: "DFW, Texas",
 
   links: [
-    ["LinkedIn", "/in/kalebtkim", "https://www.linkedin.com/in/kalebtkim/"],
-    ["GitHub", "@kalebtkim", "https://github.com/kalebtkim"]
+    ["LinkedIn", "linkedin.com/in/kalebtkim", "https://www.linkedin.com/in/kalebtkim/", "img/linkedin.svg"],
+    ["GitHub", "github.com/kalebtkim", "https://github.com/kalebtkim", "img/github.svg"]
   ],
 
   /* EDUCATION  newest first. `mark` is any square image in img/; `glow` is

@@ -177,7 +177,10 @@
 
     var links = (S.links || []).map(function (l) {
       return '<a class="seg" href="' + esc(l[2]) + '" target="_blank" rel="noopener">' +
-        '<span class="seg-k">' + esc(l[0]) + "</span>" + esc(l[1]) + "</a>";
+        (l[3]
+          ? '<img class="seg-logo" src="' + esc(l[3]) + '" alt="' + esc(l[0]) + '">'
+          : '<span class="seg-k">' + esc(l[0]) + "</span>") +
+        "<span>" + esc(l[1]) + "</span></a>";
     }).join("");
 
     var envelope =
@@ -194,8 +197,8 @@
       '<circle cx="6" cy="5.8" r="1.75"/></svg>';
 
     el.innerHTML = links +
-      '<button class="seg" data-copy-email type="button">' + envelope +
-      "<span>" + emailMarkup() + "</span></button>" +
+      '<a class="seg" href="mailto:' + esc(S.email || "") + '">' + envelope +
+      "<span>" + emailMarkup() + "</span></a>" +
       (S.location
         ? '<span class="seg seg-flat">' + pin + "<span>" + esc(S.location) + "</span></span>"
         : "");
