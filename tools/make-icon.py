@@ -18,6 +18,7 @@ drawn twice. It is emitted only by the nearer of the pair, which both
 removes the duplicate and puts the line at a depth where a face in front
 of it can still cover it.
 """
+import os
 import random
 import sys
 
@@ -38,7 +39,8 @@ def project(x, y, z):
     return ((x - y) * A, (x + y) * B - z * C)
 
 
-def build(removed, outer="1.1", inner="0.3", seam="0.22", size=64, pad=2, N=3):
+def build(removed, outer="1.1", inner="0.3", seam="0.22", size=64, pad=2, N=3,
+          ground="#000000"):
     present = {(x, y, z)
                for x in range(N) for y in range(N) for z in range(N)
                if (x, y, z) not in removed}
@@ -104,12 +106,33 @@ def build(removed, outer="1.1", inner="0.3", seam="0.22", size=64, pad=2, N=3):
         out.extend(path(s) for _, _, outs, _ in layer for s in outs)
         i = j
 
+    # The cube's own faces stay filled whether or not there is a ground
+    # behind them: they are what hides the edges on the far side, and
+    # without them the thing reads as a wireframe rather than a solid.
+    rect = ('  <rect width="%d" height="%d" fill="%s"/>\n' % (size, size, ground)
+            if ground else "")
+    # An SVG favicon is used by the browser's own chrome, which may be dark
+    # or light, so the mark answers to that: on a light tab bar the lines go
+    # dark and the faces go pale, which is the same drawing inverted rather
+    # than a second one.
+    style = ("" if ground else
+             "  <style>\n"
+             "    @media (prefers-color-scheme: light) {\n"
+             "      .e { stroke: #0b0812; }\n"
+             "      .f { fill: #f4f2f7; }\n"
+             "    }\n"
+             "  </style>\n")
+    body = "\n".join(out)
+    if not ground:
+        body = body.replace('fill="#000000"', 'class="f" fill="#0b0812"')
+        body = body.replace('stroke="#000000"', 'stroke="none"')
+
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d">\n'
-            '  <rect width="%d" height="%d" fill="#000000"/>\n'
-            '  <g fill="none" stroke="#ffffff" stroke-width="%s"\n'
+            '%s%s'
+            '  <g class="e" fill="none" stroke="#ffffff" stroke-width="%s"\n'
             '     stroke-linecap="round" stroke-linejoin="round">\n'
             '%s\n  </g>\n</svg>\n'
-            % (size, size, size, size, outer, "\n".join(out)))
+            % (size, size, style, rect, outer, body))
 
 
 def carve(seed, count=6, N=3):
@@ -126,7 +149,18 @@ if __name__ == "__main__":
     # the left. 2x2 rather than 3x3 because four cells a face still
     # resolve in a 16px browser tab and nine do not.
     CUT = {(1, 1, 1), (0, 1, 0)}
-    out = sys.argv[1] if len(sys.argv) > 1 else "../img/favicon.svg"
-    open(out, "w").write(build(CUT, outer="1.8", inner="0.45", seam="0.3",
-                               pad=2, N=2))
-    print("wrote", out)
+    here = os.path.dirname(os.path.abspath(__file__))
+    img = os.path.join(os.path.dirname(here), "img")
+
+    # The browser icon has no ground: the cube sits on whatever the tab bar
+    # is, with its own faces still filled so it reads as solid.
+    open(os.path.join(img, "favicon.svg"), "w").write(
+        build(CUT, outer="1.8", inner="0.45", seam="0.3", pad=2, N=2,
+              ground=None))
+    print("wrote img/favicon.svg")
+
+    # The home screen tile is composited onto a square by the operating
+    # system, so that one keeps its ground.
+    open(os.path.join(img, "favicon-tile.svg"), "w").write(
+        build(CUT, outer="1.8", inner="0.45", seam="0.3", pad=2, N=2))
+    print("wrote img/favicon-tile.svg")
