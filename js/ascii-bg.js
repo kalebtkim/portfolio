@@ -80,7 +80,7 @@ window.initAsciiBackground = function () {
       cv.style.top = top.toFixed(2) + "%";
       cv.style.left = left.toFixed(2) + "%";
       cv.style.width = (34 + Math.random() * 14).toFixed(1) + "%";
-      cv.style.opacity = (0.3 + Math.random() * 0.17).toFixed(3);
+      cv.style.opacity = (0.4 + Math.random() * 0.2).toFixed(3);
       field.appendChild(cv);
 
       var ctx = cv.getContext("2d", { alpha: true });

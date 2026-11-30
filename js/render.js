@@ -519,19 +519,43 @@
   }
 
   /* --- contact bar ------------------------------------------------------ */
+  /* Each item carries a mark as well as its words. On a wide bar both
+     show; on a phone the words are dropped and the marks stand in, which
+     is the whole bar on one line instead of four stacked blocks. The mark
+     is never the only thing a screen reader gets: the label stays in the
+     markup and is hidden visually, not removed. */
   function contact() {
     var el = mount("contact");
     if (!el) { return; }
+
+    var ico = function (inner, box) {
+      return '<svg class="btn-i" viewBox="0 0 ' + (box || "16 12") + '" ' +
+        'aria-hidden="true" focusable="false" fill="none" stroke="currentColor" ' +
+        'stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">' +
+        inner + "</svg>";
+    };
+    var envelope = ico('<rect x="0.75" y="0.75" width="14.5" height="10.5" rx="1.4"/>' +
+      '<path d="M1.2 1.6 8 7 14.8 1.6"/>');
+    var upward = ico('<path d="M7 11.4V2.6"/><path d="M3.1 6.3 7 2.4l3.9 3.9"/>', "14 14");
+
     var links = (S.links || []).map(function (l) {
+      var mark = l[3]
+        ? '<img class="btn-i btn-logo" src="' + esc(l[3]) + '" alt="" aria-hidden="true">'
+        : "";
       return '<a class="btn" href="' + esc(l[2]) + '" target="_blank" rel="noopener">' +
-        '<span class="k">' + esc(l[0]) + '</span>' +
-        '<span class="v">: ' + esc(l[1]) + arrow() + "</span></a>";
+        mark + '<span class="t"><span class="k">' + esc(l[0]) + "</span>" +
+        '<span class="v">: ' + esc(l[1]) + "</span></span>" +
+        '<span class="sr">' + esc(l[0]) + "</span></a>";
     }).join("");
+
     el.innerHTML = '<div class="in"><span class="lab">Contact</span><div class="items">' +
-      '<button class="btn" data-copy-email type="button">' +
-      '<span class="k">Email</span><span class="v">: ' + emailMarkup() + "</span></button>" +
-      links + '<a class="btn" href="#top"><span class="v">Back to </span>' +
-      '<span class="k">top</span></a></div></div>';
+      '<a class="btn" href="mailto:' + esc(S.email || "") + '">' + envelope +
+      '<span class="t"><span class="k">Email</span><span class="v">: ' +
+      emailMarkup() + "</span></span><span class=\"sr\">Email</span></a>" +
+      links +
+      '<a class="btn btn-top" href="#top">' + upward +
+      '<span class="t"><span class="v">Back to </span><span class="k">top</span></span>' +
+      '<span class="sr">Back to top</span></a></div></div>';
   }
 
   /* --- copy buttons ----------------------------------------------------- */

@@ -38,14 +38,12 @@
        No borders, no bevels. A pane is read by what it does to what is
        behind it: a blur with a saturation bloom, a reflection caught in
        one corner, and a stack of cast shadows underneath. */
-    --glass-radius: 3px;
     /* One knob for how colourful the whole page reads. Every saturate()
        below is multiplied by it, so the balance between the layers stays
        as it was and only the overall intensity moves. 1 is the original.
        Past about 1.6 the art starts to posterise. */
     --vibrance: 1.6;        /* the glass panels and the bar */
     --vibrance-bg: 1.2;     /* the art behind everything, kept calmer */
-    --glass-body: blur(18px) saturate(calc(185% * var(--vibrance))) brightness(1.06);
     --rule: 1px solid rgba(255, 255, 255, 0.10);
     /* the gap below the hero buttons and the gap above Projects are the
        same measure, split either side of the hero's bottom edge */
@@ -307,14 +305,6 @@
   }
   .summary .cta { color: #fff; letter-spacing: 0.03em; }
 
-  .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 22px; }
-  .acts a {
-    font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
-    color: #fff; text-decoration: none; padding: 12px 22px;
-    transition: filter 160ms ease;
-  }
-  .acts a::before { padding: 7px; }
-  .acts a:hover { filter: brightness(1.45); }
 
   /* photo band below the hero: blurred like the art, with its own gradient
      at each edge so it emerges from the page background and sinks back in */
@@ -460,44 +450,18 @@
   }
 
   /* ====== profile card ================================================= */
-  /* every glass surface is built from these three layers */
-  .card, .contactbar .in, .acts a {
-    position: relative; isolation: isolate;
-    border-radius: var(--glass-radius);
-    background:
-      /* a window reflection caught in the top-left corner */
-      radial-gradient(60% 90% at 6% 2%,
-        rgba(255, 255, 255, 0.13) 0, rgba(255, 255, 255, 0.03) 38%,
-        rgba(255, 255, 255, 0) 70%),
-      radial-gradient(130% 150% at 50% -20%,
-        rgba(255, 255, 255, 0.055) 0, rgba(255, 255, 255, 0.012) 42%,
-        rgba(255, 255, 255, 0) 72%),
-      linear-gradient(180deg, rgba(22, 22, 21, 0.15), rgba(9, 9, 9, 0.21));
-    backdrop-filter: var(--glass-body); -webkit-backdrop-filter: var(--glass-body);
-    /* no edge lines at all. The panel is read as raised purely by what
-       it does to the light behind it and by what it casts below: a
-       contact shadow, a body, and two far casts. */
-    box-shadow:
-      0 3px 8px rgba(0, 0, 0, 0.26),
-      0 12px 26px rgba(0, 0, 0, 0.30),
-      0 32px 64px rgba(0, 0, 0, 0.34),
-      0 64px 128px rgba(0, 0, 0, 0.30);
+  /* One surface for every panel on the site: a hairline edge, a dark
+     wash and a small blur. The reflections, the three cast shadows and
+     the rounded corner that used to be here were doing a lot of work to
+     say "raised", and what is wanted is "a pane you read through". The
+     spotlight cards were built this way and the rest now follows them. */
+  .card, .contactbar .in {
+    position: relative;
+    border: 1px solid rgba(255, 255, 255, 0.11); border-radius: 2px;
+    background: rgba(11, 8, 18, 0.34);
+    backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
   }
 
-  /* The reflection above is sized in percentages, so it shrinks with the
-     surface it sits on. On a card that reads as a soft wash; on a button
-     barely 38px tall the whole falloff finishes within 40px of the corner
-     and it reads as a white dot instead. The buttons get their own light:
-     one broad source centred ABOVE the button, so they catch only its
-     gentle shoulder and never its hot middle. Must stay after the shared
-     rule - same specificity, so source order is what decides. */
-  .acts a {
-    background:
-      radial-gradient(150% 420% at 18% -60%,
-        rgba(255, 255, 255, 0.075) 0, rgba(255, 255, 255, 0.022) 46%,
-        rgba(255, 255, 255, 0) 78%),
-      linear-gradient(180deg, rgba(22, 22, 21, 0.15), rgba(9, 9, 9, 0.21));
-  }
 
 
   /* 3. the specular rim: a 1px border drawn from a gradient, so it catches
@@ -604,7 +568,7 @@
     min-width: 290px; transform: translateY(-50%);
     /* saturate, so the syntax colours in the pieces carry at this size
        instead of greying out as they fade */
-    filter: blur(0.2px) saturate(1.5) brightness(1.12);
+    filter: blur(0.2px) saturate(1.9) brightness(1.22);
   }
   @media (prefers-reduced-motion: reduce) { .bgtile { opacity: 0.12 !important; } }
 
@@ -819,11 +783,38 @@
     margin-left: auto; justify-content: flex-end;
   }
   .contactbar .btn {
+    display: inline-flex; align-items: center; gap: 7px;
     min-width: 0; padding: 7px 12px; font-size: 11px;
     background: none; box-shadow: none;
     backdrop-filter: none; -webkit-backdrop-filter: none;
     border: 1px solid rgba(255, 255, 255, 0.11); border-radius: 2px;
     transition: border-color 160ms ease, background 160ms ease;
+  }
+  .contactbar .btn-i { width: 14px; height: 11px; flex: none; opacity: 0.74; }
+  .contactbar .btn-logo { width: 13px; height: 13px; }
+  .contactbar .btn-top .btn-i { width: 12px; height: 12px; }
+  .contactbar .btn:hover .btn-i { opacity: 1; }
+  .contactbar .btn .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  /* present to a screen reader, never on screen: the marks are decoration
+     and carry no name of their own */
+  .sr {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+  }
+  /* Asked of the bar's own width, not the window's. Below this there is no
+     room for four labelled buttons on one line, and four stacked blocks is
+     worse than four marks in a row. */
+  .contactbar .in { container-type: inline-size; }
+  @container (max-width: 560px) {
+    .contactbar .in { justify-content: space-between; }
+    .contactbar .items { gap: 4px; }
+    /* A mark on its own still has to be a target you can hit: the padding
+       that sized these around their words leaves about 36px, and a finger
+       wants 44. Squared off rather than padded, so all four match. */
+    .contactbar .btn {
+      padding: 0; gap: 0; width: 44px; height: 44px; justify-content: center;
+    }
+    .contactbar .btn .t { display: none; }
   }
   .contactbar .btn:hover {
     border-color: rgba(255, 255, 255, 0.3);
@@ -844,7 +835,7 @@
 
      Nothing non-interactive gets a glow either, or the page stops
      telling you what is clickable. */
-  .acts a, .index a, .btn {
+  .index a, .btn {
     position: relative;
     --gr: 150px;
     transition: color 160ms ease, background 160ms ease,
@@ -857,7 +848,7 @@
      way. Overrides come after the shared rule on
      purpose: same specificity, so source order is what decides. */
   .index a  { --gr: 210px; }
-  .acts a::after, .index a::after, .btn::after {
+  .index a::after, .btn::after {
     content: ""; position: absolute; inset: 0; pointer-events: none;
     border-radius: inherit;
     background: radial-gradient(circle var(--gr, 150px) at var(--gx, 50%) var(--gy, 50%),
@@ -866,7 +857,7 @@
       rgba(255, 255, 255, 0) 70%);
     opacity: 0; transition: opacity 260ms ease;
   }
-  .acts a:hover::after, .index a:hover::after,
+  .index a:hover::after,
 
   /* The hero clips its overflow to hold the art in, which also sliced
      these buttons' cast shadow straight across the page: the shared
@@ -874,10 +865,7 @@
      38px between the buttons and the bottom of the hero. A small button
      never needed a 128px cast anyway. Keep the deepest layer inside
      that gap and there is no edge to see. */
-  .acts a {
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.30),
-                0 8px 20px rgba(0, 0, 0, 0.26);
-  }
+
 
   /* The bar: text brightening only, no panel behind it. */
   .brand, .nav a { transition: color 160ms ease; }
