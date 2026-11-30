@@ -24,6 +24,7 @@ use it when the logo is dark-on-transparent and vanishes against the panel.
 """
 
 import argparse
+import colorsys
 import os
 import sys
 
@@ -59,6 +60,29 @@ def drop_background(im):
                 px[x, y] = (r, g, b, 0)
             elif d < NEAR * 2:         # feather the edge rather than stair-step it
                 px[x, y] = (r, g, b, int(a * (d - NEAR) / NEAR))
+    return im
+
+
+def invert_ink(im):
+    """Flip how light each pixel is, leaving its hue alone.
+
+    Most logos are drawn dark-on-white, and on a dark tile the mark simply
+    disappears. Inverting the whole image would drag the brand colours with it
+    and turn a red mark cyan, so only lightness moves: black ink comes out
+    white, a navy wordmark comes out pale blue, and a red that was already
+    mid-lightness barely shifts.
+    """
+    im = im.convert("RGBA")
+    px = im.load()
+    w, h = im.size
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = px[x, y]
+            if a == 0:
+                continue
+            hh, ll, ss = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
+            nr, ng, nb = colorsys.hls_to_rgb(hh, 1 - ll, ss)
+            px[x, y] = (int(nr * 255), int(ng * 255), int(nb * 255), a)
     return im
 
 
@@ -99,6 +123,10 @@ def main():
                     help="pale ground, for a dark mark that would vanish")
     ap.add_argument("--keep-background", action="store_true",
                     help="do not try to cut the backdrop out")
+    ap.add_argument("--invert-ink", action="store_true",
+                    help="flip lightness, keeping hue: dark ink becomes light")
+    ap.add_argument("--pad", type=float, default=PAD,
+                    help="margin around the mark, as a share of the tile")
     args = ap.parse_args()
 
     if not os.path.exists(args.source):
@@ -116,7 +144,10 @@ def main():
     if box:
         im = im.crop(box)
 
-    inner = int(SIZE * (1 - 2 * PAD))
+    if args.invert_ink:
+        im = invert_ink(im)
+
+    inner = int(SIZE * (1 - 2 * args.pad))
     im.thumbnail((inner, inner), Image.LANCZOS)
 
     if args.ground:

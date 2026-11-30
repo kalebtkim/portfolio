@@ -61,13 +61,13 @@ window.SITE = {
       from: "Aug 2026", to: "May 2030", mark: "img/tamu.png" },
     { school: "Martin High School",
       line: "STEM Academy, Engineering and Computer Science",
-      from: "Aug 2022", to: "May 2026", mark: "img/mhs.svg" },
+      from: "Aug 2022", to: "May 2026", mark: "img/mhs.png" },
     { school: "University of Texas at Arlington",
       line: "Summer Dual Enrollment",
-      from: "Jun 2025", to: "Aug 2025", mark: "img/uta.svg" },
+      from: "Jun 2025", to: "Aug 2025", mark: "img/uta.png" },
     { school: "University of Texas at Dallas",
       line: "Computer Science Outreach Program",
-      from: "May 2022", to: "Jul 2022", mark: "img/utd.svg" }
+      from: "May 2022", to: "Jul 2022", mark: "img/utd.png" }
   ],
 
   /* EXPERIENCE  newest first. One short line each. The column is capped to
@@ -81,13 +81,13 @@ window.SITE = {
       from: "Sep 2025", to: "Aug 2026", mark: "img/lockheed.png",
       note: "157 defects resolved across C/C++ systems and requirements, F-35." },
     { org: "NCESSE", role: "Student Researcher",
-      from: "Aug 2023", to: "Nov 2024", mark: "img/ncesse.svg",
+      from: "Aug 2023", to: "Nov 2024", mark: "img/ncesse.png",
       note: "Microgravity experiment flown to the ISS." },
     { org: "FRC Robotics Team 3676", role: "Engineering Officer",
-      from: "2024", to: "2025", mark: "img/frc.svg",
+      from: "2024", to: "2025", mark: "img/first.png",
       note: "CNC machining, milling and CAD design." },
     { org: "AVR Drones", role: "Engineering Officer",
-      from: "2024", to: "2025", mark: "img/avr.svg",
+      from: "2024", to: "2025", mark: "img/avr.png",
       note: "UAV CAD design." },
     { org: "MHS Research Journal Website Club", role: "Design",
       from: "", to: "", mark: "img/rjc.svg",

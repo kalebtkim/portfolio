@@ -19,13 +19,9 @@ OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 
 
 # name, ground, ink, monogram, point size
 TILES = [
-    ("mhs",     "#15311f", "#e8f0ea", "MHS", 23),
-    ("uta",     "#14325c", "#dce8f7", "UTA", 23),
-    ("utd",     "#5a3410", "#f6e4cf", "UTD", 23),
-    ("ncesse",  "#1b2742", "#dfe6f5", "NC",  27),
-    ("frc",     "#4a1420", "#f6dde2", "3676", 19),
-    ("avr",     "#23303a", "#dfe9ef", "AVR", 23),
-    ("rjc",     "#2e2142", "#e7defa", "RJ",  27),
+    # Only the club with no logo of its own is still drawn here. The rest are
+    # real marks, fitted to the tile shape by tools/make-tile.py.
+    ("rjc", "#2e2142", "#e7defa", "RJ", 27),
 ]
 
 TEMPLATE = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
