@@ -1,9 +1,28 @@
 :root {
-    --bg: #0e0e0f;
+    --bg: #04060c;   /* the piece's own ground, so the page continues it */
     --fg: #ffffff;
     --bright: #ffffff;
     --accent: #f38020;
-    --seam: #201711;   /* warm tone where the art hands off to the ridge */
+    --seam: #04060c;   /* the art hands off to the same colour it sits on */
+    /* Type scales on this rather than on vw alone. A phone on its side is
+       wide and short, so vw says "plenty of room" while the screen is 390px
+       tall; taking the smaller of the two means one rule covers portrait,
+       landscape and desktop without asking which is which. */
+    --u: min(1vw, 1.25vh);
+
+    /* A short screen is the hard case, and it is short whichever way the
+       device is held, so these ramp on height instead of naming an
+       orientation. Each one saturates at its desktop size by the time
+       there is ~570px of height and reaches its compact size around
+       400px, which is where a phone on its side lands. */
+    --t-nav:   clamp(12px,   2.5vh, 13px);     /* nav links, values */
+    --t-label: clamp(10px,   2.1vh, 11px);     /* card headers, role */
+    --t-dt:    clamp(10px,  2.15vh, 11.5px);   /* row labels */
+    --t-body:  clamp(12px,   2.5vh, 12.5px);   /* the summary */
+    --t-brand: clamp(13px,   2.7vh, 14px);
+    --t-lead:  clamp(17px,   3.8vh, 21px);     /* project titles */
+    --bar-h:   clamp(44px,   9.6vh, 52px);
+    --row-h:   clamp(36px,   7.8vh, 42px);     /* card header band */
     --mono: "Inter", "Helvetica Neue", Arial, sans-serif;
     /* every block on the page shares this measure and these gutters, so the
        contact bar lines up with the cards above it at any width */
@@ -20,13 +39,14 @@
     /* One knob for how colourful the whole page reads. Every saturate()
        below is multiplied by it, so the balance between the layers stays
        as it was and only the overall intensity moves. 1 is the original.
-       Past about 1.6 the ridge starts to posterise. */
-    --vibrance: 1.6;
+       Past about 1.6 the art starts to posterise. */
+    --vibrance: 1.6;        /* the glass panels and the bar */
+    --vibrance-bg: 1.2;     /* the art behind everything, kept calmer */
     --glass-body: blur(18px) saturate(calc(185% * var(--vibrance))) brightness(1.06);
     --rule: 1px solid rgba(255, 255, 255, 0.10);
     /* the gap below the hero buttons and the gap above Projects are the
        same measure, split either side of the hero's bottom edge */
-    --stack-gap: clamp(46px, 6vh, 76px);
+    --stack-gap: clamp(26px, 6vh, 76px);
     --measure: 1320px;
     --gutter: clamp(18px, 5vw, 48px);
     --display: "Inter", "Helvetica Neue", Arial, sans-serif;
@@ -45,46 +65,48 @@
   h1, p { margin: 0; }
   html { scroll-behavior: smooth; }
   /* jumping to #projects or a card must not tuck it under the fixed bar */
-  #projects, .proj-list .card, #top { scroll-margin-top: 66px; }
+  #projects, .proj-list .card, #top { scroll-margin-top: calc(var(--bar-h) + 14px); }
 
   /* the art, and a gradient that fades it into the page */
   /* min-height, not height: the intro is in normal flow, so a narrow window
      makes the hero taller rather than slicing the buttons off the bottom */
   .hero {
-    position: relative; min-height: clamp(400px, 46vh, 486px);
+    position: relative; min-height: min(88vh, clamp(360px, 52vh, 520px));
     overflow: hidden; display: flex; align-items: flex-start;
   }
   .art {
     position: absolute; inset: 0; display: block; width: 100%; height: 100%;
     font-family: var(--mono);
-    filter: blur(1.5px) brightness(1.15) contrast(1.12) saturate(calc(1.4 * var(--vibrance)));
+    filter: blur(1.5px) brightness(1.15) contrast(1.12) saturate(calc(1.4 * var(--vibrance-bg)));
   }
   .hero::after {
     content: ""; position: absolute; inset: 0; pointer-events: none;
+    /* darkens the top so the name stays legible over the sky, clears the
+       middle so the galaxy reads, then settles into the page colour */
     background: linear-gradient(to bottom,
-      rgba(14, 14, 15, 0.50) 0%,
-      rgba(14, 14, 15, 0.44) 22%,
-      rgba(14, 14, 15, 0.32) 34%,
-      rgba(14, 14, 15, 0) 50%,
-      rgba(14, 14, 15, 0) 58%,
-      rgba(32, 23, 17, 0.32) 74%,
-      rgba(32, 23, 17, 0.74) 90%,
-      var(--seam) 98%,
+      rgba(4, 6, 12, 0.52) 0%,
+      rgba(4, 6, 12, 0.44) 22%,
+      rgba(4, 6, 12, 0.30) 36%,
+      rgba(4, 6, 12, 0) 52%,
+      rgba(4, 6, 12, 0) 64%,
+      rgba(4, 6, 12, 0.34) 80%,
+      rgba(4, 6, 12, 0.76) 93%,
       var(--seam) 100%);
   }
+
 
   /* name and summary sit over the art, top left */
   .intro {
     position: relative; z-index: 2;
     width: 100%; max-width: var(--measure); margin: 0 auto;
-    padding: clamp(100px, 17vh, 180px) var(--gutter)
+    padding: clamp(56px, 15vh, 180px) var(--gutter)
              calc(var(--stack-gap) * 0.7) var(--gutter);
   }
   /* lines stop well short of the page edge rather than running across it */
   .role, .summary { max-width: 600px; }
   .name {
     font-family: var(--display); font-weight: 100;
-    font-size: clamp(30px, 8vw, 88px); line-height: 1;
+    font-size: clamp(30px, calc(8 * var(--u)), 88px); line-height: 1;
     letter-spacing: 0.1em; white-space: nowrap;
     margin-left: var(--name-nudge);
     color: #fff;
@@ -99,7 +121,7 @@
   .bar {
     position: fixed; top: 0; left: 0; right: 0; z-index: 10;
     display: flex; align-items: center; justify-content: space-between;
-    gap: 16px; height: 52px; padding: 0 clamp(16px, 5vw, 72px);
+    gap: 16px; height: var(--bar-h); padding: 0 clamp(16px, 5vw, 72px);
   }
   /* The blur and tint sit on a taller layer that fades out underneath
      the bar, rather than on .bar itself. A backdrop-filter stops dead at
@@ -124,13 +146,13 @@
      lights it: the text goes white, and nothing else changes. */
   .nav a[aria-current] { color: #fff; }
   .brand {
-    color: #fff; font-size: 14px; font-weight: 200; letter-spacing: 0.04em;
+    color: #fff; font-size: var(--t-brand); font-weight: 200; letter-spacing: 0.04em;
     text-decoration: none; white-space: nowrap;
   }
   .brand span { color: rgba(255, 255, 255, 0.34); }
   .nav { display: flex; gap: clamp(16px, 2.6vw, 34px); }
   .nav a {
-    color: rgba(255, 255, 255, 0.72); font-size: 13px; font-weight: 200;
+    color: rgba(255, 255, 255, 0.72); font-size: var(--t-nav); font-weight: 200;
     text-decoration: none; white-space: nowrap;
   }
   .nav a:hover { color: #fff; }
@@ -142,15 +164,15 @@
     text-shadow:
       0 0 1px #0e0e0f, 0 0 2px #0e0e0f, 0 0 4px #0e0e0f,
       0 0 6px #0e0e0f, 0 0 9px #0e0e0f, 0 0 13px #0e0e0f,
-      0 0 20px rgba(14, 14, 15, 0.99),
-      0 0 40px rgba(14, 14, 15, 0.96),
-      0 0 84px rgba(14, 14, 15, 0.88);
+      0 0 20px rgba(4, 6, 12, 0.99),
+      0 0 40px rgba(4, 6, 12, 0.96),
+      0 0 84px rgba(4, 6, 12, 0.88);
   }
   /* Full white, and a little more weight than the body. At 11px,
      uppercase, with 0.2em of tracking, Inter's thinnest cuts leave
      almost no ink on screen and the line disappeared into the art. */
   .role {
-    margin-top: 6px; font-size: 11px; font-weight: 300;
+    margin-top: 6px; font-size: var(--t-label); font-weight: 300;
     letter-spacing: 0.2em; text-transform: uppercase;
     color: #fff;
   }
@@ -160,7 +182,7 @@
      and more contrast to hold up against the art */
   .summary { margin-top: 16px; display: grid; gap: 15px; }
   .summary p {
-    font-size: 12.5px; font-weight: 200; line-height: 1.95;
+    font-size: var(--t-body); font-weight: 200; line-height: 1.95;
     letter-spacing: 0.022em; color: rgba(255, 255, 255, 0.86);
   }
   .summary .cta { color: #fff; letter-spacing: 0.03em; }
@@ -207,8 +229,8 @@
      the top and bottom of its row; this evens the inset up */
   .card dl > div > *:last-child { justify-self: end; margin-right: -6px; }
   .card dl > div > span:empty { display: none; }
-  .card dt { font-size: 11.5px; color: rgba(255, 255, 255, 0.58); }
-  .card dd { margin: 0; font-size: 13px; color: #fff; }
+  .card dt { font-size: var(--t-dt); color: rgba(255, 255, 255, 0.58); }
+  .card dd { margin: 0; font-size: var(--t-nav); color: #fff; }
   .card dd.addr { white-space: nowrap; }
   .card dd .sub { color: rgba(255, 255, 255, 0.62); }
   .card dd .sep { color: rgba(255, 255, 255, 0.26); margin: 0 .5em; }
@@ -258,7 +280,11 @@
     vertical-align: baseline; margin: 0 .085em 0 .02em;
   }
 
-  @media (max-width: 620px) {
+  /* The card is the thing that got narrow, not necessarily the window: a
+     two-up deck makes a 400px card on a 1200px screen. Asking the card
+     itself means the rows restack whenever they actually need to. */
+  .card { container-type: inline-size; container-name: card; }
+  @container card (max-width: 420px) {
     /* Label over value on the left, with the mark or button centred
        against both on the right. The side-by-side desktop row leaves the
        value only ~160px here, so everything wrapped anyway; stacking it
@@ -283,7 +309,7 @@
     .hero { min-height: clamp(420px, 70vh, 620px); }
     /* the sun lands directly behind the text once the art is cropped this
        narrow, so the art itself is dimmed rather than only veiled */
-    .art { filter: blur(2px) brightness(0.92) contrast(1.08) saturate(calc(1.3 * var(--vibrance))); }
+    .art { filter: blur(2px) brightness(0.92) contrast(1.08) saturate(calc(1.3 * var(--vibrance-bg))); }
     .summary { max-width: none; }
     /* the wide offset would drop the text onto the sun on a phone */
     .intro { padding-top: clamp(92px, 15vh, 150px); }
@@ -291,123 +317,46 @@
        band is darkened harder to keep the text readable */
     .hero::after {
       background: linear-gradient(to bottom,
-        rgba(14, 14, 15, 0.80) 0%,
-        rgba(14, 14, 15, 0.72) 34%,
-        rgba(14, 14, 15, 0.60) 56%,
-        rgba(14, 14, 15, 0.34) 70%,
-        rgba(14, 14, 15, 0.08) 80%,
-        rgba(32, 23, 17, 0.45) 88%,
-        rgba(32, 23, 17, 0.9) 91%,
+        rgba(4, 6, 12, 0.80) 0%,
+        rgba(4, 6, 12, 0.72) 34%,
+        rgba(4, 6, 12, 0.60) 56%,
+        rgba(4, 6, 12, 0.34) 70%,
+        rgba(4, 6, 12, 0.08) 80%,
+        rgba(4, 6, 12, 0.45) 88%,
+        rgba(4, 6, 12, 0.9) 91%,
         var(--seam) 98%,
         var(--seam) 100%);
     }
   }
 
-  /* ====== lower half: blurred ridge behind the content ================= */
+  /* ====== lower half ==================================================== */
   /* no overflow here: an overflow ancestor would stop the index sticking */
   .lower { position: relative; flex: 1 0 auto; display: flex; flex-direction: column; }
   /* pages with no hero need clearance under the fixed bar */
-  .lower.page > .wrap { padding-top: 70px; }
-  /* fills the whole lower half, so the picture runs under the contact bar */
-  .lower-bg { position: absolute; inset: 0; overflow: hidden; z-index: 0; background: var(--bg); }
-  .lower-bg::before {
-    content: ""; position: absolute; top: -4%; left: -4%; right: -4%;
-    aspect-ratio: 1400 / 2100;
-    background: url("../img/ridge.svg") center top / 100% auto no-repeat;
-    filter: blur(19px) brightness(1.04) saturate(calc(1.1 * var(--vibrance)));
-    /* the picture fades out at its own bottom edge, not at the page's, so a
-       long projects page lands on black and a short one never shows a band */
-    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 460px), transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 calc(100% - 460px), transparent 100%);
-  }
-  .lower-bg::after {
-    content: ""; position: absolute; inset: 0;
-    /* top fade in pixels so the handover is the same length whatever the
-       image height is; bottom fade in percent so it always lands on black */
-    background:
-      linear-gradient(to bottom,
-        var(--seam) 0,
-        rgba(32, 23, 17, 0.74) 90px,
-        rgba(32, 23, 17, 0.46) 210px,
-        rgba(32, 23, 17, 0.2) 340px,
-        rgba(32, 23, 17, 0.06) 460px,
-        rgba(32, 23, 17, 0) 580px),
-      none;
-  }
-
-  /* ---- star field -----------------------------------------------------
-     The sky in ridge.svg is empty now; the stars live here so they can
-     twinkle. 12 layers of 30 tiny radial gradients each, every layer on
-     its own duration and starting part-way through its cycle, so no two
-     groups brighten together. Positions are percentages, so the field
-     follows the picture at any window width. */
-  .stars {
-    position: absolute; top: 0; left: 0; right: 0;
-    aspect-ratio: 1400 / 1020;        /* the sky band of the picture */
-    pointer-events: none; z-index: 0;
-  }
-  /* The blur sits on the parent, once, rather than on each of the twelve
-     layers. Blur is a linear operation and scaling commutes with it, so
-     blurring each layer then compositing gives the same result as
-     compositing then blurring: verified by pixel diff, max channel
-     difference 3/255 over the whole page.
-
-     The layers are also no longer promoted. Twelve full-width composited
-     layers meant the GPU blended about 22 megapixels of overdraw every
-     frame just for the sky, which is what pinned the GPU. Unpromoted
-     they are rasterised on demand instead, and the measured frame time
-     went from 150ms to 67ms. */
-  /* One element per star. Centred on its point with a negative margin
-     rather than a transform, which would promote all 360 of them. The
-     blur is per star and each one is tiny, so it costs almost nothing
-     next to filtering the whole band. */
-  .stars b {
-    position: absolute; display: block;
-    width: calc(var(--r) * 2); height: calc(var(--r) * 2);
-    margin: calc(var(--r) * -1) 0 0 calc(var(--r) * -1);
-    filter: blur(1.4px);
-  }
-  /* Nothing to animate while the sky is scrolled off screen. js/stars.js
-     adds this once the band leaves the viewport. */
-  .stars.rest b { animation-play-state: paused; }
-  .stars b.l0 { animation: twinkle-b 3.46s ease-in-out -0.27s infinite; }
-  .stars b.l1 { animation: twinkle-b 5.26s ease-in-out -1.76s infinite; }
-  .stars b.l2 { animation: twinkle 3.53s ease-in-out -2.05s infinite; }
-  .stars b.l3 { animation: twinkle-b 5.42s ease-in-out -2.78s infinite; }
-  .stars b.l4 { animation: twinkle-b 3.84s ease-in-out -0.69s infinite; }
-  .stars b.l5 { animation: twinkle 2.77s ease-in-out -0.65s infinite; }
-  .stars b.l6 { animation: twinkle-b 2.91s ease-in-out -0.78s infinite; }
-  .stars b.l7 { animation: twinkle 2.69s ease-in-out -2.63s infinite; }
-  .stars b.l8 { animation: twinkle-b 4.41s ease-in-out -3.09s infinite; }
-  .stars b.l9 { animation: twinkle 3.79s ease-in-out -3.17s infinite; }
-  .stars b.l10 { animation: twinkle 3.36s ease-in-out -1.29s infinite; }
-  .stars b.l11 { animation: twinkle 4.12s ease-in-out -1.95s infinite; }
-
-  @keyframes twinkle {
-    0%, 100% { opacity: 0.12; }
-    50%      { opacity: 1; }
-  }
-  /* a sharper flare, so some stars snap rather than breathe */
-  @keyframes twinkle-b {
-    0%, 100% { opacity: 0.16; }
-    38%      { opacity: 0.45; }
-    55%      { opacity: 1; }
-    72%      { opacity: 0.5; }
-  }
-
+  .lower.page > .wrap { padding-top: calc(var(--bar-h) + 18px); }
+  /* No picture layer under the hero any more: the art fades straight into
+     the page colour, which is the piece's own ground. */
   .lower > .wrap { position: relative; z-index: 1; flex: 1 0 auto; }
   .wrap {
-    max-width: var(--measure); margin: 0 auto;
+    /* width before max-width: this is a column flex item, and the auto
+       side margins that centre it also switch off the usual stretch, so
+       without it the column falls back to the intrinsic width of whatever
+       is inside and collapses around a single card. */
+    width: 100%; max-width: var(--measure); margin: 0 auto;
     padding: calc(var(--stack-gap) * 0.3) var(--gutter) clamp(26px, 5vh, 56px);
   }
 
-  /* ====== profile + latest post ======================================== */
+  /* ====== profile card ================================================= */
+  /* As many columns as fit, each at least 340px. One card fills the row,
+     two share it, and it collapses on its own when the space runs out. No
+     width is named anywhere. */
   .decks {
-    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
     gap: 14px; align-items: stretch;
   }
   /* every glass surface is built from these three layers */
-  .card, .log, .post-view, .contactbar .in, .acts a {
+  .card, .contactbar .in, .acts a {
     position: relative; isolation: isolate;
     border-radius: var(--glass-radius);
     background:
@@ -452,22 +401,14 @@
   .card { overflow: hidden; }
   .card > h2, .card-h {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    font-size: 11px; font-weight: 400; letter-spacing: 0.22em; text-transform: uppercase;
+    font-size: var(--t-label); font-weight: 400; letter-spacing: 0.22em; text-transform: uppercase;
     color: rgba(255, 255, 255, 0.62);
     /* fixed height, so the rule under Profile and the one under Latest
-       post land on the same pixel whatever each header contains */
-    height: 42px; padding: 0 16px; margin: 0; border-bottom: var(--rule);
+       cards line up whatever each header contains */
+    height: var(--row-h); padding: 0 16px; margin: 0; border-bottom: var(--rule);
   }
   .card-h .tag { letter-spacing: 0.14em; color: rgba(255, 255, 255, 0.54); }
 
-  .post { padding: 11px 19px 19px; display: grid; gap: 12px; }
-  .post h3 {
-    margin: 0; font-family: var(--display); font-weight: 100;
-    font-size: 23px; letter-spacing: 0.03em; line-height: 1.25; color: #fff;
-  }
-  .post p { color: rgba(255, 255, 255, 0.74); font-size: 13px; line-height: 1.95; }
-  .post .teaser { color: rgba(255, 255, 255, 0.78); }
-  .post .empty { color: rgba(255, 255, 255, 0.58); }
   .meta-chip {
     font-size: 11px; letter-spacing: 0.1em; color: rgba(255, 255, 255, 0.66);
   }
@@ -486,14 +427,22 @@
   }
   .proj-layout { margin-top: 12px; }
   .sec-h h1, .sec-h h2 {
-    font-family: var(--display); font-weight: 100; font-size: clamp(28px, 4vw, 46px);
+    font-family: var(--display); font-weight: 100; font-size: clamp(26px, calc(4.2 * var(--u)), 46px);
     line-height: 1; letter-spacing: 0.06em; color: #fff;
     margin: 0 0 0 var(--name-nudge);
   }
   .sec-h .count { font-size: 12px; line-height: 1; color: rgba(255, 255, 255, 0.62); }
 
-  .proj-layout { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 14px; align-items: start; }
-  .index { position: sticky; top: 70px; }
+  /* A sidebar that wraps by itself. The index asks for 232px, the cards
+     ask for at least 420px and take everything left over; when the two
+     cannot both be satisfied the flex line breaks and the index moves
+     above the cards. The column wrapper is what lets the index stay
+     sticky, since it stretches to the row while the card inside it does
+     not. */
+  .proj-layout { display: flex; flex-wrap: wrap; gap: 14px; }
+  .index-col { flex: 1 1 232px; max-width: 232px; }
+  .proj-list { flex: 999 1 min(100%, 420px); min-width: 0; }
+  .index { position: sticky; top: calc(var(--bar-h) + 18px); }
   /* No padding on the list and none on the card, so a highlighted entry
      fills the full width of the panel edge to edge. The 16px inset on
      the link lines its text up with the INDEX header above it. */
@@ -510,9 +459,9 @@
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
 
-  .proj-list { display: grid; gap: 14px; }
+  .proj-list { display: grid; gap: 14px; align-content: start; }
   /* left column is the thumbnail slot; set `image:` on a project to fill it */
-  .proj-body { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 18px; padding: 16px; }
+  .proj-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 18px; padding: 16px; }
   .proj-body.solo { grid-template-columns: minmax(0, 1fr); }
   .proj-body figure { margin: 0; }
   .proj-body img {
@@ -523,9 +472,9 @@
   .proj-text { display: grid; gap: 9px; align-content: start; }
   .proj-text h3 {
     margin: 0; font-family: var(--display); font-weight: 100;
-    font-size: 21px; letter-spacing: 0.03em; line-height: 1.25; color: #fff;
+    font-size: var(--t-lead); letter-spacing: 0.03em; line-height: 1.25; color: #fff;
   }
-  .proj-text p { font-size: 13px; line-height: 1.95; color: rgba(255, 255, 255, 0.78); }
+  .proj-text p { font-size: var(--t-nav); line-height: 1.95; color: rgba(255, 255, 255, 0.78); }
   .proj-text .res { color: rgba(255, 255, 255, 0.72); }
   .proj-text .res b { font-weight: 400; color: rgba(255, 255, 255, 0.58); margin-right: .6em; }
   .stack {
@@ -555,153 +504,6 @@
   .contactbar .items { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .contactbar .btn { padding: 5px 10px; }
 
-  /* ====== blog page ==================================================== */
-  .page-head { padding-bottom: 14px; }
-  .page-head h1 {
-    font-family: var(--display); font-weight: 100; font-size: clamp(32px, 5.6vw, 60px);
-    line-height: 1; letter-spacing: 0.08em; color: #fff; margin: 0 0 0 var(--name-nudge);
-  }
-  .blog-body { display: grid; gap: 14px; }
-
-  /* two panels side by side need real room; below this they stack */
-  @media (max-width: 1040px) {
-    .decks { grid-template-columns: minmax(0, 1fr); }
-  }
-  @media (max-width: 860px) {
-    .proj-layout { grid-template-columns: minmax(0, 1fr); }
-    .index { position: static; }
-    .proj-body { grid-template-columns: minmax(0, 1fr); }
-    .proj-body img { aspect-ratio: 16 / 9; }
-  }
-
-
-  /* ====== blog log ===================================================== */
-  .log { overflow: hidden; }
-  .log-h, .log-row {
-    display: grid; grid-template-columns: 112px minmax(0, 1fr);
-    gap: 16px; padding: 12px 16px;
-    border-bottom: var(--rule);
-  }
-  .log-h {
-    font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.55);
-  }
-  .log-row:last-child { border-bottom: 0; }
-  .log-row .date { font-size: 12px; color: rgba(255, 255, 255, 0.56); font-variant-numeric: tabular-nums; }
-  a.log-row { text-decoration: none; }
-  a.log-row:hover { background: rgba(255, 255, 255, 0.05); }
-  .log-row .entry { display: block; }
-  .log-row .entry .t {
-    display: block; margin-bottom: 4px; font-family: var(--display);
-    font-weight: 100; font-size: 20px; letter-spacing: 0.03em; color: #fff;
-  }
-  .log-row .entry .x {
-    display: block; font-size: 12.5px; line-height: 1.85; color: rgba(255, 255, 255, 0.64);
-    max-width: 92ch;
-  }
-  .log-empty { padding: 18px 16px; font-size: 12.5px; color: rgba(255, 255, 255, 0.58); }
-  .empty-note { padding: 14px 13px; font-size: 12px; color: rgba(255, 255, 255, 0.54); }
-  code { font-family: var(--mono); color: rgba(255, 255, 255, 0.78); }
-
-  /* ---- narrow screens ---------------------------------------------------
-     The ridge is drawn at the picture's own 1400x2100 ratio, which on a
-     phone is only ~590px tall while the content below the hero runs to
-     1500px. Everything past that was falling to flat black, taking the
-     stars with it. Below this width the picture covers instead. */
-  @media (max-width: 760px) {
-    /* the layer is full height here rather than a 286px band, so half as
-       many of them: twelve was enough memory for a phone to give up */
-    .stars i:nth-child(n+7) { display: none; }
-    .lower-bg::before {
-      aspect-ratio: auto; inset: -3%;
-      background-size: cover; background-position: center top;
-      -webkit-mask-image: none; mask-image: none;
-    }
-    .stars { aspect-ratio: auto; height: 100%; }
-  }
-
-  /* On a phone the addresses are what made the bar wrap into ragged
-     rows, and nobody reads a URL off a chip anyway: the labels alone fit
-     on one line, and the links still go where they went. */
-  /* The four addresses need ~780px. Below about 1100 the row can no
-     longer hold them beside the Contact label, and .items wraps to a
-     second line leaving the label stranded on its own. Drop the addresses
-     first: nobody reads a URL off a chip anyway, and the links still go
-     where they went. */
-  @media (max-width: 1100px) {
-    .contactbar .items .v { display: none; }
-    /* "Back to top" collapses to "top", so give it a capital back */
-    .contactbar .items .k { text-transform: capitalize; }
-  }
-  @media (max-width: 620px) {
-    .contactbar { padding-left: 14px; padding-right: 14px; }
-    .contactbar .in { gap: 10px; padding: 10px 12px; justify-content: center; }
-    .contactbar .lab { display: none; }
-    .contactbar .items { width: 100%; justify-content: space-between; gap: 6px; }
-    .contactbar .items > * { padding: 8px 12px; }
-  }
-
-  /* the brand and the nav together overran the width */
-  /* the cards were carrying desktop sizing onto a 393px screen */
-  @media (max-width: 620px) {
-    .wrap { padding-left: 16px; padding-right: 16px; }
-    .card dl > div { padding: 8px 13px; }
-    .card dt { font-size: 10.5px; }
-    .card dd { font-size: 12px; }
-    .card > h2, .card-h { height: 38px; padding: 0 13px; font-size: 10px; }
-    .card dl .mark { width: 26px; height: 26px; }
-    .btn { font-size: 10.5px; padding: 4px 9px; }
-    .post { padding: 10px 14px 15px; gap: 9px; }
-    .post h3 { font-size: 19px; }
-    .post p { font-size: 12px; line-height: 1.85; }
-    .sec-h h1, .sec-h h2 { letter-spacing: 0.04em; }
-    .proj-text h3 { font-size: 18px; }
-    .proj-text p { font-size: 12px; }
-  }
-
-  @media (max-width: 520px) {
-    .bar { height: 48px; padding: 0 16px; gap: 10px; }
-    .brand { font-size: 13px; }
-    .nav { gap: 14px; }
-    .nav a { font-size: 12px; }
-  }
-
-  @media (max-width: 620px) {
-    .log-h { display: none; }
-    .log-row { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
-  }
-
-  /* ====== a single post ================================================ */
-  /* the page heading gives way to the post when one is open */
-  body.reading .page-head { display: none; }
-  .backrow { margin: 0 0 14px; }
-  .post-view {
-    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-    padding: clamp(24px, 4vw, 48px) clamp(20px, 4vw, 54px) clamp(30px, 5vw, 56px);
-  }
-  .post-view h1 {
-    font-family: var(--display); font-weight: 100; line-height: 1.05;
-    font-size: clamp(27px, 4.2vw, 44px); letter-spacing: 0.02em;
-    color: #fff; margin: 0; text-wrap: balance;
-  }
-  .post-meta {
-    display: flex; gap: 36px; flex-wrap: wrap; margin: 22px 0 0;
-    padding-bottom: 20px; border-bottom: var(--rule);
-  }
-  .post-meta dt {
-    font-size: 9.5px; letter-spacing: 0.2em; text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.54); margin-bottom: 4px;
-  }
-  .post-meta dd { margin: 0; font-size: 13px; color: rgba(255, 255, 255, 0.82); }
-  .post-body { padding-top: 22px; display: grid; gap: 17px; max-width: 72ch; }
-  .post-body p { font-size: 14px; line-height: 2; color: rgba(255, 255, 255, 0.84); }
-  .post-fig { margin: 8px 0; }
-  .post-fig img { display: block; width: 100%; max-width: 560px; height: auto; border-radius: 2px; }
-  .post-fig.light img { background: #fff; padding: 12px; }
-  .post-fig figcaption {
-    margin-top: 9px; font-size: 11.5px; color: rgba(255, 255, 255, 0.58);
-  }
-
   /* ====== cursor glow on interactive things ============================
      One soft light that follows the pointer over anything clickable, and
      a matching fade on every hover change. --gx/--gy are written by
@@ -715,21 +517,20 @@
 
      Nothing non-interactive gets a glow either, or the page stops
      telling you what is clickable. */
-  .acts a, .index a, a.log-row, .btn {
+  .acts a, .index a, .btn {
     position: relative;
     --gr: 150px;
     transition: color 160ms ease, background 160ms ease,
                 filter 160ms ease, box-shadow 160ms ease;
   }
   /* The light has to be sized against the thing it is sitting on, or it
-     reads as a spotlight instead of a wash. A blog row is 926px wide and
-     a project card entry is 220px, so one fixed radius cannot serve
-     both. Roughly half the element's width keeps a visible falloff
-     across it either way. Overrides come after the shared rule on
+     reads as a spotlight instead of a wash. A nav link is 63px wide and
+     an index entry is 220px, so one fixed radius cannot serve both.
+     Roughly half the element's width keeps a visible falloff either
+     way. Overrides come after the shared rule on
      purpose: same specificity, so source order is what decides. */
   .index a  { --gr: 210px; }
-  a.log-row { --gr: 440px; }
-  .acts a::after, .index a::after, a.log-row::after, .btn::after {
+  .acts a::after, .index a::after, .btn::after {
     content: ""; position: absolute; inset: 0; pointer-events: none;
     border-radius: inherit;
     background: radial-gradient(circle var(--gr, 150px) at var(--gx, 50%) var(--gy, 50%),
@@ -739,7 +540,6 @@
     opacity: 0; transition: opacity 260ms ease;
   }
   .acts a:hover::after, .index a:hover::after,
-  a.log-row:hover::after, .btn:hover::after { opacity: 1; }
 
   /* The hero clips its overflow to hold the art in, which also sliced
      these buttons' cast shadow straight across the page: the shared
@@ -767,32 +567,4 @@
      here is re-scaled against the height instead, since height is the
      dimension that is actually short. Capped at 560px tall so it catches
      phones sideways and leaves tablets and desktops alone. */
-  @media (orientation: landscape) and (max-height: 560px) {
-    :root { --stack-gap: 26px; }
 
-    .bar { height: 44px; }
-    .brand { font-size: 13px; }
-    .nav { gap: 16px; }
-    .nav a { font-size: 12px; }
-    #projects, .proj-list .card, #top { scroll-margin-top: 56px; }
-
-    /* content-sized, so the buttons can no longer fall off the bottom */
-    .hero { min-height: 0; }
-    .intro { padding-top: clamp(54px, 16vh, 78px); }
-    .name { font-size: clamp(28px, 10vh, 52px); }
-    .role { font-size: 10px; }
-    .summary p { font-size: 12px; line-height: 1.7; }
-    .acts a { font-size: 10.5px; padding: 9px 16px; }
-
-    .card-h, .card > h2 { height: 36px; font-size: 10px; }
-    .card dl > div { padding: 7px 13px; min-height: 0; }
-    .card dt { font-size: 10px; }
-    .card dd { font-size: 12px; }
-    .card dl .mark { width: 24px; height: 24px; }
-
-    .sec-h h1, .sec-h h2 { font-size: clamp(24px, 9vh, 40px); }
-    .proj-text h3 { font-size: 17px; }
-    .proj-text p { font-size: 12px; line-height: 1.8; }
-    .post h3 { font-size: 18px; }
-    .post p { font-size: 12px; line-height: 1.8; }
-  }

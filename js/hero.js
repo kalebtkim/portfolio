@@ -1,13 +1,13 @@
 /* Draws the hero piece onto a canvas and animates it.
 
-   The piece (js/alpine-dawn.js) hands back a grid of characters plus one
+   The piece (js/desert-night.js) hands back a grid of characters plus one
    palette index per cell, which this draws onto the canvas one cell at a
    time at 15fps, pausing whenever the canvas is off screen.
 
    Swap pieces by dropping another file from ascii.rest in alongside this one
    and pointing PIECE at its global. */
 (function () {
-  var PIECE = window.ALPINE_DAWN;
+  var PIECE = window.DESERT_NIGHT;
 
   window.initHeroArt = function () {
     var cv = document.getElementById("hero-art");

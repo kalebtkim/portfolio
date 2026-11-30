@@ -1,20 +1,12 @@
 /* Renders the data in js/content.js into whichever mount points the page has.
-   index.html has #decks, #projects and #contact; blog.html has #blog-list and
-   #contact. Nothing here needs editing to add content — see content.js. */
+   index.html has #decks, #projects and #contact. Nothing here needs editing
+   to add content — see content.js. */
 (function () {
   var S = window.SITE || {};
   var esc = function (v) {
     return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
-  };
-  /* 2026-11-21 becomes 11/21/2026. Dates stay ISO in content.js so they
-     still sort, and only the display changes. Split rather than parsed:
-     new Date("2026-11-21") reads as UTC midnight, which anywhere west of
-     Greenwich renders as the day before. */
-  var usDate = function (v) {
-    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v == null ? "" : v).trim());
-    return m ? m[2] + "/" + m[3] + "/" + m[1] : String(v == null ? "" : v);
   };
   var paras = function (b) {
     return blocks(b).map(function (p) {
@@ -180,21 +172,8 @@
     var emailRow = "<div><dt>Email</dt><dd class=\"addr\">" + emailMarkup() + "</dd>" +
       '<button class="btn" data-copy-email type="button">Copy</button></div>';
 
-    var post = prepped(S.posts)[0];
-    var postCard = post
-      ? '<div class="card-h"><span>Latest post</span>' +
-        '<span class="meta-chip">' + esc(usDate(post.date)) + "</span></div>" +
-        '<div class="post"><h3>' + esc(post.title) + "</h3>" +
-        '<p class="teaser">' + esc(post.teaser) + "</p>" +
-        '<p><a class="btn" href="blog.html#' + esc(post.id) + '">Read post</a></p></div>'
-      : '<div class="card-h"><span>Latest post</span></div>' +
-        '<div class="post"><h3>Nothing published yet</h3>' +
-        '<p class="empty">First post is on its way. Add one in js/content.js and it shows up here.</p>' +
-        '<p><a class="btn" href="blog.html">Go to blog</a></p></div>';
-
     el.innerHTML =
-      '<section class="card"><h2>Profile</h2><dl>' + rows + linkRows + emailRow + "</dl></section>" +
-      '<section class="card">' + postCard + "</section>";
+      '<section class="card"><h2>Profile</h2><dl>' + rows + linkRows + emailRow + "</dl></section>";
 
     glows();
   }
@@ -239,7 +218,7 @@
     el.innerHTML =
       '<div class="sec-h"><h2>Projects</h2><span class="count">' + list.length +
       (list.length === 1 ? " entry" : " entries") + "</span></div>" +
-      '<div class="proj-layout">' + index + '<div class="proj-list">' + cards + "</div></div>";
+      '<div class="proj-layout"><div class="index-col">' + index + '</div>' + '<div class="proj-list">' + cards + "</div></div>";
 
     spy(list);
   }
@@ -347,60 +326,6 @@
     pick();
   }
 
-  /* --- blog page -------------------------------------------------------- */
-  function blog() {
-    var el = mount("blog-list");
-    if (!el) { return; }
-    var list = prepped(S.posts);
-
-    function byId(id) {
-      return list.filter(function (p) { return p.id === id; })[0];
-    }
-
-    /* the same heading and count the Projects section carries */
-    function secHead() {
-      return '<div class="sec-h"><h1>Blog</h1><span class="count">' + list.length +
-             (list.length === 1 ? " entry" : " entries") + "</span></div>";
-    }
-
-    function renderList() {
-      var head = '<div class="log-h"><span>Date</span><span>Entry</span></div>';
-      if (!list.length) {
-        el.innerHTML = secHead() + '<div class="log">' + head +
-          '<div class="log-empty">No entries yet. Add one to the <code>posts</code> list ' +
-          "in js/content.js.</div></div>";
-        return;
-      }
-      el.innerHTML = secHead() + '<div class="log">' + head + list.map(function (p) {
-        return '<a class="log-row" href="#' + esc(p.id) + '">' +
-          '<span class="date">' + esc(usDate(p.date)) + "</span>" +
-          '<span class="entry"><span class="t">' + esc(p.title) + "</span>" +
-          "<span class=\"x\">" + esc(p.excerpt || "") + "</span></span></a>";
-      }).join("") + "</div>";
-    }
-
-    function renderPost(p) {
-      el.innerHTML = '<p class="backrow"><a class="btn" href="blog.html">&#8592; Back to blog</a></p>' +
-        '<article class="post-view"><h1>' + esc(p.title) + "</h1>" +
-        '<dl class="post-meta">' +
-        "<div><dt>Published</dt><dd>" + esc(usDate(p.date)) + "</dd></div>" +
-        (S.author ? "<div><dt>Author</dt><dd>" + esc(S.author) + "</dd></div>" : "") +
-        (p.read ? "<div><dt>Length</dt><dd>" + esc(p.read) + "</dd></div>" : "") +
-        "</dl><div class=\"post-body\">" + paras(p.body && p.body.length ? p.body : p.excerpt) +
-        "</div></article>";
-    }
-
-    function route() {
-      var id = decodeURIComponent(location.hash.slice(1));
-      var p = id && byId(id);
-      document.body.classList.toggle("reading", !!p);
-      if (p) { renderPost(p); } else { renderList(); }
-      window.scrollTo(0, 0);
-    }
-    window.addEventListener("hashchange", route);
-    route();
-  }
-
   /* --- contact bar ------------------------------------------------------ */
   function contact() {
     var el = mount("contact");
@@ -450,7 +375,6 @@
 
   decks();
   projects();
-  blog();
   contact();
   copyButtons();
   navspy();
