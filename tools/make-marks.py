@@ -1,14 +1,11 @@
 #!/usr/bin/env python3
-"""Square monogram tiles for the education and experience rows.
+"""The one tile that has no logo to fit.
 
-These are stand-ins, not anyone's real logo. They are drawn here so the
-section has something square, dark and consistent in every slot, and so a
-missing file never leaves a hole in the layout. To use a real logo, drop the
-file into img/ and point the row's `mark` at it in js/content.js; nothing else
-needs to change.
-
-Each tile is a flat square with a short monogram. Dark, saturated grounds
-only: a tile that is mostly white punches a hole in a dark panel.
+Every other mark in img/ is a real logo, squared up by tools/make-tile.py. The
+Research Journal Website Club has none, so this draws one: an article on a
+page, as a masthead rule over a column of text with the last line left short
+to read as the end of a paragraph. Geometric rather than lettered, so it sits
+beside real logos instead of looking like a missing image.
 
     python3 tools/make-marks.py
 """
@@ -17,31 +14,31 @@ import os
 
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "img")
 
-# name, ground, ink, monogram, point size
-TILES = [
-    # Only the club with no logo of its own is still drawn here. The rest are
-    # real marks, fitted to the tile shape by tools/make-tile.py.
-    ("rjc", "#2e2142", "#e7defa", "RJ", 27),
-]
+GROUND = "#241a33"
+INK = "#cbb4f2"
+ACCENT = "#9b7ddb"
 
-TEMPLATE = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <title>{name}</title>
+RJC = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>Research Journal Website Club</title>
   <rect width="64" height="64" rx="4" fill="{ground}"/>
-  <text x="32" y="32" fill="{ink}" font-family="Inter, Helvetica Neue, Arial, sans-serif"
-        font-size="{size}" font-weight="500" letter-spacing="0.5"
-        text-anchor="middle" dominant-baseline="central">{text}</text>
+  <rect x="16.5" y="13.5" width="31" height="37" rx="2.5"
+        fill="none" stroke="{ink}" stroke-width="2.2"/>
+  <rect x="22" y="20" width="20" height="4.6" rx="1" fill="{accent}"/>
+  <g fill="{ink}">
+    <rect x="22" y="30" width="20" height="2.2" rx="1.1"/>
+    <rect x="22" y="36" width="20" height="2.2" rx="1.1"/>
+    <rect x="22" y="42" width="12" height="2.2" rx="1.1"/>
+  </g>
 </svg>
 """
 
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    for name, ground, ink, text, size in TILES:
-        path = os.path.join(OUT, name + ".svg")
-        with open(path, "w") as f:
-            f.write(TEMPLATE.format(name=name, ground=ground, ink=ink,
-                                    text=text, size=size))
-        print("wrote", os.path.relpath(path, os.path.dirname(OUT)))
+    path = os.path.join(OUT, "rjc.svg")
+    with open(path, "w") as f:
+        f.write(RJC.format(ground=GROUND, ink=INK, accent=ACCENT))
+    print("wrote img/rjc.svg")
 
 
 if __name__ == "__main__":

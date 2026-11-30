@@ -133,6 +133,15 @@
   function glows() {
     var marks = document.querySelectorAll("img.mark");
     Array.prototype.forEach.call(marks, function (img) {
+      var stated = img.getAttribute("data-glow");
+      if (stated) {
+        var m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(stated.trim());
+        if (m) {
+          img.style.setProperty("--glow",
+            lift(parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)));
+          return;
+        }
+      }
       var paint = function () {
         try {
           var c = dominant(img);
@@ -237,24 +246,25 @@
       if (!a && !b) { return ""; }
       return '<span class="when">' + esc(a && b ? a + " \u2013 " + b : a || b) + "</span>";
     }
-    function mark(src, alt) {
+    function mark(src, alt, glow) {
       return src
-        ? '<img class="mark" src="' + esc(src) + '" alt="' + esc(alt || "") + '" loading="lazy">'
+        ? '<img class="mark" src="' + esc(src) + '" alt="' + esc(alt || "") + '"' +
+          (glow ? ' data-glow="' + esc(glow) + '"' : "") + ' loading="lazy">'
         : '<span class="mark"></span>';
     }
-    function row(m, alt, title, sub, a, b) {
-      return "<li>" + mark(m, alt) +
+    function row(m, alt, title, sub, a, b, glow) {
+      return "<li>" + mark(m, alt, glow) +
         '<div class="who"><span class="org">' + esc(title) + "</span>" +
         (sub ? '<span class="sub">' + esc(sub) + "</span>" : "") + "</div>" +
         when(a, b) + "</li>";
     }
 
     var eduRows = edu.map(function (e) {
-      return row(e.mark, e.school, e.school, e.line, e.from, e.to);
+      return row(e.mark, e.school, e.school, e.line, e.from, e.to, e.glow);
     }).join("");
     var expRows = exp.map(function (e) {
       return row(e.mark, e.org, e.org,
-        [e.role, e.note].filter(Boolean).join(" \u00b7 "), e.from, e.to);
+        [e.role, e.note].filter(Boolean).join(" \u00b7 "), e.from, e.to, e.glow);
     }).join("");
 
     el.innerHTML =
