@@ -10,18 +10,18 @@
        landscape and desktop without asking which is which. */
     --u: min(1vw, 1.25vh);
     --bar-h:   clamp(44px,   9.6vh, 52px);
-    --t-brand: clamp(13px,   2.7vh, 14px);
+    --t-brand: clamp(13px,   2.9vh, 15.5px);
 
     /* A short screen is the hard case, and it is short whichever way the
        device is held, so these ramp on height instead of naming an
        orientation. Each one saturates at its desktop size by the time
        there is ~570px of height and reaches its compact size around
        400px, which is where a phone on its side lands. */
-    --t-nav:   clamp(12px,   2.5vh, 13px);     /* nav links, values */
-    --t-label: clamp(10px,   2.1vh, 11px);     /* card headers, role */
+    --t-nav:   clamp(12px,   2.7vh, 14.5px);   /* nav links, values */
+    --t-label: clamp(10px,   2.3vh, 12px);     /* card headers, role */
     --t-dt:    clamp(10px,  2.15vh, 11.5px);   /* row labels */
-    --t-body:  clamp(12px,   2.5vh, 12.5px);   /* the summary */
-    --t-lead:  clamp(17px,   3.8vh, 21px);     /* project titles */
+    --t-body:  clamp(12px,   2.9vh, 14.5px);   /* the summary */
+    --t-lead:  clamp(17px,   4.2vh, 24px);     /* project titles */
     --row-h:   clamp(36px,   7.8vh, 42px);     /* card header band */
     --mono: "Inter", "Helvetica Neue", Arial, sans-serif;
     /* the file tree's branch glyphs only line up in a fixed pitch */
@@ -50,7 +50,7 @@
     /* the gap below the hero buttons and the gap above Projects are the
        same measure, split either side of the hero's bottom edge */
     --stack-gap: clamp(26px, 6vh, 76px);
-    --measure: 1180px;
+    --measure: 1340px;
     --gutter: clamp(24px, 7vw, 104px);
     --display: "Inter", "Helvetica Neue", Arial, sans-serif;
     /* optical nudge pulling the name back into line with the text under it;
@@ -68,7 +68,7 @@
   h1, p { margin: 0; }
   html { scroll-behavior: smooth; }
   /* no fixed bar overhead now: just a little air above whatever you jump to */
-  #projects, .proj-list .card, #top { scroll-margin-top: calc(var(--bar-h) + 14px); }
+  #projects, .proj-list .card, #top, #reach { scroll-margin-top: calc(var(--bar-h) + 14px); }
 
   /* thin bar across the top: wordmark left, links right */
   .bar {
@@ -88,7 +88,7 @@
   /* The blur and tint sit on a taller layer that fades out underneath
      the bar, rather than on .bar itself. A backdrop-filter stops dead at
      its own element's edge, so a 52px bar drew a hard step straight
-     across the full width of the page — a visible line with nothing
+     across the full width of the page - a visible line with nothing
      casting it. Masking the layer lets the blur taper instead. It stays
      off .bar so the wordmark and links are not faded along with it, and
      pointer-events are off so the overhang does not eat clicks. */
@@ -157,12 +157,12 @@
 
 
   /* the text, and the profile panel beside it. Two columns while there is
-     room for both, one when there is not — the same intrinsic rule the rest
+     room for both, one when there is not - the same intrinsic rule the rest
      of the page uses, so no width or orientation is named. */
   .intro {
     position: relative; z-index: 2;
     width: 100%; max-width: var(--measure); margin: 0 auto;
-    padding: clamp(40px, 9vh, 104px) var(--gutter)
+    padding: clamp(74px, 15vh, 172px) var(--gutter)
              calc(var(--stack-gap) * 1.0) var(--gutter);
     display: grid; align-items: stretch; gap: clamp(26px, 3.4vw, 52px);
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
@@ -181,7 +181,7 @@
   .summary { max-width: 520px; }
   .name {
     font-family: var(--display); font-weight: 100;
-    font-size: clamp(30px, min(calc(8 * var(--u)), 18cqw), 88px); line-height: 1;
+    font-size: clamp(30px, min(calc(8 * var(--u)), 18cqw), 108px); line-height: 1;
     letter-spacing: 0.1em; white-space: nowrap;
     margin-left: var(--name-nudge);
     color: #fff;
@@ -225,7 +225,7 @@
      outline and the hover already say. */
   .reach .seg {
     display: inline-flex; align-items: center; gap: 6px;
-    padding: 9px 12px; font: inherit; font-size: 11.5px; font-weight: 300;
+    padding: 11px 14px; font: inherit; font-size: 12.5px; font-weight: 300;
     color: rgba(255, 255, 255, 0.92); text-decoration: none; cursor: pointer;
     background: none; border: 0; border-radius: 0; white-space: nowrap;
     transition: background 150ms ease, color 150ms ease;
@@ -239,14 +239,14 @@
   .reach .seg-pin { width: 10px; height: 12.5px; }
   .reach .seg:hover { color: #fff; background: rgba(255, 255, 255, 0.07); }
   .reach .seg-k { color: rgba(255, 255, 255, 0.5); margin-right: 1px; }
-  .reach .seg-logo { width: 13px; height: 13px; flex: none; opacity: 0.82; }
+  .reach .seg-logo { width: 15px; height: 15px; flex: none; opacity: 0.82; }
   .reach .seg:hover .seg-logo { opacity: 1; }
   .reach .seg-i { width: 13px; height: 10px; flex: none; opacity: 0.62; }
   .reach .seg:hover .seg-i { opacity: 1; }
   /* the per-list toggle, as quiet as the section headings */
   .hist-col .more {
     align-self: flex-start; margin: 9px 0 0; padding: 0;
-    font: inherit; font-size: 10px; letter-spacing: 0.14em;
+    font: inherit; font-size: 11px; letter-spacing: 0.14em;
     text-transform: uppercase; cursor: pointer;
     background: none; border: 0; color: rgba(255, 255, 255, 0.72);
     text-shadow: 0 1px 5px rgba(0, 0, 0, 0.9);
@@ -402,6 +402,7 @@
      the page colour, which is the piece's own ground. */
   .lower > .wrap { position: relative; z-index: 1; flex: 1 0 auto; }
   .wrap {
+    container-type: inline-size;
     /* width before max-width: this is a column flex item, and the auto
        side margins that centre it also switch off the usual stretch, so
        without it the column falls back to the intrinsic width of whatever
@@ -441,7 +442,7 @@
      and it reads as a white dot instead. The buttons get their own light:
      one broad source centred ABOVE the button, so they catch only its
      gentle shoulder and never its hot middle. Must stay after the shared
-     rule — same specificity, so source order is what decides. */
+     rule - same specificity, so source order is what decides. */
   .acts a {
     background:
       radial-gradient(150% 420% at 18% -60%,
@@ -489,8 +490,8 @@
   }
   .hist-list { list-style: none; margin: 0; padding: 0; }
   .hist-list li {
-    display: grid; grid-template-columns: 26px minmax(0, 1fr) auto;
-    gap: 12px; align-items: center; padding: 7px 0;
+    display: grid; grid-template-columns: 30px minmax(0, 1fr) auto;
+    gap: 14px; align-items: center; padding: 9px 0;
     border-bottom: 1px solid rgba(255, 255, 255, 0.07);
   }
   .hist-list li:last-child { border-bottom: 0; }
@@ -503,9 +504,10 @@
      explain. */
   .hist-list li:has(+ li.same) { border-bottom: 0; }
   .hist-list li.same .mark { visibility: hidden; }
+  .hist-list li.same::before { left: 14.5px; }
 
   .hist-list .mark {
-    display: block; width: 26px; height: 26px; border-radius: 2px;
+    display: block; width: 30px; height: 30px; border-radius: 2px;
     object-fit: contain; opacity: 0.92;
     filter:
       drop-shadow(0 1px 3px rgba(0, 0, 0, 0.7))
@@ -513,18 +515,92 @@
   }
   .hist-list .who { min-width: 0; }
   .hist-list .org {
-    display: block; font-size: 12.5px; color: #fff; line-height: 1.3;
+    display: block; font-size: 14px; color: #fff; line-height: 1.3;
     text-shadow: 0 1px 5px rgba(0, 0, 0, 0.85);
   }
   .hist-list .sub {
-    display: block; margin-top: 1px; font-size: 11px; line-height: 1.35;
+    display: block; margin-top: 2px; font-size: 12px; line-height: 1.35;
     color: rgba(255, 255, 255, 0.82);
     text-shadow: 0 1px 5px rgba(0, 0, 0, 0.85);
   }
   .hist-list .when {
-    margin-left: 6px; font-size: 10.5px; color: rgba(255, 255, 255, 0.74); white-space: nowrap;
+    margin-left: 6px; font-size: 11.5px; color: rgba(255, 255, 255, 0.74); white-space: nowrap;
     text-shadow: 0 1px 5px rgba(0, 0, 0, 0.85);
   }
+
+  /* ====== spotlight: one project, and what the notes amount to ========== */
+  .spot {
+    display: grid; gap: 16px; margin: var(--stack-gap) 0 0;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    align-items: stretch;
+  }
+  /* the project is the larger of the two, since it has something to say */
+  .spot > .spot-card:first-child { grid-column: span 2; }
+  @container (max-width: 760px) { .spot > .spot-card:first-child { grid-column: auto; } }
+  .spot-card {
+    display: flex; flex-direction: column; align-items: flex-start;
+    padding: clamp(20px, 2.4vw, 32px); text-decoration: none;
+    border: 1px solid rgba(255, 255, 255, 0.11); border-radius: 2px;
+    background: rgba(255, 255, 255, 0.022);
+    transition: border-color 180ms ease, background 180ms ease;
+  }
+  .spot-card:hover {
+    border-color: rgba(255, 255, 255, 0.26);
+    background: rgba(255, 255, 255, 0.05);
+  }
+  .spot-k {
+    font-size: var(--t-label); font-weight: 400; letter-spacing: 0.22em;
+    text-transform: uppercase; color: rgba(255, 255, 255, 0.5);
+  }
+  .spot-card h3 {
+    margin: 14px 0 0; font-family: var(--display); font-weight: 200;
+    font-size: clamp(20px, calc(2.6 * var(--u)), 30px);
+    line-height: 1.25; letter-spacing: 0.02em; color: #fff;
+  }
+  .spot-card p {
+    margin: 10px 0 0; max-width: 54ch;
+    font-size: var(--t-nav); font-weight: 200; line-height: 1.75;
+    color: rgba(255, 255, 255, 0.72);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+  .chip {
+    padding: 4px 9px; font-size: 10.5px; letter-spacing: 0.04em;
+    color: rgba(255, 255, 255, 0.66);
+    border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 2px;
+  }
+  .spot-go {
+    display: inline-flex; align-items: center; margin-top: auto;
+    padding-top: 22px; font-size: var(--t-label); letter-spacing: 0.14em;
+    text-transform: uppercase; color: rgba(255, 255, 255, 0.78);
+    white-space: nowrap;
+  }
+  /* the arrow is a stroked path: without a stroke it fills black */
+  .spot-go .ico {
+    width: .9em; height: .9em; margin-left: .6em; vertical-align: -.08em;
+    fill: none; stroke: currentColor; stroke-width: 1.15;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+  .spot-card:hover .spot-go { color: #fff; }
+  /* the notes side is a count, not a paragraph */
+  .stat { display: flex; align-items: baseline; gap: 10px; margin-top: 16px; }
+  .stat-n {
+    font-family: var(--display); font-weight: 100; line-height: 1;
+    font-size: clamp(40px, calc(5 * var(--u)), 64px); color: #fff;
+  }
+  .stat-l {
+    font-size: var(--t-label); letter-spacing: 0.16em; text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.5);
+  }
+  .stat-rows { margin: 18px 0 0; width: 100%; }
+  .stat-rows > div {
+    display: flex; justify-content: space-between; gap: 14px;
+    padding: 7px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  }
+  .stat-rows dt {
+    font-size: var(--t-label); letter-spacing: 0.16em; text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.44);
+  }
+  .stat-rows dd { margin: 0; font-size: 12px; color: rgba(255, 255, 255, 0.82); }
 
   /* ====== projects ===================================================== */
   .sec-h {
@@ -678,11 +754,11 @@
      a matching fade on every hover change. --gx/--gy are written by
      js/glow.js; the 50% defaults keep the light centred before the
      pointer has ever been over an element, and with JS off nothing
-     moves — the light simply fades in where it sits.
+     moves - the light simply fades in where it sits.
 
      The top bar is deliberately left out. A lit panel behind a wordmark
      or a nav link reads as a button, and the bar sits over everything
-     while you scroll, so it stays text only — see the rules below it.
+     while you scroll, so it stays text only - see the rules below it.
 
      Nothing non-interactive gets a glow either, or the page stops
      telling you what is clickable. */

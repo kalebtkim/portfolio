@@ -1,5 +1,5 @@
 /* ============================================================================
-   CONTENT — the only file you edit. Save and reload, no build step.
+   CONTENT - the only file you edit. Save and reload, no build step.
 
 
    Second paragraph.
@@ -19,7 +19,7 @@
    else is optional and worked out for you: the link, the one-line summary,
    the reading time.
 
-   A PICTURE inside a body — put it on its own line:
+   A PICTURE inside a body - put it on its own line:
        ![Caption goes here](img/file.png)
    Add {light} after it for a chart or screenshot that has a white background
    of its own:
@@ -34,7 +34,7 @@ window.SITE = {
 
   author: "Kaleb Kim",
 
-  /* the PROFILE panel: [label, value, sub] — sub is the dimmer part after | */
+  /* the PROFILE panel: [label, value, sub] - sub is the dimmer part after | */
   profile: [
     /* A row is [label, value] and may add two more:
          [label, value, "dim trailing text", "img/logo.svg", "alt text"]
@@ -59,28 +59,28 @@ window.SITE = {
      rather than brightened. */
   education: [
     { school: "Texas A&M University", line: "B.S. Computer Engineering",
-      when: "Aug 2026 \u2013 May 2030", mark: "img/tamu.png", glow: "#8c1d1d" },
+      when: "Aug 2026 - May 2030", mark: "img/tamu.png", glow: "#8c1d1d" },
     { school: "Martin High School", line: "STEM Academy",
-      when: "Aug 2022 \u2013 May 2026", mark: "img/mhs.png", glow: "#000000" },
+      when: "Aug 2022 - May 2026", mark: "img/mhs.png", glow: "#000000" },
     { school: "UT Arlington", line: "Dual enrollment",
-      when: "Jun 2025 \u2013 Aug 2025", mark: "img/uta.png", glow: "#0064b1" },
+      when: "Jun 2025 - Aug 2025", mark: "img/uta.png", glow: "#0064b1" },
     { school: "UT Dallas", line: "CS outreach program",
-      when: "May 2022 \u2013 Jul 2022", mark: "img/utd.png", glow: "#e87500" }
+      when: "May 2022 - Jul 2022", mark: "img/utd.png", glow: "#e87500" }
   ],
 
   /* EXPERIENCE  newest first. A second stint at the same place leaves `role`
      out: repeating an identical title says nothing. */
   experience: [
     { org: "Lockheed Martin", role: "System Design Intern",
-      when: "May 2027 \u2013 Aug 2027", mark: "img/lockheed.png", glow: "#1b75bb" },
+      when: "May 2027 - Aug 2027", mark: "img/lockheed.png", glow: "#1b75bb" },
     { org: "Lockheed Martin",
-      when: "Sep 2025 \u2013 Aug 2026", mark: "img/lockheed.png", glow: "#1b75bb" },
+      when: "Sep 2025 - Aug 2026", mark: "img/lockheed.png", glow: "#1b75bb" },
     { org: "NCESSE", role: "Student Researcher",
-      when: "Aug 2023 \u2013 Nov 2024", mark: "img/ncesse.png", glow: "#565b58" },
+      when: "Aug 2023 - Nov 2024", mark: "img/ncesse.png", glow: "#565b58" },
     { org: "FRC Team 3676", role: "Engineering Officer",
-      when: "2024 \u2013 2025", mark: "img/first.png", glow: "#000000" },
+      when: "2024 - 2025", mark: "img/first.png", glow: "#000000" },
     { org: "AVR Drones", role: "Engineering Officer",
-      when: "2024 \u2013 2025", mark: "img/avr.png", glow: "#1c9ad6" }
+      when: "2024 - 2025", mark: "img/avr.png", glow: "#1c9ad6" }
   ],
 
   /* NOTES  newest first. Each one is { title, date, body }; body takes

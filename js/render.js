@@ -1,6 +1,6 @@
 /* Renders the data in js/content.js into whichever mount points the page has.
    index.html has #decks, #projects and #contact. Nothing here needs editing
-   to add content — see content.js. */
+   to add content - see content.js. */
 (function () {
   var S = window.SITE || {};
   var esc = function (v) {
@@ -262,6 +262,51 @@
     spy(list);
   }
 
+  /* Below the hero: one project pulled out in full, and what the notes
+     amount to. Both are doors to their own page rather than summaries that
+     save you the trip. The highlight is simply the first project in the
+     list, so reordering content.js reorders this too. */
+  function spotlight() {
+    var el = mount("spotlight");
+    if (!el) { return; }
+    var list = S.projects || [], notes = S.notes || [];
+    if (!list.length && !notes.length) { return; }
+
+    var p = list[0], feature = "";
+    if (p) {
+      var stack = String(p.stack || "").split(",").map(function (t) {
+        return t.trim();
+      }).filter(Boolean).map(function (t) {
+        return '<span class="chip">' + esc(t) + "</span>";
+      }).join("");
+      feature =
+        '<a class="spot-card" href="projects.html#' + esc(p.id || slug(p.title || p.name)) + '">' +
+          '<span class="spot-k">Project highlight</span>' +
+          "<h3>" + esc(p.title || p.name) + "</h3>" +
+          (p.blurb ? "<p>" + esc(p.blurb) + "</p>" : "") +
+          (stack ? '<span class="chips">' + stack + "</span>" : "") +
+          '<span class="spot-go">All ' + list.length + " projects" + arrow() + "</span>" +
+        "</a>";
+    }
+
+    var latest = notes.length ? (notes[0].date || "-") : "Nothing yet";
+    var stats =
+      '<a class="spot-card spot-notes" href="notes.html">' +
+        '<span class="spot-k">Notes</span>' +
+        '<span class="stat"><span class="stat-n">' + notes.length + "</span>" +
+        '<span class="stat-l">' + (notes.length === 1 ? "entry" : "entries") + "</span></span>" +
+        '<dl class="stat-rows">' +
+          "<div><dt>Latest</dt><dd>" + esc(latest) + "</dd></div>" +
+          "<div><dt>Source</dt><dd>Obsidian vault</dd></div>" +
+        "</dl>" +
+        '<span class="spot-go">Open notes' + arrow() + "</span>" +
+      "</a>";
+
+    el.innerHTML = '<div class="spot">' + feature + stats + "</div>";
+  }
+
+
+
   /* Education and experience, stacked where the profile panel used to be.
      One row each: the mark, who, what, and the years. */
   function history() {
@@ -320,23 +365,23 @@
         shown: parseInt(col.getAttribute("data-shown"), 10) || 2
       };
     });
-    var most = Math.max.apply(null, state.map(function (c) { return c.items.length; }));
-    var open = false;
-
+    /* open is per list: one flag for both meant a click on either toggle
+       expanded the pair */
     function apply() {
       var stacked = !strip ||
         strip.getBoundingClientRect().bottom <= wrap.getBoundingClientRect().top + 4;
       state.forEach(function (c) {
-        var n = open || stacked ? most : c.shown;
+        var n = c.open || stacked ? c.items.length : c.shown;
         c.items.forEach(function (li, i) { li.hidden = i >= n; });
         var rest = c.items.length - n;
-        c.btn.hidden = stacked || (rest <= 0 && !open);
-        c.btn.textContent = open ? "see less" : "see " + rest + " more";
+        c.btn.hidden = stacked || (rest <= 0 && !c.open);
+        c.btn.textContent = c.open ? "see less" : "see " + rest + " more";
       });
     }
 
     state.forEach(function (c) {
-      c.btn.addEventListener("click", function () { open = !open; apply(); });
+      c.open = false;
+      c.btn.addEventListener("click", function () { c.open = !c.open; apply(); });
     });
 
     apply();
@@ -527,6 +572,7 @@
 
   reach();
   history();
+  spotlight();
   projects();
   notes();
   contact();

@@ -88,12 +88,16 @@ PROBE = r"""
            a.bottom > b.top + 1 && a.top < b.bottom - 1;
   });
 
-  // ---- the contact bar ----
-  const bar = document.querySelector('.contactbar');
+  // ---- however this page offers contact ----
+  // the home page carries a table of its own in the hero, the inner pages
+  // carry the bar at their foot, and whichever one is here has to survive
+  // every width: it is the only way to reach him from that page
+  const bar = document.querySelector('.contactbar') || document.querySelector('.reach');
   if (!bar) { out.bar = null; return out; }
+  const inner = bar.querySelector('.in') || bar;
   bar.scrollIntoView({ block: 'end', behavior: 'instant' });
-  const bb = r(bar), inn = r(bar.querySelector('.in'));
-  const btns = [...bar.querySelectorAll('.btn')];
+  const bb = r(bar), inn = r(inner);
+  const btns = [...bar.querySelectorAll('.btn, .seg')];
   out.bar = {
     w: Math.round(bb.width), h: Math.round(bb.height),
     inLeft: Math.round(inn.left), inRight: Math.round(inn.right),
@@ -133,15 +137,15 @@ def checks(page, label, w, h, m, console, failed_requests):
     add(not m["rowOverlap"], "profile labels clear of their values")
 
     bar = m["bar"]
-    add(bar is not None, "the contact bar is on the page")
+    add(bar is not None, "the page offers a way to get in touch")
     if bar:
-        add(bar["h"] > 0 and bar["w"] > 0, "the contact bar has a size")
-        add(bar["inView"], "the whole contact bar fits on screen once scrolled to")
-        add(bar["count"] >= 3, "all contact buttons present (%d)" % bar["count"])
-        add(bar["hidden"] == 0, "no contact button is invisible (%d hidden)" % bar["hidden"])
-        add(bar["outside"] == 0, "no contact button overhangs the bar (%d do)" % bar["outside"])
-        add(not bar["overlapping"], "contact buttons do not overlap")
-        add(bar["tiny"] == 0, "every contact button is big enough to tap (%d too small)" % bar["tiny"])
+        add(bar["h"] > 0 and bar["w"] > 0, "it has a size")
+        add(bar["inView"], "all of it fits on screen once scrolled to")
+        add(bar["count"] >= 3, "every way of reaching him is there (%d)" % bar["count"])
+        add(bar["hidden"] == 0, "none of them is invisible (%d hidden)" % bar["hidden"])
+        add(bar["outside"] == 0, "none of them overhangs its box (%d do)" % bar["outside"])
+        add(not bar["overlapping"], "they do not overlap each other")
+        add(bar["tiny"] == 0, "each is big enough to tap (%d too small)" % bar["tiny"])
 
     add(not console, "no console errors (%s)" % "; ".join(console[:2]))
     add(not failed_requests, "nothing failed to load (%s)" % ", ".join(failed_requests[:3]))
