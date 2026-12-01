@@ -10,7 +10,7 @@
        landscape and desktop without asking which is which. */
     --u: min(1vw, 1.25vh);
     --bar-h:   clamp(44px,   9.6vh, 52px);
-    --hero-gap: clamp(16px, 2.9vh, 34px);
+    --hero-gap: clamp(13px, 2.2vh, 26px);
     --t-brand: clamp(13px,   2.9vh, 15.5px);
 
     /* A short screen is the hard case, and it is short whichever way the
@@ -245,7 +245,14 @@
     padding: calc(var(--bar-h) + var(--hero-gap)) var(--gutter)
              var(--hero-gap) var(--gutter);
     display: grid; align-items: stretch; gap: clamp(26px, 3.4vw, 52px);
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+    /* Not equal halves any more: the prose gets the wider share and the
+       dates the narrower one, which carries the date in toward the name
+       beside it without taking it off the right edge it is aligned to.
+       Stated rather than derived from auto-fit, because the panels below
+       have to land on the same two edges and they measure their width
+       against a different box, so the one point both collapse at is named
+       once below instead of each finding its own. */
+    grid-template-columns: minmax(0, 1.34fr) minmax(0, 1fr);
   }
   /* The name is sized against THIS column, not the window: the column is
      now about half the page, and a viewport-based size overran it. cqw
@@ -258,7 +265,7 @@
   }
   /* no pool behind the type: the halos below carry it on their own */
   /* lines stop well short of the column edge rather than running across it */
-  .summary { max-width: 520px; }
+  .summary { max-width: 640px; }
   .name {
     font-family: var(--display); font-weight: 100;
     font-size: clamp(30px, min(calc(8 * var(--u)), 18cqw), 108px); line-height: 1;
@@ -268,9 +275,9 @@
     /* no tight ring: a 1px shadow hugging the glyph reads as extra weight
        on a hairline face, so this is all soft halo instead */
     text-shadow:
-      0 0 14px rgba(0, 0, 0, 0.92),
-      0 0 46px rgba(0, 0, 0, 0.9),
-      0 0 96px rgba(0, 0, 0, 0.8);
+      0 0 26px rgba(0, 0, 0, 0.95),
+      0 0 72px rgba(0, 0, 0, 0.92),
+      0 0 150px rgba(0, 0, 0, 0.86);
   }
 
   /* a tight opaque ring so the dots do not read through the letterforms,
@@ -335,7 +342,7 @@
     font: inherit; font-size: 11px; letter-spacing: 0.14em;
     text-transform: uppercase; cursor: pointer;
     background: none; border: 0; color: rgba(255, 255, 255, 0.95);
-    text-shadow: 0 1px 5px rgba(0, 0, 0, 0.95), 0 0 14px rgba(0, 0, 0, 0.7);
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.95), 0 0 34px rgba(0, 0, 0, 0.82);
   }
   .hist-col .more:hover { color: #fff; }
   .hist-col { display: flex; flex-direction: column; }
@@ -545,7 +552,7 @@
     margin: 0 0 3px; font-size: var(--t-label); font-weight: 400;
     letter-spacing: 0.22em; text-transform: uppercase;
     color: rgba(255, 255, 255, 0.97);
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95), 0 0 14px rgba(0, 0, 0, 0.7);
+    text-shadow: 0 1px 11px rgba(0, 0, 0, 0.95), 0 0 32px rgba(0, 0, 0, 0.82);
   }
   /* A rule above the first row, at the same weight as the ones dividing
      the rows, so the heading sits off the list without the group gaining
@@ -591,17 +598,17 @@
   .hist-list .who { min-width: 0; }
   .hist-list .org {
     display: block; font-size: 14.5px; font-weight: 200; color: #fff; line-height: 1.3;
-    text-shadow: 0 1px 5px rgba(0, 0, 0, 0.95), 0 0 14px rgba(0, 0, 0, 0.7);
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.95), 0 0 34px rgba(0, 0, 0, 0.82);
   }
   .hist-list .sub {
     display: block; margin-top: 2px; font-size: 13px; font-weight: 200; line-height: 1.35;
     color: #fff;
-    text-shadow: 0 1px 5px rgba(0, 0, 0, 0.95), 0 0 14px rgba(0, 0, 0, 0.7);
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.95), 0 0 34px rgba(0, 0, 0, 0.82);
   }
   .hist-list .when {
     margin-left: 6px; font-size: 12px; font-weight: 200;
     color: rgba(255, 255, 255, 0.95); white-space: nowrap;
-    text-shadow: 0 1px 5px rgba(0, 0, 0, 0.95), 0 0 14px rgba(0, 0, 0, 0.7);
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.95), 0 0 34px rgba(0, 0, 0, 0.82);
   }
 
   /* ====== the ascii layer behind the lower half ========================= */
@@ -661,8 +668,18 @@
   .spot {
     display: grid; margin: 0;
     gap: clamp(26px, 3.4vw, 52px);
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+    grid-template-columns: minmax(0, 1.34fr) minmax(0, 1fr);
     align-items: stretch;
+  }
+  /* The single width both grids turn at. auto-fit used to work this out
+     for each of them from its own track minimum, which was fine while the
+     two were identical and is not now they are weighted - and the hero
+     measures against the window while the panels measure against the
+     content box, so left to themselves they would turn at different
+     windows and the page would be two columns in one half and one in the
+     other. */
+  @media (max-width: 560px) {
+    .intro, .spot { grid-template-columns: minmax(0, 1fr); }
   }
   @container (max-width: 760px) { .spot > .spot-card:first-child { grid-column: auto; } }
   /* The card is a panel, not a link. The whole box used to be one anchor,
