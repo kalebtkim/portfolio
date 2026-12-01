@@ -682,6 +682,48 @@
      content box, so left to themselves they would turn at different
      windows and the page would be two columns in one half and one in the
      other. */
+  /* ---- scaling on a laptop -----------------------------------------
+     A CSS pixel is already about the same physical size on any properly
+     scaled display - that is what the operating system's scaling factor
+     is for - and a page cannot read inches anyway: CSS in and cm are
+     defined as 96px to the inch whatever the panel actually measures. So
+     nothing here is physically larger on a 14in laptop than on a 27in
+     monitor. Measured, the body text comes out at 14.5px on every screen
+     from 1280 up, because every one of these ramps on height and every
+     one of them is already at its ceiling by about 570px of it.
+
+     What differs is how much of the screen the page takes: the same
+     1180px of content is 38% of a 2560 desktop and 78% of a 1280 laptop,
+     which is the crowding. So above the phone range these ramp on width
+     instead, each one meeting its existing ceiling at 1700px - a desktop
+     window is at or past that and does not move - and easing down from
+     there, so a laptop gets a smaller page rather than the same page with
+     less room around it.
+
+     Below 900px nothing here applies and the height-based rules above
+     stand, which is what a phone wants: there the screen is small because
+     the device is small, not because the window is. */
+  @media (min-width: 900px) {
+    :root {
+      --t-brand: clamp(13px,   0.912vw, 15.5px);
+      --t-nav:   clamp(12px,   0.853vw, 14.5px);
+      --t-label: clamp(10px,   0.706vw, 12px);
+      --t-dt:    clamp(10px,   0.676vw, 11.5px);
+      --t-body:  clamp(12.3px, 0.853vw, 14.5px);
+      --t-lead:  clamp(18px,   1.412vw, 24px);
+      --row-h:   clamp(36px,   2.47vw, 42px);
+      --bar-h:   clamp(44px,   3.06vw, 52px);
+      /* 71.5vw reaches the 1180 ceiling at 1650, so every desktop window
+         is still on the ceiling and unmoved. The extra over a plain 69.4
+         is there because at 1512 the narrower column left the institution
+         name 6px short of one line and it broke in two. */
+      --measure: clamp(940px, 71.5vw, 1180px);
+      --gutter:  clamp(40px,  6.12vw, 104px);
+      --stack-gap: clamp(26px, 4.47vw, 76px);
+      --hero-gap:  clamp(10px, 1.18vw, 20px);
+    }
+  }
+
   @media (max-width: 560px) {
     .intro, .spot { grid-template-columns: minmax(0, 1fr); }
 
