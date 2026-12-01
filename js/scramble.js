@@ -43,10 +43,7 @@
   var PER_CHAR = 5;   /* ms per character, for short runs */
   var NEAR = 5;       /* how many near-width glyphs a character may use */
 
-  if (window.matchMedia &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    return;
-  }
+  if (window.reducedMotion && window.reducedMotion()) { return; }
 
   /* Widths come from a canvas rather than the document: measureText costs
      no layout, and the answer is cached per font and per character, so a

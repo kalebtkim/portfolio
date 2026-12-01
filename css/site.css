@@ -160,9 +160,14 @@
   }
   @keyframes mark-draw { to { stroke-dashoffset: 0; } }
   @keyframes mark-fill { to { opacity: 1; } }
+  /* Scoped so js/motion.js can turn it off; see that file. */
   @media (prefers-reduced-motion: reduce) {
-    .brand-mark .ln { animation: none; stroke-dashoffset: 0; }
-    .brand-mark .oc { animation: none; opacity: 1; }
+    html:not([data-motion="always"]) .brand-mark .ln {
+      animation: none; stroke-dashoffset: 0;
+    }
+    html:not([data-motion="always"]) .brand-mark .oc {
+      animation: none; opacity: 1;
+    }
   }
   .nav { display: flex; gap: clamp(16px, 2.6vw, 34px); }
   .nav a {
@@ -601,7 +606,9 @@
        puts it at 12/255 over one percent of the tile) but a convolution
        all the same. See correct() in js/ascii-bg.js. */
   }
-  @media (prefers-reduced-motion: reduce) { .bgtile { opacity: 0.12 !important; } }
+  @media (prefers-reduced-motion: reduce) {
+    html:not([data-motion="always"]) .bgtile { opacity: 0.12 !important; }
+  }
 
   /* ====== spotlight: one project, and what the notes amount to ========== */
   .spot {

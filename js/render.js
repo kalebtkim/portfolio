@@ -408,8 +408,7 @@
        does not, and gets no animation. */
     var MOVERS = ".hist-col, .hist-col .more, .lower";
 
-    var slow = window.matchMedia &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var slow = !!(window.reducedMotion && window.reducedMotion());
     var can = !slow && typeof document.createElement("div").animate === "function";
     var EASE = "cubic-bezier(.33, .9, .36, 1)";
 

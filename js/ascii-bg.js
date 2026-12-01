@@ -212,9 +212,7 @@ window.initAsciiBackground = function () {
     Array.prototype.forEach.call(fields, build);
     tiles.forEach(function (t) { paint(t, t.offset); });
 
-    var reduced = window.matchMedia &&
-      window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (reduced && reduced.matches) { return; }
+    if (window.reducedMotion && window.reducedMotion()) { return; }
     watch();
   }
 
