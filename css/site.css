@@ -291,7 +291,11 @@
   .reach .seg:hover .seg-i { opacity: 1; }
   /* the per-list toggle, as quiet as the section headings */
   .hist-col .more {
-    align-self: flex-start; margin: clamp(5px, 0.9vh, 9px) 0 0; padding: 0;
+    /* No margin above. The rule over the list clears the first row by that
+       row's own padding and nothing else, so the button has to sit on the
+       last row's padding the same way or the list looks hung from the top.
+       Any margin here is added to that padding, not shared with it. */
+    align-self: flex-start; margin: 0; padding: 0;
     font: inherit; font-size: 11px; letter-spacing: 0.14em;
     text-transform: uppercase; cursor: pointer;
     background: none; border: 0; color: rgba(255, 255, 255, 0.95);
