@@ -37,11 +37,11 @@
   var GLYPHS = "!<>_[]{}=+*^?#%&$@0123456789abcdefxyz".split("");
   var BREAKS = /[-\/\\\u00ad\u2010-\u2014]/;
 
-  var STAGGER = 15;   /* ms between one node starting and the next */
-  var SPREAD = 440;   /* ms by which the last node may be held back */
-  var SETTLE = 420;   /* ms a node takes to resolve, left to right */
-  var PER_CHAR = 14;  /* ms per character of the string */
-  var FLOOR = 240;    /* ms a node takes however short it is */
+  var STAGGER = 24;   /* ms between one node starting and the next */
+  var SPREAD = 700;   /* ms by which the last node may be held back */
+  var SETTLE = 760;   /* ms a node takes to resolve, left to right */
+  var PER_CHAR = 24;  /* ms per character of the string */
+  var FLOOR = 430;    /* ms a node takes however short it is */
   var NEAR = 5;       /* how many near-width glyphs a character may use */
 
   if (window.reducedMotion && window.reducedMotion()) { return; }
@@ -142,7 +142,7 @@
 
   fades.forEach(function (el, i) {
     el.animate([{ opacity: 0 }, { opacity: 1 }],
-      { duration: 460, delay: Math.min(i * 55, 420),
+      { duration: 780, delay: Math.min(i * 90, 680),
         easing: "cubic-bezier(.33,.9,.36,1)", fill: "backwards" });
   });
 
