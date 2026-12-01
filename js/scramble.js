@@ -37,10 +37,11 @@
   var GLYPHS = "!<>_[]{}=+*^?#%&$@0123456789abcdefxyz".split("");
   var BREAKS = /[-\/\\\u00ad\u2010-\u2014]/;
 
-  var STAGGER = 7;    /* ms between one node starting and the next */
-  var SPREAD = 200;   /* ms by which the last node may be held back */
-  var SETTLE = 150;   /* ms a node takes to resolve, left to right */
-  var PER_CHAR = 5;   /* ms per character, for short runs */
+  var STAGGER = 15;   /* ms between one node starting and the next */
+  var SPREAD = 440;   /* ms by which the last node may be held back */
+  var SETTLE = 420;   /* ms a node takes to resolve, left to right */
+  var PER_CHAR = 14;  /* ms per character of the string */
+  var FLOOR = 240;    /* ms a node takes however short it is */
   var NEAR = 5;       /* how many near-width glyphs a character may use */
 
   if (window.reducedMotion && window.reducedMotion()) { return; }
@@ -141,7 +142,8 @@
 
   fades.forEach(function (el, i) {
     el.animate([{ opacity: 0 }, { opacity: 1 }],
-      { duration: 260, delay: Math.min(i * 30, 220), easing: "cubic-bezier(.33,.9,.36,1)", fill: "backwards" });
+      { duration: 460, delay: Math.min(i * 55, 420),
+        easing: "cubic-bezier(.33,.9,.36,1)", fill: "backwards" });
   });
 
   items.sort(function (a, b) { return a.top - b.top; });
@@ -150,7 +152,10 @@
     it.el.style.height = it.height + "px";
     it.el.style.overflow = "hidden";
     it.start = Math.min(i * STAGGER, SPREAD);
-    it.span = Math.min(SETTLE, Math.max(60, it.text.length * PER_CHAR));
+    /* The floor matters as much as the ceiling: at a flat rate per
+       character a five-letter label was done in seventy milliseconds and
+       never read as anything at all. */
+    it.span = Math.min(SETTLE, Math.max(FLOOR, it.text.length * PER_CHAR));
     it.done = false;
   });
 
@@ -223,7 +228,7 @@
   function frame(now) {
     if (!t0) { t0 = now; }
     var ms = now - t0;
-    var tick = Math.floor(ms / 45);          /* glyphs change ~22 times a second */
+    var tick = Math.floor(ms / 50);          /* glyphs change ~20 times a second */
 
     for (var i = 0; i < items.length; i++) {
       var it = items[i];
