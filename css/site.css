@@ -10,7 +10,7 @@
        landscape and desktop without asking which is which. */
     --u: min(1vw, 1.25vh);
     --bar-h:   clamp(44px,   9.6vh, 52px);
-    --hero-gap: clamp(28px, 5.5vh, 60px);
+    --hero-gap: clamp(22px, 4.2vh, 46px);
     --t-brand: clamp(13px,   2.9vh, 15.5px);
 
     /* A short screen is the hard case, and it is short whichever way the
@@ -49,7 +49,12 @@
     /* the gap below the hero buttons and the gap above Projects are the
        same measure, split either side of the hero's bottom edge */
     --stack-gap: clamp(26px, 6vh, 76px);
-    --measure: 1340px;
+    /* Narrower than it was, at 1340px. Nothing was off-centre - the
+       margins measured equal either side and the hero text lined up with
+       the cards - it was just wide enough on a large screen that the eye
+       read it as spanning the window rather than sitting in the middle of
+       it. */
+    --measure: 1180px;
     --gutter: clamp(24px, 7vw, 104px);
     --display: "Inter", "Helvetica Neue", Arial, sans-serif;
     /* optical nudge pulling the name back into line with the text under it;
@@ -285,34 +290,34 @@
      the text when the column is short */
   .summary { margin-top: 18px; margin-bottom: 34px; display: grid; gap: 15px; }
   /* A two by two table: the two profiles across the top, the address and
-     where he is underneath. One outline with hairlines inside it, rather
-     than four separate boxes with gaps between them. */
+     where he is underneath. No box around them and no rules between: they
+     sit on the art as four things on one line, wrapping onto a second when
+     the column is too narrow for that, and the spacing is what separates
+     them. A panel here was one more edge on a page that has stopped
+     drawing them. */
   .reach {
-    margin-top: auto; display: grid; align-items: stretch;
-    grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 100%;
-    border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 2px;
-    background: rgba(10, 8, 16, 0.44);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5), 0 8px 22px rgba(0, 0, 0, 0.42);
+    margin-top: auto; display: flex; flex-wrap: wrap; align-items: center;
+    max-width: 100%; gap: 10px clamp(18px, 2.4vw, 34px);
   }
   /* The three have to share one line inside a column that is half the
      page, so the segments are trimmed to what identifies them: the handle
      without the host in front of it, and no external-link arrow, which the
      outline and the hover already say. */
   .reach .seg {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 11px 14px; font: inherit; font-size: 12.5px; font-weight: 300;
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 4px 0; font: inherit; font-size: 12.5px; font-weight: 300;
     color: rgba(255, 255, 255, 0.97); text-decoration: none; cursor: pointer;
     background: none; border: 0; border-radius: 0; white-space: nowrap;
-    transition: background 150ms ease, color 150ms ease;
+    transition: color 150ms ease;
   }
-  .reach .seg:nth-child(odd) { border-right: 1px solid rgba(255, 255, 255, 0.12); }
-  .reach .seg:nth-child(-n+2) { border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
   .reach .seg > span { overflow: hidden; text-overflow: ellipsis; }
   /* where he is, not somewhere to go: no hover, no pointer */
   .reach .seg-flat { cursor: default; color: rgba(255, 255, 255, 0.88); }
-  .reach .seg-flat:hover { background: none; color: rgba(255, 255, 255, 0.88); }
+  .reach .seg-flat:hover { color: rgba(255, 255, 255, 0.88); }
   .reach .seg-pin { width: 10px; height: 12.5px; }
-  .reach .seg:hover { color: #fff; background: rgba(255, 255, 255, 0.07); }
+  .reach .seg:hover { color: #fff; }
+  .reach a.seg:hover > span:last-child { text-decoration: underline;
+    text-underline-offset: 3px; text-decoration-thickness: 1px; }
   .reach .seg-k { color: rgba(255, 255, 255, 0.72); margin-right: 1px; }
   .reach .seg-logo { width: 15px; height: 15px; flex: none; opacity: 0.82; }
   .reach .seg:hover .seg-logo { opacity: 1; }
@@ -479,7 +484,11 @@
        without it the column falls back to the intrinsic width of whatever
        is inside and collapses around a single card. */
     width: 100%; max-width: var(--measure); margin: 0 auto;
-    padding: calc(var(--stack-gap) * 0.3) var(--gutter) clamp(26px, 5vh, 56px);
+    /* No padding above. The hero's own gap already stands between its
+       content and whatever follows, and this was being added to it, so
+       the cards sat further from the text than the text sat from the bar.
+       Pages with no hero set their own clearance under the fixed bar. */
+    padding: 0 var(--gutter) clamp(26px, 5vh, 56px);
   }
 
   /* ====== profile card ================================================= */
@@ -489,8 +498,7 @@
      say "raised", and what is wanted is "a pane you read through". The
      spotlight cards were built this way and the rest now follows them. */
   .card, .contactbar .in {
-    position: relative;
-    border: 1px solid rgba(255, 255, 255, 0.11); border-radius: 2px;
+    position: relative; border: 0; border-radius: 2px;
     background: rgba(11, 8, 18, 0.22);
     backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
   }
@@ -657,7 +665,7 @@
   .spot-card {
     display: flex; flex-direction: column; align-items: flex-start;
     padding: clamp(13px, 1.7vw, 24px);
-    border: 1px solid rgba(255, 255, 255, 0.11); border-radius: 2px;
+    border: 0; border-radius: 2px;
     background: rgba(11, 8, 18, 0.22);
     backdrop-filter: blur(5px);
     -webkit-backdrop-filter: blur(5px);
@@ -680,7 +688,9 @@
   .chip {
     padding: 4px 9px; font-size: 11px; letter-spacing: 0.04em;
     color: rgba(255, 255, 255, 0.88);
-    border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 2px;
+    /* Filled rather than outlined. With neither they run together into one
+       line of words; the fill keeps them separate without drawing a box. */
+    background: rgba(255, 255, 255, 0.06); border: 0; border-radius: 2px;
   }
   /* The foot carries the push-to-bottom so the button beside it can be an
      ordinary box with its own edges; both cards end with their button on
@@ -688,16 +698,21 @@
   .spot-foot { margin-top: auto; padding-top: clamp(11px, 1.6vh, 18px); }
   .spot-go {
     display: inline-flex; align-items: center; justify-content: center;
-    min-height: 44px; padding: 0 15px; text-decoration: none;
+    min-height: 44px; padding: 0; text-decoration: none;
     font-size: var(--t-label); letter-spacing: 0.14em;
     text-transform: uppercase; color: rgba(255, 255, 255, 0.95);
-    white-space: nowrap;
-    border: 1px solid rgba(255, 255, 255, 0.17); border-radius: 2px;
-    transition: border-color 180ms ease, background 180ms ease, color 180ms ease;
+    white-space: nowrap; border: 0; border-radius: 2px;
+    /* No edge, like everything else now, and no side padding either: the
+       words line up with the card's own left edge instead of sitting in
+       from it. It had a negative margin to pull them there while keeping
+       the padding, which put the box outside the card it belongs to - the
+       suite caught it at six sizes. It keeps its 44px of height, so it is
+       still worth aiming at, and says so by lighting up rather than by
+       being drawn around. */
+    transition: background 180ms ease, color 180ms ease;
   }
   .spot-go:hover, .spot-go:focus-visible {
-    color: #fff; border-color: rgba(255, 255, 255, 0.4);
-    background: rgba(255, 255, 255, 0.05);
+    color: #fff; background: rgba(255, 255, 255, 0.07);
   }
   /* the arrow is a stroked path: without a stroke it fills black */
   .spot-go .ico {
@@ -817,8 +832,7 @@
   .proj-body figure { margin: 0; }
   .proj-body img {
     width: 100%; aspect-ratio: 16 / 10; object-fit: cover;
-    display: block; background: #0a0a0b;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    display: block; background: #0a0a0b; border: 0;
   }
   .proj-text { display: grid; gap: 9px; align-content: start; }
   .proj-text h3 {
@@ -865,8 +879,8 @@
     min-width: 0; padding: 7px 12px; font-size: 11px;
     background: none; box-shadow: none;
     backdrop-filter: none; -webkit-backdrop-filter: none;
-    border: 1px solid rgba(255, 255, 255, 0.11); border-radius: 2px;
-    transition: border-color 160ms ease, background 160ms ease;
+    border: 0; border-radius: 2px;
+    transition: background 160ms ease, color 160ms ease;
   }
   .contactbar .btn-i { width: 14px; height: 11px; flex: none; opacity: 0.74; }
   .contactbar .btn-logo { width: 13px; height: 13px; }

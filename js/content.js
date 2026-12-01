@@ -47,7 +47,7 @@ window.SITE = {
 
   email: "caeroseoul@outlook.com",
 
-  location: "DFW, Texas",
+  location: "Texas, United States",
 
   links: [
     ["LinkedIn", "linkedin.com/in/kalebtkim", "https://www.linkedin.com/in/kalebtkim/", "img/linkedin.svg"],

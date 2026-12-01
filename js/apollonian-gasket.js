@@ -60,7 +60,7 @@ window.APOLLONIAN_GASKET = (function () {
     font: '"DejaVu Sans Mono", "Menlo", "Consolas", monospace',
     /* Nothing in this one wants holding at the edge of frame the way a
        sun does, so the middle of the gasket is what the crop keeps. */
-    focus: { col: 80, row: 30, x: 0.5, y: 0.74 },
+    focus: { col: 80, row: 30, x: 0.5, y: 0.88 },
     palette: palette(all)
   };
 
