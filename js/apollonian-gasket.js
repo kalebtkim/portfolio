@@ -53,6 +53,10 @@ window.APOLLONIAN_GASKET = (function () {
        than the cell so they stay round. */
     glyphScale: 1.08,
     tile: true,
+    /* Written for a terminal: every x is doubled on the way out, so a cell
+       has to be half as wide as it is tall or the circles are not round
+       - they come out as ellipses twice their proper width. */
+    cellAspect: 0.5,
     font: '"DejaVu Sans Mono", "Menlo", "Consolas", monospace',
     /* Nothing in this one wants holding at the edge of frame the way a
        sun does, so the middle of the gasket is what the crop keeps. */

@@ -17,7 +17,7 @@
     var frame = PIECE.create();
     var color = new Uint8Array(W * H);
     var ctx = cv.getContext("2d", { alpha: false });
-    var cell = 0, dpr = 1, started = 0, raf = null, lastDraw = -1, stretch = 1;
+    var cell = 0, cellW = 0, dpr = 1, started = 0, raf = null, lastDraw = -1, stretch = 1;
 
     function layout() {
       var box = cv.parentNode;
@@ -33,10 +33,16 @@
       cv.height = Math.round(cssH * dpr);
       cv.style.width = cssW + "px";
       cv.style.height = cssH + "px";
+      // How wide a cell is against its height, which is the piece's to say.
+      // A piece written for a terminal assumes a cell about half as wide as
+      // it is tall and doubles every x to suit; drawn on square cells it
+      // comes out stretched to twice its width, which is what happened to
+      // the gasket - its pearls arrived as wide ellipses.
+      var aspect = meta.cellAspect || 1;
       // Cover the band in both directions, like background-size: cover, then
-      // crop whichever axis overflows. Glyphs are drawn larger than the cell
-      // so the dots stay round rather than sparse.
-      cell = Math.max(cssW / W, cssH / H);
+      // crop whichever axis overflows.
+      cell = Math.max(cssW / (W * aspect), cssH / H);
+      cellW = cell * aspect;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.textBaseline = "middle";
       ctx.textAlign = "center";
@@ -55,16 +61,16 @@
       // frame is drawn through a horizontal stretch that takes the advance
       // out to the cell width, which is what a terminal does, and the
       // blocks meet edge to edge.
-      stretch = meta.tile ? cell / ctx.measureText("\u2588").width : 1;
+      stretch = meta.tile ? cellW / ctx.measureText("\u2588").width : 1;
       // What to keep in frame when the art overflows the band, also the
       // piece's business. A scene wants its subject held - a sun off to one
       // side, a horizon a little past the middle - and something with no
       // subject just wants its middle.
-      var artW = W * cell, artH = H * cell;
+      var artW = W * cellW, artH = H * cell;
       var f = meta.focus;
       var ax = f ? f.x : (cssW < 700 ? 1.32 : 0.72), fc = f ? f.col : 150;
       var ay = f ? f.y : 0.56, fr = f ? f.row : 40;
-      cv.dataset.ox = Math.min(0, Math.max(cssW - artW, cssW * ax - fc * cell));
+      cv.dataset.ox = Math.min(0, Math.max(cssW - artW, cssW * ax - fc * cellW));
       cv.dataset.oy = Math.min(0, Math.max(cssH - artH, cssH * ay - fr * cell));
       lastDraw = -1;
     }
@@ -94,7 +100,7 @@
           // be. A heavy blur hid that; a light one does not. Measured the
           // same speed as the batched version and as a glyph atlas, so the
           // straightforward one wins.
-          ctx.fillText(ch, (ox + (x + 0.5) * cell) / stretch, y);
+          ctx.fillText(ch, (ox + (x + 0.5) * cellW) / stretch, y);
         }
       }
     }
