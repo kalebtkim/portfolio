@@ -684,6 +684,37 @@
      other. */
   @media (max-width: 560px) {
     .intro, .spot { grid-template-columns: minmax(0, 1fr); }
+
+    /* On a phone the whole of the hero has to land inside one screen, and
+       a browser takes a good 150px of that screen for its own bars, so
+       what is left is nearer 690px than 850. Everything below is spacing
+       and leading, nothing structural: the same blocks in the same order,
+       set tighter so the last row of experience is above the fold rather
+       than just under it.
+
+       The clearance under the bar is the exception and goes the other
+       way. The bar is fixed and frosted, and the name was sitting 14px
+       below it, close enough that the blur caught its top edge. */
+    .intro {
+      padding-top: calc(var(--bar-h) + 30px);
+      padding-bottom: 14px;
+    }
+    .summary { margin-top: 10px; margin-bottom: 16px; gap: 8px; }
+    /* A step down in size as well as leading. A narrower letter fits more
+       of the sentence on each line, so this takes a line out of the
+       paragraph as well as shortening the ones that remain. */
+    .summary p { font-size: 13.6px; line-height: 1.58; }
+    /* Below about 390px the two addresses no longer fit on one line
+       together and the four items break to a line each, which costs 70px -
+       more than everything else here saves. A smaller setting and a
+       tighter gap keep them paired on the phones that can manage it and
+       at least shorten the stack on the ones that cannot. */
+    .reach { gap: 8px 14px; }
+    .reach .seg { padding: 2px 0; font-size: 12px; }
+    .hist-wrap { gap: 11px; }
+    .hist-h { margin-bottom: 1px; }
+    .hist-list li { padding: 4px 0; }
+    .hist-col .more { font-size: 10.5px; }
   }
   @container (max-width: 760px) { .spot > .spot-card:first-child { grid-column: auto; } }
   /* The card is a panel, not a link. The whole box used to be one anchor,
