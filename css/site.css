@@ -88,7 +88,13 @@
   .bar {
     position: fixed; top: 0; left: 0; right: 0; z-index: 10;
     display: flex; align-items: center; justify-content: space-between;
-    gap: 16px; height: var(--bar-h); padding: 0 clamp(16px, 5vw, 72px);
+    gap: 16px; height: var(--bar-h);
+    /* Padded at the top rather than centred in the whole bar, so the
+       wordmark sits a little off the window's own edge instead of right
+       under the browser's chrome. The bar is border-box and keeps its
+       height, so --bar-h still measures what everything below it clears
+       and nothing else moves. */
+    padding: 9px clamp(16px, 5vw, 72px) 0;
     container-type: inline-size;
   }
   /* Three links and the full wordmark do not fit across a phone, so the
