@@ -10,7 +10,7 @@
        landscape and desktop without asking which is which. */
     --u: min(1vw, 1.25vh);
     --bar-h:   clamp(44px,   9.6vh, 52px);
-    --hero-gap: clamp(22px, 4.2vh, 46px);
+    --hero-gap: clamp(16px, 2.9vh, 34px);
     --t-brand: clamp(13px,   2.9vh, 15.5px);
 
     /* A short screen is the hard case, and it is short whichever way the
@@ -316,8 +316,10 @@
   .reach .seg-flat:hover { color: rgba(255, 255, 255, 0.88); }
   .reach .seg-pin { width: 10px; height: 12.5px; }
   .reach .seg:hover { color: #fff; }
-  .reach a.seg:hover > span:last-child { text-decoration: underline;
-    text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .reach a.seg:hover > span:last-child {
+    text-decoration: underline; text-underline-offset: 3px;
+    text-decoration-thickness: 0.5px;
+  }
   .reach .seg-k { color: rgba(255, 255, 255, 0.72); margin-right: 1px; }
   .reach .seg-logo { width: 15px; height: 15px; flex: none; opacity: 0.82; }
   .reach .seg:hover .seg-logo { opacity: 1; }
@@ -650,13 +652,18 @@
   }
 
   /* ====== spotlight: one project, and what the notes amount to ========== */
+  /* The same two columns as the hero above it, down to the gap, so the
+     inner edge falls in one line down the page. These used to split three
+     ways with the project taking two of them, since it has more to say -
+     but that put the notes panel 147px right of the education column it
+     sits under, and with no outlines left to explain why, the page just
+     looked as though its lower half had slipped sideways. */
   .spot {
-    display: grid; gap: 16px; margin: calc(var(--stack-gap) * 0.08) 0 0;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    display: grid; margin: 0;
+    gap: clamp(26px, 3.4vw, 52px);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
     align-items: stretch;
   }
-  /* the project is the larger of the two, since it has something to say */
-  .spot > .spot-card:first-child { grid-column: span 2; }
   @container (max-width: 760px) { .spot > .spot-card:first-child { grid-column: auto; } }
   /* The card is a panel, not a link. The whole box used to be one anchor,
      which meant there was no way to read it without being sent somewhere -
@@ -664,7 +671,13 @@
      that goes anywhere now is the button at its foot. */
   .spot-card {
     display: flex; flex-direction: column; align-items: flex-start;
-    padding: clamp(13px, 1.7vw, 24px);
+    /* No padding at the sides. The box was always aligned with the rest of
+       the page; its text was not, because the padding held it 24px in, and
+       while there was an outline around it that inset read as the inside
+       of a panel. With the outline gone there is nothing to be inside of,
+       so the indent just looked like a column that had slipped. Kept top
+       and bottom, where nothing lines up against it. */
+    padding: clamp(13px, 1.7vw, 24px) 0;
     border: 0; border-radius: 2px;
     background: rgba(11, 8, 18, 0.22);
     backdrop-filter: blur(5px);
