@@ -504,16 +504,15 @@
     color: rgba(255, 255, 255, 0.97);
     text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95), 0 0 14px rgba(0, 0, 0, 0.7);
   }
-  /* A rule above the first row and below the last, at the same weight as
-     the ones dividing the rows. They sit on the list rather than on the
-     rows because the list's box only ever wraps the rows on screen - the
-     truncated ones are display:none and take up none of it - so the lower
-     rule follows the list as it grows and lands just above the button
-     whatever is open. */
+  /* A rule above the first row, at the same weight as the ones dividing
+     the rows, so the heading sits off the list without the group gaining
+     an edge heavier than its own divisions. Nothing closes it at the
+     bottom: the button below already ends it, and a rule there made the
+     block read as boxed. It sits on the list rather than on the first row
+     because a row can be hidden. */
   .hist-list {
     list-style: none; margin: 0; padding: 0;
     border-top: 1px solid rgba(255, 255, 255, 0.07);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
   }
   .hist-list li {
     display: grid; grid-template-columns: 30px minmax(0, 1fr) auto;
