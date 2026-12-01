@@ -147,7 +147,7 @@ window.initAsciiBackground = function () {
         var i = r * m.cols + x;
         var ch = fr.ch[i];
         if (!ch || ch === " ") { continue; }
-        var ci = parseInt(fr.co[i], 16);
+        var ci = window.ASCII_KIT.keyIndex(fr.co[i]);
         var col = pal[isNaN(ci) ? 0 : ci] || pal[0];
         if (col !== last) { ctx.fillStyle = col; last = col; }
         ctx.fillText(ch, x * CELL + CELL / 2, y);

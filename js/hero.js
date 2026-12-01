@@ -7,7 +7,7 @@
    Swap pieces by dropping another file from ascii.rest in alongside this one
    and pointing PIECE at its global. */
 (function () {
-  var PIECE = window.VARANASI_GHATS;
+  var PIECE = window.APOLLONIAN_GASKET;
 
   window.initHeroArt = function () {
     var cv = document.getElementById("hero-art");
@@ -17,7 +17,7 @@
     var frame = PIECE.create();
     var color = new Uint8Array(W * H);
     var ctx = cv.getContext("2d", { alpha: false });
-    var cell = 0, dpr = 1, started = 0, raf = null, lastDraw = -1;
+    var cell = 0, dpr = 1, started = 0, raf = null, lastDraw = -1, stretch = 1;
 
     function layout() {
       var box = cv.parentNode;
@@ -40,17 +40,32 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.textBaseline = "middle";
       ctx.textAlign = "center";
-      ctx.font = Math.round(cell * 1.9) + "px " + getComputedStyle(cv).fontFamily;
-      // Hold the sun (col 150) in frame when the width overflows. On a
-      // phone the crop is tight enough that the sun lands right behind the
-      // summary, so there it is anchored off to the right and the darker
-      // cloud field sits under the text instead.
+      // How large a glyph sits in its cell is the piece's business, not
+      // the player's: halftone dots are drawn well over their cell so they
+      // stay round and do not go sparse, while shade blocks are meant to
+      // meet at the edges. A piece that says nothing gets the dots.
+      // A piece drawn in shade blocks needs a face that has them and that
+      // advances every glyph the same; the page's own font is neither, and
+      // set in it the blocks came out narrower than their cells and the
+      // art arrived combed into vertical stripes.
+      ctx.font = Math.round(cell * (meta.glyphScale || 1.9)) + "px " +
+        (meta.font || getComputedStyle(cv).fontFamily);
+      // Even in a monospace face a glyph advances about 0.6 of its height,
+      // so a square cell cannot be filled by one without help. The whole
+      // frame is drawn through a horizontal stretch that takes the advance
+      // out to the cell width, which is what a terminal does, and the
+      // blocks meet edge to edge.
+      stretch = meta.tile ? cell / ctx.measureText("\u2588").width : 1;
+      // What to keep in frame when the art overflows the band, also the
+      // piece's business. A scene wants its subject held - a sun off to one
+      // side, a horizon a little past the middle - and something with no
+      // subject just wants its middle.
       var artW = W * cell, artH = H * cell;
-      var anchor = cssW < 700 ? 1.32 : 0.72;
-      cv.dataset.ox = Math.min(0, Math.max(cssW - artW, cssW * anchor - 150 * cell));
-      // sit the horizon (row 40) a little past the middle of the band, which
-      // keeps the bright sky clear of the text block above it
-      cv.dataset.oy = Math.min(0, Math.max(cssH - artH, cssH * 0.56 - 40 * cell));
+      var f = meta.focus;
+      var ax = f ? f.x : (cssW < 700 ? 1.32 : 0.72), fc = f ? f.col : 150;
+      var ay = f ? f.y : 0.56, fr = f ? f.row : 40;
+      cv.dataset.ox = Math.min(0, Math.max(cssW - artW, cssW * ax - fc * cell));
+      cv.dataset.oy = Math.min(0, Math.max(cssH - artH, cssH * ay - fr * cell));
       lastDraw = -1;
     }
 
@@ -58,8 +73,12 @@
       var text = frame(t, { color: color });
       var rows = text.split("\n");
       var ox = +cv.dataset.ox, oy = +cv.dataset.oy;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.fillStyle = meta.ground;
       ctx.fillRect(0, 0, cv.width, cv.height);
+      /* Set once for the frame rather than around each of a few thousand
+         glyphs; the x coordinates below are divided back out of it. */
+      ctx.setTransform(dpr * stretch, 0, 0, dpr, 0, 0);
       for (var r = 0; r < H; r++) {
         var y = oy + (r + 0.5) * cell;
         if (y < -cell || y > cv.height / dpr + cell) { continue; }
@@ -75,7 +94,7 @@
           // be. A heavy blur hid that; a light one does not. Measured the
           // same speed as the batched version and as a glyph atlas, so the
           // straightforward one wins.
-          ctx.fillText(ch, ox + (x + 0.5) * cell, y);
+          ctx.fillText(ch, (ox + (x + 0.5) * cell) / stretch, y);
         }
       }
     }
