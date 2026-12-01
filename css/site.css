@@ -187,7 +187,21 @@
   .art {
     position: absolute; inset: 0; display: block; width: 100%; height: 100%;
     font-family: var(--mono);
-    filter: blur(3.2px) brightness(1.12) contrast(1.1) saturate(calc(1.4 * var(--vibrance-bg)));
+    filter: blur(4.4px) brightness(1.12) contrast(1.1) saturate(calc(1.4 * var(--vibrance-bg)));
+    /* The art is faded out here rather than covered up by the scrim. The
+       scrim had to reach the page colour exactly at the clip, which meant
+       going opaque over the last tenth of the band, and against art this
+       bright that last tenth read as a line drawn across the page. Taken
+       away at the source instead, there is nothing left to cut: the
+       drawing thins out over the bottom third and is gone before the edge
+       arrives, so what sits under the next section is the page's own
+       colour and not a cropped picture. */
+    -webkit-mask-image: linear-gradient(to bottom,
+      #000 0%, #000 52%, rgba(0, 0, 0, 0.72) 72%,
+      rgba(0, 0, 0, 0.32) 87%, transparent 100%);
+    mask-image: linear-gradient(to bottom,
+      #000 0%, #000 52%, rgba(0, 0, 0, 0.72) 72%,
+      rgba(0, 0, 0, 0.32) 87%, transparent 100%);
   }
   .hero::after {
     content: ""; position: absolute; inset: 0; pointer-events: none;
@@ -198,24 +212,17 @@
        under this layer - the content above it carries its own z-index -
        so this darkens the drawing and nothing that sits on it. */
     background:
-      linear-gradient(rgba(11, 8, 18, 0.24), rgba(11, 8, 18, 0.24)),
+      linear-gradient(rgba(11, 8, 18, 0.36), rgba(11, 8, 18, 0.36)),
       linear-gradient(to bottom,
       rgba(11, 8, 18, 0.68) 0%,
       rgba(11, 8, 18, 0.58) 20%,
       rgba(11, 8, 18, 0.47) 34%,
       rgba(11, 8, 18, 0.43) 46%,
-      rgba(11, 8, 18, 0.430) 56.0%,
-      rgba(11, 8, 18, 0.446) 60.4%,
-      rgba(11, 8, 18, 0.489) 64.8%,
-      rgba(11, 8, 18, 0.553) 69.2%,
-      rgba(11, 8, 18, 0.631) 73.6%,
-      rgba(11, 8, 18, 0.715) 78.0%,
-      rgba(11, 8, 18, 0.799) 82.4%,
-      rgba(11, 8, 18, 0.877) 86.8%,
-      rgba(11, 8, 18, 0.941) 91.2%,
-      rgba(11, 8, 18, 0.984) 95.6%,
-      rgba(11, 8, 18, 1.000) 100.0%,
-      var(--seam) 100%);
+      rgba(11, 8, 18, 0.430) 60.0%,
+      rgba(11, 8, 18, 0.455) 70.0%,
+      rgba(11, 8, 18, 0.510) 80.0%,
+      rgba(11, 8, 18, 0.570) 90.0%,
+      rgba(11, 8, 18, 0.610) 100.0%);
   }
 
 
@@ -594,15 +601,28 @@
      what is left here is how a tile looks once it has been placed.
 
      The side edges are feathered so a tile running off one never shows a
-     cut edge. Top and bottom are left alone: the field is longer than the
-     window, and fading there would pulse as you scroll. */
+     cut edge, and the top as well: the field began exactly where the hero
+     art finished dissolving, so one picture faded out and another started
+     at full strength a few pixels below it - a step of 14/255 across the
+     full width, which is the seam between the two halves of the page. It
+     fades in over a fixed distance instead, so the art above thins out and
+     the tiles come up underneath it.
+
+     The fade is anchored to this box, which spans the whole lower half,
+     not to the window, so it happens once at the top of the section and
+     does not pulse as you scroll. The bottom is still left alone, where
+     that would not be true. */
   .bgfield {
     position: absolute; inset: 0; z-index: 0;
     overflow: hidden; pointer-events: none;
-    -webkit-mask-image: linear-gradient(90deg,
-      transparent 0, #000 7%, #000 93%, transparent 100%);
-    mask-image: linear-gradient(90deg,
-      transparent 0, #000 7%, #000 93%, transparent 100%);
+    -webkit-mask-image:
+      linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%),
+      linear-gradient(to bottom, transparent 0, #000 210px);
+    mask-image:
+      linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%),
+      linear-gradient(to bottom, transparent 0, #000 210px);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
   }
   /* top, left, width and opacity are all set per tile from script */
   .bgtile {
