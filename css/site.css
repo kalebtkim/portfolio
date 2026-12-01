@@ -341,7 +341,8 @@
     align-self: flex-start; margin: 0; padding: 0;
     font: inherit; font-size: 11px; letter-spacing: 0.14em;
     text-transform: uppercase; cursor: pointer;
-    background: none; border: 0; color: rgba(255, 255, 255, 0.95);
+    background: none; border: 0; color: rgba(255, 255, 255, 0.68);
+    transition: color 150ms ease;
     text-shadow: 0 1px 12px rgba(0, 0, 0, 0.95), 0 0 34px rgba(0, 0, 0, 0.82);
   }
   .hist-col .more:hover { color: #fff; }
@@ -690,14 +691,22 @@
      no text selection, and every stray click navigated. The only thing
      that goes anywhere now is the button at its foot. */
   .spot-card {
+    --card-pad: clamp(13px, 1.7vw, 24px);
     display: flex; flex-direction: column; align-items: flex-start;
-    /* No padding at the sides. The box was always aligned with the rest of
-       the page; its text was not, because the padding held it 24px in, and
-       while there was an outline around it that inset read as the inside
-       of a panel. With the outline gone there is nothing to be inside of,
-       so the indent just looked like a column that had slipped. Kept top
-       and bottom, where nothing lines up against it. */
-    padding: clamp(13px, 1.7vw, 24px) 0;
+    /* The padding is back, and the box is pulled left by exactly as much
+       as it pads. The text lands where it did with no padding at all -
+       on the same edge as everything above it - while the wash behind it
+       starts before the words rather than at them. Taking the padding off
+       aligned the text but left it against the edge; indenting the text
+       keeps it off the edge but breaks the column. Moving the box does
+       both.
+
+       It bleeds into the gutter on the left of the row and into the gap
+       between the columns in the middle, and both are wider than this
+       padding at every size, so nothing overflows and the two washes
+       never meet. */
+    padding: var(--card-pad);
+    margin-left: calc(var(--card-pad) * -1);
     border: 0; border-radius: 2px;
     background: rgba(11, 8, 18, 0.22);
     backdrop-filter: blur(5px);
@@ -733,7 +742,7 @@
     display: inline-flex; align-items: center; justify-content: center;
     min-height: 44px; padding: 0; text-decoration: none;
     font-size: var(--t-label); letter-spacing: 0.14em;
-    text-transform: uppercase; color: rgba(255, 255, 255, 0.95);
+    text-transform: uppercase; color: rgba(255, 255, 255, 0.68);
     white-space: nowrap; border: 0; border-radius: 2px;
     /* No edge, like everything else now, and no side padding either: the
        words line up with the card's own left edge instead of sitting in
@@ -744,9 +753,7 @@
        being drawn around. */
     transition: background 180ms ease, color 180ms ease;
   }
-  .spot-go:hover, .spot-go:focus-visible {
-    color: #fff; background: rgba(255, 255, 255, 0.07);
-  }
+  .spot-go:hover, .spot-go:focus-visible { color: #fff; }
   /* the arrow is a stroked path: without a stroke it fills black */
   .spot-go .ico {
     width: .9em; height: .9em; margin-left: .6em; vertical-align: -.08em;
