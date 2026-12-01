@@ -10,7 +10,7 @@
        landscape and desktop without asking which is which. */
     --u: min(1vw, 1.25vh);
     --bar-h:   clamp(44px,   9.6vh, 52px);
-    --hero-gap: clamp(13px, 2.2vh, 26px);
+    --hero-gap: clamp(10px, 1.7vh, 20px);
     --t-brand: clamp(13px,   2.9vh, 15.5px);
 
     /* A short screen is the hard case, and it is short whichever way the
@@ -252,7 +252,7 @@
        have to land on the same two edges and they measure their width
        against a different box, so the one point both collapse at is named
        once below instead of each finding its own. */
-    grid-template-columns: minmax(0, 1.34fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
   }
   /* The name is sized against THIS column, not the window: the column is
      now about half the page, and a viewport-based size overran it. cqw
@@ -668,7 +668,10 @@
   .spot {
     display: grid; margin: 0;
     gap: clamp(26px, 3.4vw, 52px);
-    grid-template-columns: minmax(0, 1.34fr) minmax(0, 1fr);
+    /* The hero's split, reversed: 40 then 60 under 60 then 40. The inner
+       edge deliberately does not line up with the one above it here -
+       that is the point of turning the proportion over. */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
     align-items: stretch;
   }
   /* The single width both grids turn at. auto-fit used to work this out

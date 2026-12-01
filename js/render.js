@@ -304,7 +304,11 @@
           arrow() + "</a></div>" +
       "</article>";
 
-    el.innerHTML = '<div class="spot">' + feature + stats + "</div>";
+    /* Notes first, then the project. The band below the hero runs its
+       columns the other way round from the band above it - narrow then
+       wide, against wide then narrow - so the two rows read as a pair
+       rather than as one column of boxes down the page. */
+    el.innerHTML = '<div class="spot">' + stats + feature + "</div>";
   }
 
 
