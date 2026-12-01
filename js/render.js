@@ -398,6 +398,16 @@
        looks like the list growing and costs no layout at all. The buttons
        are inside the columns they follow, so their own offset has the
        column's taken out of it or the two transforms would compound. */
+    /* Everything that can be moved by a row appearing. The columns and
+       their buttons always shift, against each other; where the hero has
+       no slack left to absorb the change - narrow screens, where the two
+       columns stack - the whole lower band goes down with them, and it is
+       named here rather than each card inside it, since they all travel
+       together and one transform carries the lot. Which of these actually
+       moved is measured, not assumed: on a wide screen the lower band
+       does not, and gets no animation. */
+    var MOVERS = ".hist-col, .hist-col .more, .lower";
+
     var slow = window.matchMedia &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var can = !slow && typeof document.createElement("div").animate === "function";
@@ -406,17 +416,28 @@
     function toggle(c) {
       if (!can) { c.open = !c.open; apply(); return; }
 
-      var cols = [].slice.call(wrap.querySelectorAll(".hist-col"));
-      var btns = cols.map(function (col) { return col.querySelector(".more"); });
+      var movers = [].slice.call(document.querySelectorAll(MOVERS));
       var top = function (el) { return el.getBoundingClientRect().top; };
-      var wasCol = cols.map(top), wasBtn = btns.map(top);
+      var before = movers.map(top);
       var was = c.items.filter(function (li) { return !li.hidden; });
 
       c.open = !c.open;
       apply();                                  /* the one layout pass */
 
-      var dCol = cols.map(function (el, i) { return wasCol[i] - top(el); });
-      var dBtn = btns.map(function (el, i) { return wasBtn[i] - top(el) - dCol[i]; });
+      /* Document order puts an ancestor before its descendants, so the
+         nearest enclosing mover is the last one before this that contains
+         it, and its own offset comes out of this one's - otherwise the two
+         transforms would compound and the inner element would travel
+         twice as far. Anything with no mover around it keeps its raw
+         offset. */
+      var shift = [];
+      movers.forEach(function (el, i) {
+        var d = before[i] - top(el);
+        for (var j = i - 1; j >= 0; j--) {
+          if (movers[j].contains(el)) { d -= shift[j]; break; }
+        }
+        shift.push(d);
+      });
 
       /* Clicked again mid-slide, the offset is measured from where the
          element visibly is, since a rect carries the transform with it -
@@ -432,8 +453,7 @@
           { duration: 170, easing: EASE }
         );
       };
-      cols.forEach(function (el, i) { slide(el, dCol[i]); });
-      btns.forEach(function (el, i) { slide(el, dBtn[i]); });
+      movers.forEach(function (el, i) { slide(el, shift[i]); });
 
       /* Only the rows that were not already there move: on the way back in
          the ones staying put would otherwise flicker. */
