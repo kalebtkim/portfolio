@@ -11,6 +11,11 @@
     --u: min(1vw, 1.25vh);
     --bar-h:   clamp(44px,   9.6vh, 52px);
     --hero-gap: clamp(10px, 1.7vh, 20px);
+    /* The space above the content is its own measure rather than the one
+       below it. They were the same figure, which is why every attempt to
+       drop the content down the page also pushed the panels further from
+       it - the two asks pull opposite ways and cannot share a number. */
+    --hero-top: clamp(16px, 2.9vw, 58px);
     --t-brand: clamp(13px,   2.9vh, 15.5px);
 
     /* A short screen is the hard case, and it is short whichever way the
@@ -242,7 +247,7 @@
        and below it stands on its own. So the block is spaced the same
        from the bar as from what follows, which it was not - 95px above
        against 7 below, which read as the content hanging off the bar. */
-    padding: calc(var(--bar-h) + var(--hero-gap)) var(--gutter)
+    padding: calc(var(--bar-h) + var(--hero-top)) var(--gutter)
              var(--hero-gap) var(--gutter);
     display: grid; align-items: stretch; gap: clamp(26px, 3.4vw, 52px);
     /* Not equal halves any more: the prose gets the wider share and the
@@ -736,6 +741,7 @@
       --gutter:  clamp(40px,  6.12vw, 104px);
       --stack-gap: clamp(26px, 4.47vw, 76px);
       --hero-gap:  clamp(10px, 1.18vw, 20px);
+      --hero-top:  clamp(30px, 2.9vw, 58px);
     }
   }
 
