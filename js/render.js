@@ -293,10 +293,21 @@
       var stack = String(p.stack || "").split(",").map(function (t) {
         return t.trim();
       }).filter(Boolean).join(", ");
-      /* The opening paragraph of the write-up, which is already the short
-         version of what the thing is. Nothing is written twice: edit the
-         project's body and this follows. */
-      var desc = String(p.body || "").trim().split(/\n\s*\n/)[0].trim();
+      /* The opening of the write-up rather than a second description kept
+         alongside it: edit the project's body and this follows. Cut to
+         whole sentences at roughly a panel's worth, since the write-up
+         itself has no reason to be panel-sized. */
+      var desc = (function (text) {
+        var first = String(text || "").trim().split(/\n\s*\n/)[0].trim();
+        if (first.length <= 200) { return first; }
+        var out = "";
+        first.split(/(?<=\.)\s+/).some(function (sentence) {
+          if (out && (out + " " + sentence).length > 200) { return true; }
+          out = out ? out + " " + sentence : sentence;
+          return false;
+        });
+        return out;
+      }(p.body));
       var href = "projects.html#" + esc(p.id || slug(p.title || p.name));
       feature =
         '<article class="spot-card">' +

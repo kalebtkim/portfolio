@@ -101,9 +101,11 @@ window.SITE = {
       stack: "Autodesk Inventor, FEA, CAD, ABS",
       image: "img/proj-uav-frame.webp",
       body: `
-A rebuild of an old UAV airframe in CAD, so its parts could be reused. The centre plate, arms, motor mounts and landing gear were redrawn to print cleanly and to suit a mould later, inside a 250 x 178 x 65 mm envelope in ABS.
+I had an old UAV airframe sitting around with good parts on it, so I rebuilt the frame in CAD to reuse them. The centre plate, arms, motor mounts and landing gear were all redrawn to print cleanly and to suit an injection mould later on, and the whole thing had to fit a 250 x 178 x 65 mm envelope in ABS.
 
-Stress test: feet held, 30 N pushed down through the centre. Peak stress 4.44 MPa, against ABS breaking near 40 - about nine times the margin needed. Load sits evenly across all four arm joints.
+To check it would survive a landing, I held the four feet in place and pushed 30 N straight down through the centre. The highest stress anywhere in the frame came out at 4.44 MPa, and ABS starts to break at around 40 MPa, so the frame is roughly nine times stronger than it needs to be. The load spreads evenly across all four arm joints, and the arm tips and feet barely see any of it. Wall thickness is set by what the mould can produce rather than by strength.
+
+Inventor limited what I could ask of the study: one static load on a single mesh, material properties taken from its own library instead of measured, and no motor thrust or airflow in the model.
 `,
       role: "Solo. Autodesk Inventor."
     },
@@ -115,9 +117,11 @@ Stress test: feet held, 30 N pushed down through the centre. Peak stress 4.44 MP
       stack: "SolidWorks, URDF, ROS 2, Gazebo, PX4 SITL",
       image: "img/proj-uav-cad.webp",
       body: `
-A CAD model of a UAV for AVR competition use, based on DroneBlock's DEXI 5 platform, set up so it can fly in simulation before anything is built.
+This was the CAD model for our AVR competition drone, based on DroneBlock's DEXI 5 platform and built in SolidWorks. The reason for modelling it properly was that we could then fly it in simulation long before anyone cut a part.
 
-The assembly exports to URDF, which is how ROS describes a robot: the frame is the base, the motors hang off it, the propellers spin on the motors. It runs in Gazebo with PX4 flight software, all on WSL2.
+To get it into simulation I exported the assembly to URDF, which is the format ROS uses to describe a robot's geometry and how its joints move. The frame became the base link, the motors branch off it, and the propellers link off the motors as revolute joints with their axes along the path of revolution. Each link carries its own origin, mesh and inertial properties, and the finished model loads and flies in Gazebo Harmonic with PX4 flight software, all running on WSL2.
+
+I handled the design workflow and the simulation architecture, and how the pieces fit together. Still to come are object detection through Python nodes and a telemetry dashboard in SvelteKit.
 `,
       role: "Team project for AVR. I did the design and the simulation setup; teammates did the MAVLink bridge and the control side. SolidWorks, ROS 2 and Gazebo."
     },
@@ -129,11 +133,11 @@ The assembly exports to URDF, which is how ROS describes a robot: the frame is t
       stack: "Ansys, FEA, Inventor, 6061-T6",
       image: "img/proj-mount-plate.webp",
       body: `
-An FEA exercise: a bolted aluminium plate, loaded until I could see where it bends and where it would break. A 4 x 4 in plate, 3/8 in thick, 6061-T6, with four bolt holes.
+I wanted practice setting up an FEA study properly, so I took a simple part and loaded it until I could see where it bends and where it would eventually fail. The part is a bolted mount plate: 4 x 4 inches, 3/8 inch thick, 6061-T6 aluminium, with four 1/4-20 clearance holes inset 0.6 inches from the corners. I modelled it in Inventor and exported it as STEP.
 
-Pushed 1,500 lbf down on the face, held at the bolt holes, solved three times at different mesh sizes to check the answer held. Peak stress 58.8 MPa, 4.7 times under yield; it sags 0.0218 mm in the middle. The holes carry the load, the middle takes the bending.
+The load case puts 1,500 lbf across the top face with the four bolt bores held, solved as a static linear study and run again at three mesh densities so I could be sure the answer was not an artefact of the mesh. Peak stress came out at 58.8 MPa at the bolt holes, which is 4.7 times under the 276 MPa yield strength, and the plate sags 0.0218 mm at its centre. Stress peaks at the holes while deflection peaks in the middle, which tells me the bolt holes carry the load path and the centre takes the bending.
 
-The holes are drawn with sharp edges, which reads as higher stress than a real drilled hole, so that peak is pessimistic.
+That peak figure is pessimistic. The holes are drawn with perfectly sharp edges, and a sharp corner reports infinite stress in an analysis like this, so filleting them as a real drilled hole is would give a truer number. The study also leaves out bolt preload, contact between the bolt and the bore, and fatigue, and it applies the load as uniform pressure rather than through an actual bolted joint.
 `,
       role: "Solo. Ansys and Inventor."
     },
@@ -149,9 +153,9 @@ The holes are drawn with sharp edges, which reads as higher stress than a real d
       blurb: "Sensor driver",
       stack: "C++, F´, FPP, I2C, GoogleTest",
       body: `
-The driver that reads the motion sensor: a 9-DoF IMU on I2C, sending angular rate and acceleration out as telemetry ten times a second.
+This is the driver that reads the spacecraft's motion sensor. It is an F´ component talking to a 9-DoF IMU over I2C, publishing calibrated angular rate and acceleration as telemetry ten times a second.
 
-Bus faults are reported, not swallowed. A timeout, a short read and a reading of all zeros are three different events on the ground.
+Bus faults are reported rather than swallowed. A device timeout, a short read and a reading of all zeros each raise a distinct event on the ground instead of being retried quietly in place, because the difference between those three says more about what is wrong than the reading itself would.
 `,
       role: "Solo. C++ on F´."
     },
@@ -163,9 +167,9 @@ Bus faults are reported, not swallowed. A timeout, a short read and a reading of
       blurb: "Sensor fusion",
       stack: "C++, F´, quaternion math",
       body: `
-Works out which way the satellite is pointing, from the gyroscope, accelerometer and magnetometer together.
+Attitude estimation is how a spacecraft works out which way it is pointing. This component fuses the gyroscope, accelerometer and magnetometer into a single quaternion estimate of its orientation.
 
-The gyro is fast but drifts; gravity and magnetic north are steady but noisy. A complementary filter leans on the gyro moment to moment and corrects against the steady references slowly, so the drift never builds up. Its gain can be tuned from the ground.
+Each of those sensors is wrong in its own way: the gyroscope responds quickly but drifts over time, while gravity and magnetic north are steady references but noisy from one sample to the next. A complementary filter integrates angular rate at high frequency and corrects it slowly against those references, which bounds the drift without chasing the noise. The filter gain is exposed as a parameter, so it can be tuned from the ground.
 `,
       role: "Solo. C++ on F´."
     },
@@ -177,9 +181,9 @@ The gyro is fast but drifts; gravity and magnetic north are steady but noisy. A 
       blurb: "Attitude control",
       stack: "C++, F´, PWM, control theory",
       body: `
-Turns the satellite to where it has been told to point, by spinning a reaction wheel against it.
+This is the part that actually turns the spacecraft. It takes the error between where the satellite is pointing and where it has been told to point, and drives a reaction wheel to close the gap.
 
-Split in two on purpose: one piece holds the maths, another owns the motor output. That way the control law can be tested on a laptop with no hardware plugged in. One wheel, so one axis.
+The implementation is deliberately split in two: a passive component holding the control law, and an active component owning the PWM output to the wheel. Keeping them apart means the control law can be unit tested on a laptop with no hardware attached at all. There is one wheel, so the loop controls one axis.
 `,
       role: "Solo. C++ on F´."
     },
@@ -191,9 +195,9 @@ Split in two on purpose: one piece holds the maths, another owns the motor outpu
       blurb: "Safe mode and limit monitoring",
       stack: "C++, F´, state machines",
       body: `
-Watches for things going wrong and drops the satellite into safe mode when they do: a sensor gone quiet, a wheel spun up as far as it goes, an attitude drifting away from where it should be.
+Anything flying needs a way to notice that it is in trouble and stop. This component watches system health and puts the control loop into safe mode when something goes wrong: a sensor that has gone quiet, a reaction wheel spun up as far as it goes, or an attitude drifting away from where it should be.
 
-Each needs to fail several times in a row before it counts, so one bad sample cannot trip it. Safe mode holds until the ground clears it, and every trip reports what caused it and by how much.
+Each condition has to fail a configurable number of times in a row before it counts, so a single outlying sample cannot trip the spacecraft into safe mode. Once there it stays until the ground clears it, and every transition emits an event carrying both the condition that caused it and the value that breached the limit.
 `,
       role: "Solo. C++ on F´."
     },
@@ -205,9 +209,9 @@ Each needs to fail several times in a row before it counts, so one bad sample ca
       blurb: "Hardware in the loop testing",
       stack: "C++, F´, Python, rigid body dynamics",
       body: `
-Flies the satellite on a desk. A simulator on the laptop pretends to be the hardware: it works out how the satellite would move, feeds fake sensor readings back over a serial cable, and takes the wheel commands as its own input.
+Testing attitude control on real hardware in orbit is not an option, so this rig flies the spacecraft on a desk instead. A simulator on the host integrates the rigid body dynamics, synthesizes the IMU samples the flight software would have seen and returns them over a serial link, then takes the wheel commands back as its own input.
 
-The swap happens at the driver, so the flight software is the same build either way - nothing in it knows it is being tested. Cases include a tumble at launch separation, a drifting gyro, and a wheel hitting its limit mid-turn.
+The substitution happens at the driver boundary, which means the flight build is identical either way and nothing in the flight software knows it is being tested. The cases it runs include a 30 deg/s tumble at launch separation, an injected gyro bias, a wheel hitting saturation part way through a slew, and batches of randomized initial conditions.
 `,
       role: "Solo. C++ on F´, simulator in Python."
     }

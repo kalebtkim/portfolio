@@ -357,14 +357,28 @@
      - behind the text, still in front of the art. */
   .intro::before {
     content: ""; position: absolute; z-index: -1; pointer-events: none;
-    left: 0; right: 0; top: 0; bottom: calc(var(--hero-gap) * -1);
+    /* The box reaches a long way past the text on every side, and the
+       ellipse inside it is small enough to have faded out before it gets
+       anywhere near those edges. Inset to the text's own box the ellipse
+       was still at half strength where the box stopped, which drew a hard
+       vertical line down the page - measured at x=113 - exactly the kind
+       of edge this exists to avoid. */
+    left: -24vw; right: -14vw; top: -14vh; bottom: -14vh;
+    /* Stops on an ease rather than in even steps: a linear ramp in alpha
+       reads as a ring part way out, because the eye picks up the change in
+       the rate of change rather than the change. */
     background:
-      radial-gradient(128% 104% at 27% 52%,
-        rgba(0, 0, 0, 0.56) 0%,
-        rgba(0, 0, 0, 0.44) 34%,
-        rgba(0, 0, 0, 0.24) 58%,
-        rgba(0, 0, 0, 0.08) 76%,
-        transparent 88%);
+      radial-gradient(40% 50% at 44% 50%,
+        rgba(0, 0, 0, 0.58) 0%,
+        rgba(0, 0, 0, 0.56) 18%,
+        rgba(0, 0, 0, 0.50) 32%,
+        rgba(0, 0, 0, 0.41) 45%,
+        rgba(0, 0, 0, 0.30) 57%,
+        rgba(0, 0, 0, 0.19) 68%,
+        rgba(0, 0, 0, 0.10) 78%,
+        rgba(0, 0, 0, 0.04) 88%,
+        rgba(0, 0, 0, 0.01) 95%,
+        transparent 100%);
   }
   /* a tight opaque ring so the dots do not read through the letterforms,
      then widening halos to lift the text off the art */
@@ -854,14 +868,18 @@
     gap: 4px clamp(10px, 1vw, 16px);
     margin: clamp(10px, 1.4vh, 16px) 0 0;
   }
+  /* Label and value were on two different tokens, 10.7px against 10.2px,
+     and the half-pixel between them read as a mistake rather than as a
+     hierarchy - uppercase and tracked, the label looked bigger again. One
+     size for both now, and the label carries the difference in colour. */
+  .spot-meta dt, .spot-meta dd {
+    font-size: clamp(9.6px, 0.63vw, 10.8px); line-height: 1.55;
+  }
   .spot-meta dt {
-    font-size: var(--t-label); letter-spacing: 0.16em; text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.52);
+    letter-spacing: 0.16em; text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.46);
   }
-  .spot-meta dd {
-    margin: 0; font-size: var(--t-dt); font-weight: 200; line-height: 1.5;
-    color: rgba(255, 255, 255, 0.8);
-  }
+  .spot-meta dd { margin: 0; font-weight: 300; color: rgba(255, 255, 255, 0.78); }
   @media (max-width: 760px) {
     .spot-row { grid-template-columns: minmax(0, 1fr); }
   }
@@ -1007,7 +1025,7 @@
   }
   .spot-card h3 {
     margin: 9px 0 0; font-family: var(--display); font-weight: 200;
-    font-size: clamp(20px, calc(2.6 * var(--u)), 30px);
+    font-size: clamp(17px, calc(1.95 * var(--u)), 23px);
     line-height: 1.25; letter-spacing: 0.02em; color: #fff;
   }
   .spot-card p {
@@ -1026,6 +1044,12 @@
   /* The foot carries the push-to-bottom so the button beside it can be an
      ordinary box with its own edges; both cards end with their button on
      the same line whatever sits above it. */
+  /* The panel is pulled left by its own padding so its text starts on the
+     column's edge; without the same on the right its text stopped a
+     padding short of where the rule above it ends. Only the right-hand
+     panel: on the left one this edge faces the column gap, which is only
+     just wider than two paddings, and the two washes would meet. */
+  .spot > .spot-card:last-child { margin-right: calc(var(--card-pad) * -1); }
   .spot-foot { margin-top: auto; padding-top: clamp(11px, 1.6vh, 18px); }
   .spot-go {
     display: inline-flex; align-items: center; justify-content: center;
