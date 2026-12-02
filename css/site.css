@@ -116,16 +116,7 @@
     .brand span { display: none; }
     .nav { gap: 14px; }
   }
-  /* Narrower still, and the way-back button gives up its word. The arrow
-     alone in a filled box still reads as a control, which the three plain
-     links beside it do not, and that is the part worth keeping. */
-  @container (max-width: 360px) {
-    .nav { gap: 11px; }
-    .nav a.nav-home {
-      margin-right: 0; padding: 0 9px; min-width: 44px; justify-content: center;
-    }
-    .nav a.nav-home .word { display: none; }
-  }
+  @container (max-width: 360px) { .nav { gap: 11px; } }
   /* The blur and tint sit on a taller layer that fades out underneath
      the bar, rather than on .bar itself. A backdrop-filter stops dead at
      its own element's edge, so a 52px bar drew a hard step straight
@@ -196,25 +187,6 @@
     text-decoration: none; white-space: nowrap;
   }
   .nav a:hover { color: #fff; }
-  /* Way back. The wordmark was the only route home and nobody reads a
-     wordmark as a button, so people were reaching for the browser's back
-     arrow instead. This one is filled rather than plain text, which is the
-     whole point of it - it has to look like something you press. It is on
-     the subpages only; on the home page it would point at itself. */
-  .nav a.nav-home {
-    display: inline-flex; align-items: center; gap: 7px;
-    margin-right: clamp(2px, 0.6vw, 10px);
-    padding: 0 clamp(10px, 0.85vw, 14px); min-height: 32px;
-    border-radius: 2px; font-weight: 300; color: #fff;
-    background: rgba(255, 255, 255, 0.1);
-    transition: background-color 150ms ease;
-  }
-  .nav a.nav-home:hover, .nav a.nav-home:focus-visible {
-    background: rgba(255, 255, 255, 0.19);
-  }
-  .nav a.nav-home span { font-size: 1.1em; line-height: 1; }
-  /* The page you are already on reads as the heading it is, not as a way to
-     get there. */
   .nav a[aria-current="page"] { color: rgba(255, 255, 255, 0.42); }
   .nav a[aria-current="page"]:hover { color: rgba(255, 255, 255, 0.62); }
 
@@ -1118,6 +1090,22 @@
        leaves the box edge below the letters, so an even split here would
        sit the rule nearer the cards than the word */
     padding-bottom: 6px; border-bottom: var(--rule);
+  }
+  /* The way back. It was a filled button in the nav and it looked like a
+     browser control bolted onto the page; here it is a word beside the
+     title, in the title's own row, with the rule under both. Still the
+     first thing in the tab order after the bar, and still wide enough to
+     tap - the padding is doing that, not a box. */
+  .sec-h { justify-content: flex-start; }
+  .sec-h .back {
+    margin-left: clamp(13px, 1.5vw, 24px); padding: 5px 0; min-width: 44px;
+    font-size: var(--t-nav); font-weight: 300; letter-spacing: 0.04em;
+    color: rgba(255, 255, 255, 0.5); text-decoration: none;
+    transition: color 150ms ease;
+  }
+  .sec-h .back:hover, .sec-h .back:focus-visible {
+    color: #fff; text-decoration: underline;
+    text-underline-offset: 3px; text-decoration-thickness: 0.5px;
   }
   .proj-layout { margin-top: 12px; }
   .sec-h h1, .sec-h h2 {

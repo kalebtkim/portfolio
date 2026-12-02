@@ -269,7 +269,8 @@
         "js/content.js and it shows up here and in the index.</p></div></section>";
 
     el.innerHTML =
-      '<div class="sec-h"><h2>Projects</h2></div>' +
+      '<div class="sec-h"><h2>Projects</h2>' +
+      '<a class="back" href="index.html">Back</a></div>' +
       '<div class="proj-layout"><div class="index-col">' + index + '</div>' + '<div class="proj-list">' + cards + "</div></div>";
 
     spy(list);
@@ -574,7 +575,8 @@
         "js/content.js and it shows up here.</p></div></section>";
 
     el.innerHTML =
-      '<div class="sec-h"><h2>Notes</h2></div>' +
+      '<div class="sec-h"><h2>Notes</h2>' +
+      '<a class="back" href="index.html">Back</a></div>' +
       '<div class="proj-list">' + cards + "</div>";
   }
 
