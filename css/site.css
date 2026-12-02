@@ -747,9 +747,10 @@
   .spot {
     display: grid; margin: 0;
     gap: clamp(26px, 3.4vw, 52px);
-    /* The hero's split, repeated: the project under the prose, notes
-       under the history, so one inner edge runs the length of the page. */
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    /* Each panel keeps the width it had when they swapped sides: the
+       project is still the wide one, so with notes now on the left the
+       tracks read narrow then wide. */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
     align-items: stretch;
   }
   /* The thumbnail. It fills the panel's width and keeps the image's own
@@ -761,15 +762,18 @@
      proportions it stood 319px tall and put the page 64px over. Cropped
      to a band instead, and the crop is held a little above centre, where
      the model sits. */
+  /* No tint behind it either: the shots are cut out of their viewports now,
+     so the page shows through the model rather than a panel showing through
+     the shot. Held inside the band rather than filling it, since a cutout
+     cropped by its edges loses an arm. */
   .spot-shot {
     display: block; margin: clamp(10px, 1.5vh, 18px) 0 0;
-    width: 100%; height: clamp(84px, 17vh, 240px);
-    border-radius: 2px; overflow: hidden; line-height: 0;
-    background: rgba(255, 255, 255, 0.03);
+    width: 100%; height: clamp(84px, 22vh, 290px);
+    border-radius: 0; overflow: hidden; line-height: 0; background: none;
   }
   .spot-shot img {
     display: block; width: 100%; height: 100%;
-    object-fit: cover; object-position: 50% 44%;
+    object-fit: contain; object-position: 0% 50%;
     transition: opacity 180ms ease;
   }
   .spot-shot:hover img { opacity: 0.86; }
@@ -1072,9 +1076,10 @@
   .proj-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 18px; padding: 16px; }
   .proj-body.solo { grid-template-columns: minmax(0, 1fr); }
   .proj-body figure { margin: 0; }
+  /* Cutouts, so no fill behind them and nothing cropped off their edges. */
   .proj-body img {
-    width: 100%; aspect-ratio: 16 / 10; object-fit: cover;
-    display: block; background: #0a0a0b; border: 0;
+    width: 100%; aspect-ratio: 16 / 10; object-fit: contain;
+    display: block; background: none; border: 0;
   }
   .proj-text { display: grid; gap: 9px; align-content: start; }
   .proj-text h3 {

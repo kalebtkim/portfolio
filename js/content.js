@@ -99,13 +99,13 @@ window.SITE = {
       tag: "Built",
       title: "UAV Frame Build/Simulation",
       stack: "Autodesk Inventor, FEA, CAD, ABS",
-      image: "img/proj-uav-frame.jpg",
+      image: "img/proj-uav-frame.webp",
       body: `
-Rebuilt an old UAV airframe in CAD to repurpose its parts, sized against a 250 x 178 x 65 mm envelope in ABS, with the centre plate, arms, motor mounts and landing gear reworked for a cleaner print finish and a theoretical mould.
+Old airframe rebuilt in CAD for a 250 x 178 x 65 mm envelope in ABS. Centre plate, arms, motor mounts and landing gear reworked for a cleaner print finish and a theoretical mould.
 
-Held the four landing feet and pushed 30 N straight down through the centre. Highest stress came out at 4.44 MPa against ABS breaking around 40, with all four arm joints loading about equally and the arm tips and feet close to negligible - nearly nine times the margin the frame needs, with wall thickness set by what the mould can produce.
+Feet held, 30 N down through the centre. Peak 4.44 MPa against ABS at 40 - nearly 9x margin, load even across all four arm joints. Wall thickness set by the mould.
 
-Inventor constrained the study: a single static load on one mesh, material properties from its own library rather than measured, and no motor thrust or airflow in the model.
+Single static load, one mesh, library material properties, no thrust or airflow.
 `
     },
 
@@ -114,15 +114,13 @@ Inventor constrained the study: a single static load on one mesh, material prope
       tag: "Built",
       title: "UAV Basic CAD/Simulation",
       stack: "SolidWorks, URDF, ROS 2, Gazebo, PX4 SITL",
-      image: "img/proj-uav-cad.jpg",
+      image: "img/proj-uav-cad.webp",
       body: `
-A CAD model of a UAV based on DroneBlock's DEXI 5 platform, built in SolidWorks for AVR competition use.
+DroneBlock DEXI 5 platform modelled in SolidWorks for AVR competition use.
 
-Converted the assembly to URDF with the sw_urdf exporter, which is how ROS describes a robot's geometry and movement. The link and joint tree treats the frame as the base link, branches the motors off it and links the propellers off the motors; the props are revolute joints with their axes along the path of revolution, and each link carries its own origin, mesh and inertial properties. The model loads and runs in Gazebo Harmonic with RViz visualization.
+Exported to URDF with sw_urdf: frame as base link, motors branching off it, props as revolute joints on the axis of revolution, inertial properties per link. Runs in Gazebo Harmonic with RViz.
 
-The simulation stack runs on WSL2: ROS 2 Iron, Gazebo Harmonic, PX4 SITL and the ROS/Gazebo bridging. I owned the design workflow and simulation architecture and how the pieces fit together; teammates handled the MAVROS/MAVLink bridge and control-side integration.
-
-Next for competition use: image-based object detection through Python nodes, a SvelteKit telemetry and video dashboard, and Python middleware bridging ROS 2 to the front end.
+Stack on WSL2 - ROS 2 Iron, Gazebo Harmonic, PX4 SITL. Mine: design workflow and simulation architecture. Teammates: MAVROS/MAVLink bridge and control-side integration.
 `
     },
 
@@ -131,15 +129,15 @@ Next for competition use: image-based object detection through Python nodes, a S
       tag: "Built",
       title: "Bolted Mount Plate",
       stack: "Ansys, FEA, Inventor, 6061-T6",
-      image: "img/proj-mount-plate.jpg",
+      image: "img/proj-mount-plate.webp",
       body: `
-A mount plate sized for a 1,500 lbf axial load, run through Ansys to check stress, deflection and whether the mesh holds the load.
+4 x 4 in plate, 3/8 in thick, 6061-T6, four 1/4-20 clearance holes inset 0.6 in. Modelled in Inventor, exported as STEP.
 
-A 4 x 4 in plate, 3/8 in thick in 6061-T6 aluminium, with four 1/4-20 clearance holes inset 0.6 in. Modelled in Inventor, exported as STEP. The load case puts 1,500 lbf across the top face with cylindrical supports on the four bores, static linear, run at three mesh densities.
+1,500 lbf across the top face, cylindrical supports on the four bores, static linear at three mesh densities.
 
-Peak von Mises came out at 58.8 MPa at the bolt holes - a safety factor of 4.7 against 276 MPa yield - with maximum deflection of 0.0218 mm at the centre. Stress peaks at the holes and deflection at the centre: the bolt holes carry most of the load path, the centre carries the bending.
+Peak von Mises 58.8 MPa at the holes - FoS 4.7 against 276 MPa yield. Max deflection 0.0218 mm at the centre: holes carry the load path, the centre carries the bending.
 
-The peak figure is not quite honest, since the holes have perfectly sharp edges in CAD and sharp corners produce infinite stress in the analysis; filleting them, as a drilled hole actually is, would give a truer maximum. Not covered: static linear only, no bolt preload, no bolt-to-bore contact, no fatigue, and the load applied as uniform pressure rather than through a real bolted joint.
+The holes are sharp-edged in CAD, so the peak reads high - filleting them would give a truer figure. No bolt preload, no contact, no fatigue.
 `
     },
 
@@ -195,11 +193,9 @@ A single reaction wheel provides control about one axis.
       blurb: "Safe mode and limit monitoring",
       stack: "C++, F´, state machines",
       body: `
-A state machine monitoring system health and placing the control loop in safe mode on fault detection.
+State machine watching system health, dropping the control loop into safe mode on a fault. Monitors sensor timeout, wheel momentum saturation and attitude divergence.
 
-Monitored conditions include sensor timeout, reaction wheel momentum saturation, and attitude divergence. Each condition requires a configurable number of consecutive failures before triggering, preventing a false trip from a single outlying sample.
-
-Safe mode persists until cleared by ground command. Each transition emits an event carrying the triggering condition and the breaching value.
+Each condition needs a configurable run of consecutive failures, so one outlying sample cannot trip it. Safe mode holds until cleared by ground command; every transition emits the condition and the breaching value.
 `
     },
 
@@ -210,11 +206,9 @@ Safe mode persists until cleared by ground command. Each transition emits an eve
       blurb: "Hardware in the loop testing",
       stack: "C++, F´, Python, rigid body dynamics",
       body: `
-A simulator running on the host, closing the control loop around an unmodified flight binary.
+Simulator on the host closing the control loop around an unmodified flight binary: rigid body dynamics integrated host-side, synthesized IMU samples returned over serial, wheel commands fed back in.
 
-Rigid body dynamics are integrated on the host, synthesized IMU samples are returned to the flight software over a serial link, and wheel commands are fed back into the simulation.
-
-Substitution occurs at the driver boundary, so the flight build contains no code specific to the simulation. Available test cases include a 30 deg/s tumble at separation, injected gyro bias, wheel saturation during a slew, and batched randomized initial conditions.
+Substitution happens at the driver boundary, so the flight build carries no simulation-specific code. Cases: a 30 deg/s tumble at separation, injected gyro bias, wheel saturation mid-slew, batched random initial conditions.
 `
     }
 

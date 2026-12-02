@@ -293,8 +293,8 @@
               "</a>"
             : "") +
           (stack ? '<span class="spot-stack">' + esc(stack) + "</span>" : "") +
-          '<div class="spot-foot"><a class="spot-go" href="projects.html">All ' +
-            list.length + " projects" + arrow() + "</a></div>" +
+          '<div class="spot-foot"><a class="spot-go" href="projects.html">All projects' +
+            arrow() + "</a></div>" +
         "</article>";
     }
 
