@@ -260,13 +260,14 @@
     display: grid; align-items: stretch;
     column-gap: clamp(26px, 3.4vw, 52px);
     row-gap: clamp(14px, 2.2vh, 26px);
-    /* Even halves. At 60/40 the prose had a third of the window to set in
-       and read as a narrow strip beside a very wide name; the name has
-       room to spare and the paragraph had none, so they share it. Stated
-       rather than left to auto-fit, because the width the columns turn at
-       is named once further down - these measure against a different box
-       from the band below and would otherwise each pick their own. */
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    /* The wide column takes the name, the prose and the contact line; the
+       narrow one takes education and experience. The band below runs on
+       the same two widths, so the project sits under the prose and notes
+       under the history. Stated rather than left to auto-fit, because the
+       width they turn at is named once further down - the two bands
+       measure against different boxes and would otherwise each pick
+       their own. */
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
   }
   /* The name is sized against THIS column, not the window: the column is
      now about half the page, and a viewport-based size overran it. cqw
@@ -311,11 +312,7 @@
      the text when the column is short */
   /* The prose sits in the right-hand column now, over the name's old
      place, with the history under it rather than beside it. */
-  /* The notes cell is a cell of the grid, stretched by its row, and the
-     panel fills it. Its button is already pushed to its own foot, so that
-     button is what ends up level with "see 4 more" opposite. */
-  #notes-card { display: flex; min-width: 0; }
-  #notes-card > .spot-card { flex: 1 1 auto; }
+
   .summary { margin: 0; display: grid; gap: 20px; align-content: start; }
   /* A two by two table: the two profiles across the top, the address and
      where he is underneath. No box around them and no rules between: they
@@ -323,24 +320,24 @@
      the column is too narrow for that, and the spacing is what separates
      them. A panel here was one more edge on a page that has stopped
      drawing them. */
-  /* A row of its own, across both columns. In half a row the four of them
-     needed about 490px and had 420, so the line broke in two - and the
-     email is most of that width and cannot be shortened into a handle the
-     way the profiles could. Given the whole measure it fits with room to
-     spare at any desktop width, and it still sits directly under the
-     name, which is what it is there to do. */
+  /* Under the prose, at the foot of the left column, on one line. The
+     four of them measure 468px of text in a 507px column, so a 34px gap
+     put them 63px over and the place dropped to a second line. The gap
+     comes in and the text ramps on width along with everything else - it
+     was the last thing in here still set in fixed pixels. */
   .reach {
-    grid-column: 1 / -1;
+    margin-top: clamp(14px, 2vh, 24px);
     display: flex; flex-wrap: wrap; align-items: center;
-    max-width: 100%; gap: 10px clamp(18px, 2.4vw, 34px);
+    max-width: 100%; gap: 9px clamp(10px, 0.95vw, 18px);
   }
   /* The three have to share one line inside a column that is half the
      page, so the segments are trimmed to what identifies them: the handle
      without the host in front of it, and no external-link arrow, which the
      outline and the hover already say. */
   .reach .seg {
-    display: inline-flex; align-items: center; gap: 7px;
-    padding: 4px 0; font: inherit; font-size: 12.5px; font-weight: 300;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 0; font: inherit; font-weight: 300;
+    font-size: clamp(10.2px, 0.70vw, 12.5px);
     color: rgba(255, 255, 255, 0.97); text-decoration: none; cursor: pointer;
     background: none; border: 0; border-radius: 0; white-space: nowrap;
     transition: color 150ms ease;
@@ -729,10 +726,9 @@
   .spot {
     display: grid; margin: 0;
     gap: clamp(26px, 3.4vw, 52px);
-    /* The hero's split, reversed: 40 then 60 under 60 then 40. The inner
-       edge deliberately does not line up with the one above it here -
-       that is the point of turning the proportion over. */
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    /* The hero's split, repeated: the project under the prose, notes
+       under the history, so one inner edge runs the length of the page. */
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
     align-items: stretch;
   }
   /* The thumbnail. It fills the panel's width and keeps the image's own
@@ -740,11 +736,7 @@
      changed here. */
   .spot-shot {
     display: block; margin: clamp(14px, 1.8vh, 22px) 0 0;
-    /* Capped, not full width. The panel runs the whole measure now, and a
-       1200x720 plot stretched across it stood over 500px tall and swamped
-       everything under it. Held to 560 it reads as a figure in the panel
-       rather than as the panel. */
-    width: min(100%, 560px);
+    width: 100%;
     border-radius: 2px; overflow: hidden; line-height: 0;
     background: rgba(255, 255, 255, 0.03);
   }
@@ -760,13 +752,6 @@
     color: rgba(255, 255, 255, 0.74);
   }
 
-  /* With notes lifted into the hero there is one card down here and it
-     takes the whole measure, not the 60% its half of the pair had. This
-     has to come after the rule above it, not before: the two selectors
-     carry the same weight, so the later one is the one that counts, and
-     the first time round it sat higher in the file and lost - the card
-     stayed in a 40% track. */
-  .spot-wide { grid-template-columns: minmax(0, 1fr); }
   /* The single width both grids turn at. auto-fit used to work this out
      for each of them from its own track minimum, which was fine while the
      two were identical and is not now they are weighted - and the hero
