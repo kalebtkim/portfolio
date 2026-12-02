@@ -257,6 +257,7 @@
             '<div class="proj-body' + (p.image ? "" : " solo") + '">' +
             (p.image ? '<figure><img src="' + esc(p.image) + '" alt="" loading="lazy"></figure>' : "") +
             '<div class="proj-text"><h3>' + esc(p.title || p.name) + "</h3>" + paras(p.body) +
+            (p.role ? '<p class="role">' + esc(p.role) + "</p>" : "") +
             (p.result ? '<p class="res"><b>Result</b>' + esc(p.result) + "</p>" : "") +
             (p.stack ? '<dl class="stack"><dt>Stack</dt><dd>' + esc(p.stack) + "</dd></dl>" : "") +
             (btns ? '<p class="btns">' + btns + "</p>" : "") +

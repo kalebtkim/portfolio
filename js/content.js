@@ -101,12 +101,11 @@ window.SITE = {
       stack: "Autodesk Inventor, FEA, CAD, ABS",
       image: "img/proj-uav-frame.webp",
       body: `
-Old airframe rebuilt in CAD for a 250 x 178 x 65 mm envelope in ABS. Centre plate, arms, motor mounts and landing gear reworked for a cleaner print finish and a theoretical mould.
+A rebuild of an old UAV airframe in CAD, so its parts could be reused. The centre plate, arms, motor mounts and landing gear were redrawn to print cleanly and to suit a mould later, inside a 250 x 178 x 65 mm envelope in ABS.
 
-Feet held, 30 N down through the centre. Peak 4.44 MPa against ABS at 40 - nearly 9x margin, load even across all four arm joints. Wall thickness set by the mould.
-
-Single static load, one mesh, library material properties, no thrust or airflow.
-`
+Stress test: feet held, 30 N pushed down through the centre. Peak stress 4.44 MPa, against ABS breaking near 40 - about nine times the margin needed. Load sits evenly across all four arm joints.
+`,
+      role: "Solo. Autodesk Inventor."
     },
 
     {
@@ -116,12 +115,11 @@ Single static load, one mesh, library material properties, no thrust or airflow.
       stack: "SolidWorks, URDF, ROS 2, Gazebo, PX4 SITL",
       image: "img/proj-uav-cad.webp",
       body: `
-DroneBlock DEXI 5 platform modelled in SolidWorks for AVR competition use.
+A CAD model of a UAV for AVR competition use, based on DroneBlock's DEXI 5 platform, set up so it can fly in simulation before anything is built.
 
-Exported to URDF with sw_urdf: frame as base link, motors branching off it, props as revolute joints on the axis of revolution, inertial properties per link. Runs in Gazebo Harmonic with RViz.
-
-Stack on WSL2 - ROS 2 Iron, Gazebo Harmonic, PX4 SITL. Mine: design workflow and simulation architecture. Teammates: MAVROS/MAVLink bridge and control-side integration.
-`
+The assembly exports to URDF, which is how ROS describes a robot: the frame is the base, the motors hang off it, the propellers spin on the motors. It runs in Gazebo with PX4 flight software, all on WSL2.
+`,
+      role: "Team project for AVR. I did the design and the simulation setup; teammates did the MAVLink bridge and the control side. SolidWorks, ROS 2 and Gazebo."
     },
 
     {
@@ -131,14 +129,13 @@ Stack on WSL2 - ROS 2 Iron, Gazebo Harmonic, PX4 SITL. Mine: design workflow and
       stack: "Ansys, FEA, Inventor, 6061-T6",
       image: "img/proj-mount-plate.webp",
       body: `
-4 x 4 in plate, 3/8 in thick, 6061-T6, four 1/4-20 clearance holes inset 0.6 in. Modelled in Inventor, exported as STEP.
+An FEA exercise: a bolted aluminium plate, loaded until I could see where it bends and where it would break. A 4 x 4 in plate, 3/8 in thick, 6061-T6, with four bolt holes.
 
-1,500 lbf across the top face, cylindrical supports on the four bores, static linear at three mesh densities.
+Pushed 1,500 lbf down on the face, held at the bolt holes, solved three times at different mesh sizes to check the answer held. Peak stress 58.8 MPa, 4.7 times under yield; it sags 0.0218 mm in the middle. The holes carry the load, the middle takes the bending.
 
-Peak von Mises 58.8 MPa at the holes - FoS 4.7 against 276 MPa yield. Max deflection 0.0218 mm at the centre: holes carry the load path, the centre carries the bending.
-
-The holes are sharp-edged in CAD, so the peak reads high - filleting them would give a truer figure. No bolt preload, no contact, no fatigue.
-`
+The holes are drawn with sharp edges, which reads as higher stress than a real drilled hole, so that peak is pessimistic.
+`,
+      role: "Solo. Ansys and Inventor."
     },
 
     /* ---- CubeSat attitude control on F´ ----
@@ -152,10 +149,11 @@ The holes are sharp-edged in CAD, so the peak reads high - filleting them would 
       blurb: "Sensor driver",
       stack: "C++, F´, FPP, I2C, GoogleTest",
       body: `
-An F´ component reading a 9-DoF IMU over I2C, publishing calibrated angular rate and acceleration as telemetry at 10 Hz.
+The driver that reads the motion sensor: a 9-DoF IMU on I2C, sending angular rate and acceleration out as telemetry ten times a second.
 
-Bus error paths are handled explicitly. Device timeout, short reads, and readings of all zeros are each reported as distinct events rather than retried in place.
-`
+Bus faults are reported, not swallowed. A timeout, a short read and a reading of all zeros are three different events on the ground.
+`,
+      role: "Solo. C++ on F´."
     },
 
     {
@@ -165,10 +163,11 @@ Bus error paths are handled explicitly. Device timeout, short reads, and reading
       blurb: "Sensor fusion",
       stack: "C++, F´, quaternion math",
       body: `
-A passive F´ component fusing gyroscope, accelerometer and magnetometer data into a quaternion attitude estimate.
+Works out which way the satellite is pointing, from the gyroscope, accelerometer and magnetometer together.
 
-A complementary filter integrates angular rate at high frequency and corrects against the gravity and magnetic north reference at low frequency, bounding gyro drift without tracking sensor noise. Filter gain is exposed as a parameter tunable from the ground.
-`
+The gyro is fast but drifts; gravity and magnetic north are steady but noisy. A complementary filter leans on the gyro moment to moment and corrects against the steady references slowly, so the drift never builds up. Its gain can be tuned from the ground.
+`,
+      role: "Solo. C++ on F´."
     },
 
     {
@@ -178,12 +177,11 @@ A complementary filter integrates angular rate at high frequency and corrects ag
       blurb: "Attitude control",
       stack: "C++, F´, PWM, control theory",
       body: `
-PD control on quaternion error, driving a reaction wheel to a commanded attitude.
+Turns the satellite to where it has been told to point, by spinning a reaction wheel against it.
 
-The implementation is split across two components: a passive component holding the control law, and an active component owning the PWM output. The separation allows unit testing of the control law on the host with no hardware attached.
-
-A single reaction wheel provides control about one axis.
-`
+Split in two on purpose: one piece holds the maths, another owns the motor output. That way the control law can be tested on a laptop with no hardware plugged in. One wheel, so one axis.
+`,
+      role: "Solo. C++ on F´."
     },
 
     {
@@ -193,10 +191,11 @@ A single reaction wheel provides control about one axis.
       blurb: "Safe mode and limit monitoring",
       stack: "C++, F´, state machines",
       body: `
-State machine watching system health, dropping the control loop into safe mode on a fault. Monitors sensor timeout, wheel momentum saturation and attitude divergence.
+Watches for things going wrong and drops the satellite into safe mode when they do: a sensor gone quiet, a wheel spun up as far as it goes, an attitude drifting away from where it should be.
 
-Each condition needs a configurable run of consecutive failures, so one outlying sample cannot trip it. Safe mode holds until cleared by ground command; every transition emits the condition and the breaching value.
-`
+Each needs to fail several times in a row before it counts, so one bad sample cannot trip it. Safe mode holds until the ground clears it, and every trip reports what caused it and by how much.
+`,
+      role: "Solo. C++ on F´."
     },
 
     {
@@ -206,10 +205,11 @@ Each condition needs a configurable run of consecutive failures, so one outlying
       blurb: "Hardware in the loop testing",
       stack: "C++, F´, Python, rigid body dynamics",
       body: `
-Simulator on the host closing the control loop around an unmodified flight binary: rigid body dynamics integrated host-side, synthesized IMU samples returned over serial, wheel commands fed back in.
+Flies the satellite on a desk. A simulator on the laptop pretends to be the hardware: it works out how the satellite would move, feeds fake sensor readings back over a serial cable, and takes the wheel commands as its own input.
 
-Substitution happens at the driver boundary, so the flight build carries no simulation-specific code. Cases: a 30 deg/s tumble at separation, injected gyro bias, wheel saturation mid-slew, batched random initial conditions.
-`
+The swap happens at the driver, so the flight software is the same build either way - nothing in it knows it is being tested. Cases include a tumble at launch separation, a drifting gyro, and a wheel hitting its limit mid-turn.
+`,
+      role: "Solo. C++ on F´, simulator in Python."
     }
 
   ],

@@ -116,6 +116,16 @@
     .brand span { display: none; }
     .nav { gap: 14px; }
   }
+  /* Narrower still, and the way-back button gives up its word. The arrow
+     alone in a filled box still reads as a control, which the three plain
+     links beside it do not, and that is the part worth keeping. */
+  @container (max-width: 360px) {
+    .nav { gap: 11px; }
+    .nav a.nav-home {
+      margin-right: 0; padding: 0 9px; min-width: 44px; justify-content: center;
+    }
+    .nav a.nav-home .word { display: none; }
+  }
   /* The blur and tint sit on a taller layer that fades out underneath
      the bar, rather than on .bar itself. A backdrop-filter stops dead at
      its own element's edge, so a 52px bar drew a hard step straight
@@ -186,6 +196,27 @@
     text-decoration: none; white-space: nowrap;
   }
   .nav a:hover { color: #fff; }
+  /* Way back. The wordmark was the only route home and nobody reads a
+     wordmark as a button, so people were reaching for the browser's back
+     arrow instead. This one is filled rather than plain text, which is the
+     whole point of it - it has to look like something you press. It is on
+     the subpages only; on the home page it would point at itself. */
+  .nav a.nav-home {
+    display: inline-flex; align-items: center; gap: 7px;
+    margin-right: clamp(2px, 0.6vw, 10px);
+    padding: 0 clamp(10px, 0.85vw, 14px); min-height: 32px;
+    border-radius: 2px; font-weight: 300; color: #fff;
+    background: rgba(255, 255, 255, 0.1);
+    transition: background-color 150ms ease;
+  }
+  .nav a.nav-home:hover, .nav a.nav-home:focus-visible {
+    background: rgba(255, 255, 255, 0.19);
+  }
+  .nav a.nav-home span { font-size: 1.1em; line-height: 1; }
+  /* The page you are already on reads as the heading it is, not as a way to
+     get there. */
+  .nav a[aria-current="page"] { color: rgba(255, 255, 255, 0.42); }
+  .nav a[aria-current="page"]:hover { color: rgba(255, 255, 255, 0.62); }
 
   /* the art, and a gradient that fades it into the page */
   /* min-height, not height: the intro is in normal flow, so a narrow window
@@ -315,6 +346,26 @@
       0 0 150px rgba(0, 0, 0, 0.86);
   }
 
+  /* A haze behind the hero text, under the words and over the art. The
+     per-glyph halos below can only darken what a letter touches; where the
+     video is at its brightest the gaps between the letters stay bright, and
+     the line as a whole is what gets hard to read. This darkens the whole
+     area instead, as a wide ellipse centred on the text that is already
+     transparent well before it reaches any edge, so there is no box: the
+     art is still there underneath, just an f-stop down where the reading
+     happens. .intro carries z-index, so -1 sits inside its stacking context
+     - behind the text, still in front of the art. */
+  .intro::before {
+    content: ""; position: absolute; z-index: -1; pointer-events: none;
+    left: 0; right: 0; top: 0; bottom: calc(var(--hero-gap) * -1);
+    background:
+      radial-gradient(128% 104% at 27% 52%,
+        rgba(0, 0, 0, 0.56) 0%,
+        rgba(0, 0, 0, 0.44) 34%,
+        rgba(0, 0, 0, 0.24) 58%,
+        rgba(0, 0, 0, 0.08) 76%,
+        transparent 88%);
+  }
   /* a tight opaque ring so the dots do not read through the letterforms,
      then widening halos to lift the text off the art */
   .summary p {
@@ -994,8 +1045,8 @@
   .spot-go:hover, .spot-go:focus-visible { color: #fff; }
   /* the arrow is a stroked path: without a stroke it fills black */
   .spot-go .ico {
-    width: .9em; height: .9em; margin-left: .6em; vertical-align: -.08em;
-    fill: none; stroke: currentColor; stroke-width: 1.15;
+    width: .92em; height: .92em; margin-left: .6em; vertical-align: -.08em;
+    fill: none; stroke: currentColor; stroke-width: 0.8;
     stroke-linecap: round; stroke-linejoin: round;
   }
   /* the notes side is a count, not a paragraph */
@@ -1118,25 +1169,58 @@
 
   .proj-list { display: grid; gap: 14px; align-content: start; }
   /* left column is the thumbnail slot; set `image:` on a project to fill it */
-  .proj-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 18px; padding: 16px; }
-  .proj-body.solo { grid-template-columns: minmax(0, 1fr); }
-  .proj-body figure { margin: 0; }
-  /* Cutouts, so no fill behind them and nothing cropped off their edges. */
-  .proj-body img {
-    width: 100%; aspect-ratio: 16 / 10; object-fit: contain;
-    display: block; background: none; border: 0;
+  /* align-items at its default stretched the figure to the height of the
+     text beside it, and the picture inside kept its own size - so every
+     card carried a column of empty space under its shot, up to 220px of
+     it. The figure sizes to the picture now, and the shot takes a little
+     under half so the words get the longer measure of the two. */
+  /* The shot floats rather than taking a column of its own. In two columns
+     the text always ran longer than the picture, so the bottom of the
+     picture's column was dead space on every card; floated, the paragraphs
+     run beside the shot and then close under it. */
+  .proj-body { padding: 15px 16px 16px; }
+  .proj-body figure {
+    float: left; width: 42%; margin: 2px 18px 6px 0;
   }
-  .proj-text { display: grid; gap: 9px; align-content: start; }
+  .proj-body.solo { }
+  @container (max-width: 560px) {
+    .proj-body figure { float: none; width: 100%; margin: 0 0 14px; }
+  }
+  /* Cutouts: no fill behind them, nothing cropped off their edges, and
+     their own proportions rather than a fixed band, which on a cutout only
+     adds empty space above and below the model. */
+  .proj-body img {
+    width: 100%; height: auto; display: block;
+    background: none; border: 0;
+  }
+  /* Not a grid any more, so the paragraphs can wrap round the float; the
+     stack rule clears it so it always spans the full width. */
+  .proj-text > * { margin: 0; }
+  .proj-text > * + * { margin-top: 9px; }
   .proj-text h3 {
     margin: 0; font-family: var(--display); font-weight: 100;
-    font-size: var(--t-lead); letter-spacing: 0.03em; line-height: 1.25; color: #fff;
+    font-size: clamp(17px, 1.18vw, 21px);
+    letter-spacing: 0.03em; line-height: 1.25; color: #fff;
   }
-  .proj-text p { font-size: var(--t-nav); line-height: 1.95; color: rgba(255, 255, 255, 0.78); }
+  /* Smaller and set tighter. At 1.95 over a 300px measure the paragraphs
+     were more line-gap than line. */
+  .proj-text p {
+    font-size: clamp(11.6px, 0.76vw, 13px); line-height: 1.62;
+    color: rgba(255, 255, 255, 0.8);
+  }
+  /* Who did it and what with: a credit, not another paragraph of the
+     write-up, so it is set apart from the prose above it. */
+  .proj-text .role {
+    clear: both; padding-top: 9px;
+    font-size: clamp(10.8px, 0.7vw, 12px);
+    color: rgba(255, 255, 255, 0.55);
+  }
   .proj-text .res { color: rgba(255, 255, 255, 0.72); }
   .proj-text .res b { font-weight: 400; color: rgba(255, 255, 255, 0.58); margin-right: .6em; }
   .stack {
+    clear: both;
     display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px;
-    padding-top: 11px; border-top: var(--rule);
+    margin-top: 11px; padding-top: 11px; border-top: var(--rule);
     font-size: 11.5px;
   }
   .stack dt { color: rgba(255, 255, 255, 0.55); }
