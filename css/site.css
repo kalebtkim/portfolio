@@ -218,11 +218,11 @@
        arrives, so what sits under the next section is the page's own
        colour and not a cropped picture. */
     -webkit-mask-image: linear-gradient(to bottom,
-      #000 0%, #000 52%, rgba(0, 0, 0, 0.72) 72%,
-      rgba(0, 0, 0, 0.32) 87%, transparent 100%);
+      #000 0%, #000 50%, rgba(0, 0, 0, 0.70) 70%,
+      rgba(0, 0, 0, 0.26) 84%, transparent 95%);
     mask-image: linear-gradient(to bottom,
-      #000 0%, #000 52%, rgba(0, 0, 0, 0.72) 72%,
-      rgba(0, 0, 0, 0.32) 87%, transparent 100%);
+      #000 0%, #000 50%, rgba(0, 0, 0, 0.70) 70%,
+      rgba(0, 0, 0, 0.26) 84%, transparent 95%);
   }
   .hero::after {
     content: ""; position: absolute; inset: 0; pointer-events: none;
@@ -335,7 +335,19 @@
        was still at half strength where the box stopped, which drew a hard
        vertical line down the page - measured at x=113 - exactly the kind
        of edge this exists to avoid. */
-    left: -24vw; right: -14vw; top: -14vh; bottom: -14vh;
+    left: -24vw; right: -14vw; top: -14vh; bottom: 0;
+    /* .hero clips, and the box used to run 14vh past that clip: the cut
+       came down through the middle of the haze and drew a line across the
+       page at the hero's edge, 2 luminance levels of it, right where the
+       art is meant to be dissolving into nothing. The box now ends where
+       the clip does and the mask takes it to zero by the time it gets
+       there, so there is nothing left at the edge to cut. */
+    -webkit-mask-image: linear-gradient(to bottom,
+      #000 0%, #000 80%, rgba(0, 0, 0, 0.76) 90%,
+      rgba(0, 0, 0, 0.34) 96%, transparent 100%);
+    mask-image: linear-gradient(to bottom,
+      #000 0%, #000 80%, rgba(0, 0, 0, 0.76) 90%,
+      rgba(0, 0, 0, 0.34) 96%, transparent 100%);
     /* Stops on an ease rather than in even steps: a linear ramp in alpha
        reads as a ring part way out, because the eye picks up the change in
        the rate of change rather than the change. */
@@ -594,8 +606,8 @@
      under a paragraph. */
   .card, .contactbar .in {
     position: relative; border: 0; border-radius: 2px;
-    background: rgba(9, 7, 16, 0.46);
-    backdrop-filter: blur(11px); -webkit-backdrop-filter: blur(11px);
+    background: rgba(9, 7, 16, 0.52);
+    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
   }
 
 
@@ -787,10 +799,10 @@
   .spot {
     display: grid; margin: 0;
     gap: clamp(26px, 3.4vw, 52px);
-    /* Each panel keeps the width it had when they swapped sides: the
-       project is still the wide one, so with notes now on the left the
-       tracks read narrow then wide. */
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    /* The project takes more of the row than it did. Notes holds three
+       short counts and nothing else, so at a third of the width it reads
+       as a square rather than as a wide panel with a hole in it. */
+    grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.72fr);
     align-items: stretch;
   }
   /* The thumbnail. It fills the panel's width and keeps the image's own
@@ -808,7 +820,7 @@
      cropped by its edges loses an arm. */
   .spot-shot {
     display: block; margin: clamp(10px, 1.5vh, 18px) 0 0;
-    width: 100%; height: clamp(84px, 22vh, 290px);
+    width: 100%; height: clamp(78px, 17.5vh, 230px);
     border-radius: 0; overflow: hidden; line-height: 0; background: none;
   }
   .spot-shot img {
@@ -987,9 +999,9 @@
     padding: var(--card-pad);
     margin-left: calc(var(--card-pad) * -1);
     border: 0; border-radius: 2px;
-    background: rgba(9, 7, 16, 0.46);
-    backdrop-filter: blur(11px);
-    -webkit-backdrop-filter: blur(11px);
+    background: rgba(9, 7, 16, 0.52);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
   }
   .spot-k {
     font-size: var(--t-label); font-weight: 400; letter-spacing: 0.22em;
