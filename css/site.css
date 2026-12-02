@@ -196,8 +196,16 @@
   }
   .art {
     position: absolute; inset: 0; display: block; width: 100%; height: 100%;
-    font-family: var(--mono);
-    filter: blur(4.4px) brightness(1.12) contrast(1.1) saturate(calc(1.4 * var(--vibrance-bg)));
+    /* Covers the band and is cropped, as the canvas was. The crop is held
+       low in the frame, which is where the piece before it was anchored:
+       the light is in the lower half and the text sits over the top. */
+    object-fit: cover; object-position: 50% 74%;
+    /* Most of the blur is baked into the file rather than applied here. A
+       filter on a video is a blur of the whole frame twenty-four times a
+       second, where the footage only has to be blurred once; pre-blurred
+       it also compresses better, 3.0MB against 3.7. What is left is the
+       softening for the upscale, and the colour, which costs little. */
+    filter: blur(1.2px) brightness(1.12) contrast(1.1) saturate(calc(1.4 * var(--vibrance-bg)));
     /* The art is faded out here rather than covered up by the scrim. The
        scrim had to reach the page colour exactly at the clip, which meant
        going opaque over the last tenth of the band, and against art this

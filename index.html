@@ -30,7 +30,16 @@
 </header>
 
 <div class="hero" id="top">
-  <canvas class="art" id="hero-art" role="img" aria-label="Animated ASCII art: dusk aarti on the ganga, lamps on the steps and diyas on the water"></canvas>
+  <video class="art" id="hero-art" autoplay muted loop playsinline preload="auto"
+         poster="media/hero-poster.jpg" aria-hidden="true" tabindex="-1">
+    <!-- A phone gets a 1.3MB cut of the same footage rather than the 3MB
+         one; behind the blur and the scrim, at that size, there is nothing
+         in it to see. Desktop is listed first on purpose: a browser that
+         ignores media here takes the first source it can play, and the
+         wrong way round that would serve the small file to everyone. -->
+    <source src="media/hero.mp4" type="video/mp4" media="(min-width: 700px)">
+    <source src="media/hero-small.mp4" type="video/mp4">
+  </video>
   <div class="intro">
     <div class="intro-text">
       <h1 class="name">Kaleb Kim</h1>
@@ -53,9 +62,6 @@
 
 <script src="js/content.js"></script>
 <script src="js/ascii-kit.js"></script>
-<script src="js/apollonian-gasket.js"></script>
-<script src="js/hero.js"></script>
-<script>window.initHeroArt();</script>
 <script src="js/pieces/tab-bar.js"></script>
 <script src="js/pieces/toast-stack.js"></script>
 <script src="js/pieces/inbox-list.js"></script>
