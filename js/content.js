@@ -47,7 +47,7 @@ window.SITE = {
 
   email: "caeroseoul@outlook.com",
 
-  location: "TX",
+  location: "TX, United States",
 
   links: [
     ["LinkedIn", "@kalebtkim", "https://www.linkedin.com/in/kalebtkim/", "img/linkedin.svg"],
@@ -88,6 +88,27 @@ window.SITE = {
   notes: [],
 
   projects: [
+
+    /* ---- the one on the home page ----
+       Carried over from the Google Slides portfolio: the middle of the
+       three on its Projects slide. Figures and wording are that deck's
+       own; the image is the Inventor stress plot lifted out of it. */
+
+    {
+      name: "UAV frame",
+      tag: "Built",
+      title: "UAV Frame Build/Simulation",
+      blurb: "Autodesk Inventor FEA",
+      stack: "Autodesk Inventor, FEA, CAD, ABS",
+      image: "img/proj-uav-frame.jpg",
+      body: `
+Rebuilt an old UAV airframe in CAD to repurpose its parts, sized against a 250 x 178 x 65 mm envelope in ABS, with the centre plate, arms, motor mounts and landing gear reworked for a cleaner print finish and a theoretical mould.
+
+Held the four landing feet and pushed 30 N straight down through the centre. Highest stress came out at 4.44 MPa against ABS breaking around 40, with all four arm joints loading about equally and the arm tips and feet close to negligible - nearly nine times the margin the frame needs, with wall thickness set by what the mould can produce.
+
+Inventor constrained the study: a single static load on one mesh, material properties from its own library rather than measured, and no motor thrust or airflow in the model.
+`
+    },
 
     /* ---- CubeSat attitude control on F´ ----
        Stubs for now. As each one gets built, fill in `result`, add a

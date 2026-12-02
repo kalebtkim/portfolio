@@ -196,9 +196,11 @@
       '<path d="M6 14.2C6 14.2 10.9 9.1 10.9 5.9A4.9 4.9 0 0 0 1.1 5.9C1.1 9.1 6 14.2 6 14.2Z"/>' +
       '<circle cx="6" cy="5.8" r="1.75"/></svg>';
 
-    el.innerHTML = links +
+    /* Email first, then the profiles, then the place. */
+    el.innerHTML =
       '<a class="seg" href="mailto:' + esc(S.email || "") + '">' + envelope +
       "<span>" + emailMarkup() + "</span></a>" +
+      links +
       (S.location
         ? '<span class="seg seg-flat">' + pin + "<span>" + esc(S.location) + "</span></span>"
         : "");
@@ -274,17 +276,24 @@
 
     var p = list[0], feature = "";
     if (p) {
+      /* The stack reads as a written list here rather than as a row of
+         tagged pills - the chips are still what the projects index uses,
+         where there are several to compare at a glance. */
       var stack = String(p.stack || "").split(",").map(function (t) {
         return t.trim();
-      }).filter(Boolean).map(function (t) {
-        return '<span class="chip">' + esc(t) + "</span>";
-      }).join("");
+      }).filter(Boolean).join(", ");
       feature =
         '<article class="spot-card">' +
           '<span class="spot-k">Project highlight</span>' +
           "<h3>" + esc(p.title || p.name) + "</h3>" +
           (p.blurb ? "<p>" + esc(p.blurb) + "</p>" : "") +
-          (stack ? '<span class="chips">' + stack + "</span>" : "") +
+          (p.image
+            ? '<a class="spot-shot" href="projects.html#' +
+              esc(p.id || slug(p.title || p.name)) + '">' +
+              '<img src="' + esc(p.image) + '" alt="" loading="lazy" decoding="async">' +
+              "</a>"
+            : "") +
+          (stack ? '<span class="spot-stack">' + esc(stack) + "</span>" : "") +
           '<div class="spot-foot"><a class="spot-go" href="projects.html">All ' +
             list.length + " projects" + arrow() + "</a></div>" +
         "</article>";
@@ -316,10 +325,10 @@
     var rows = notes.length
       ? row("Entries", notes.length) +
         row("Topics", nTopics || "\u2014") +
-        row("Updated", dash(notes[0].date)) +
-        row("Source", "Obsidian vault")
-      : row("Source", "Obsidian vault") +
-        row("Status", "Not connected yet");
+        row("Sources", dash(notes[0].date))
+      : row("Entries", "\u2014") +
+        row("Topics", "\u2014") +
+        row("Sources", "\u2014");
 
     var stats =
       '<article class="spot-card spot-notes">' +

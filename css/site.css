@@ -735,6 +735,31 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
     align-items: stretch;
   }
+  /* The thumbnail. It fills the panel's width and keeps the image's own
+     proportions, so a different screenshot dropped in later needs nothing
+     changed here. */
+  .spot-shot {
+    display: block; margin: clamp(14px, 1.8vh, 22px) 0 0;
+    /* Capped, not full width. The panel runs the whole measure now, and a
+       1200x720 plot stretched across it stood over 500px tall and swamped
+       everything under it. Held to 560 it reads as a figure in the panel
+       rather than as the panel. */
+    width: min(100%, 560px);
+    border-radius: 2px; overflow: hidden; line-height: 0;
+    background: rgba(255, 255, 255, 0.03);
+  }
+  .spot-shot img {
+    display: block; width: 100%; height: auto;
+    transition: opacity 180ms ease;
+  }
+  .spot-shot:hover img { opacity: 0.86; }
+  /* The stack, written out rather than set as pills. */
+  .spot-stack {
+    display: block; margin-top: clamp(12px, 1.6vh, 18px);
+    font-size: var(--t-dt); font-weight: 200; letter-spacing: 0.01em;
+    color: rgba(255, 255, 255, 0.74);
+  }
+
   /* With notes lifted into the hero there is one card down here and it
      takes the whole measure, not the 60% its half of the pair had. This
      has to come after the rule above it, not before: the two selectors
