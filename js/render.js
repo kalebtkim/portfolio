@@ -286,7 +286,6 @@
         '<article class="spot-card">' +
           '<span class="spot-k">Project highlight</span>' +
           "<h3>" + esc(p.title || p.name) + "</h3>" +
-          (p.blurb ? "<p>" + esc(p.blurb) + "</p>" : "") +
           (p.image
             ? '<a class="spot-shot" href="projects.html#' +
               esc(p.id || slug(p.title || p.name)) + '">' +

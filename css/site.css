@@ -268,16 +268,36 @@
        measure against different boxes and would otherwise each pick
        their own. */
     grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    /* Two rows, placed rather than flowed: the name has the first to
+       itself, the prose and the history share the second. That is what
+       puts the top of EDUCATION level with the first line of prose - one
+       row starting both, rather than a margin measured to match. */
+    grid-template-rows: auto 1fr;
   }
+  /* The name measures itself in cqw, so it needs a container that is its
+     own column. Left to the grid it measured against the whole width and
+     overflowed its half - the suite caught it cut off at two sizes. */
+  .intro > .name-box {
+    grid-column: 1; grid-row: 1;
+    container-type: inline-size; min-width: 0;
+  }
+  .intro > .intro-text { grid-column: 1; grid-row: 2; }
+  .intro > .hist-wrap { grid-column: 2; grid-row: 2; }
   /* The name is sized against THIS column, not the window: the column is
      now about half the page, and a viewport-based size overran it. cqw
      keeps the longest line fitting whatever the column turns out to be. */
   /* a column, so the contact strip can be pushed to its foot and finish
      level with the lists in the column beside it */
   .intro-text {
-    position: relative; container-type: inline-size;
+    position: relative;
     display: flex; flex-direction: column; align-items: flex-start;
+    /* Spread like the history opposite. Where the row is taller than this
+       cell's content - a tall window with little in it - the contact line
+       would otherwise stop at the end of the prose while the experience
+       list ran on to the foot of the row, and the two would not meet. */
+    justify-content: space-between;
   }
+
   /* no pool behind the type: the halos below carry it on their own */
   /* lines stop well short of the column edge rather than running across it */
   .summary { max-width: 640px; }
@@ -572,10 +592,11 @@
      the whole difference as a gap underneath. */
   .hist-wrap {
     position: relative; z-index: 2;
-    display: grid; gap: clamp(13px, 2.3vh, 34px); align-content: start;
-    /* the air that used to be the row gap, now that the contact line
-       sits between this and the name */
-    margin-top: clamp(22px, 3.6vh, 54px);
+    /* Spread, not stacked from the top: the row is as tall as the prose
+       and the contact line beside it, so spreading puts the foot of the
+       experience list level with the foot of the contacts. */
+    display: grid; gap: clamp(13px, 2.3vh, 34px);
+    align-content: space-between;
   }
   .hist-h {
     margin: 0 0 9px; font-size: var(--t-label); font-weight: 400;
@@ -734,14 +755,21 @@
   /* The thumbnail. It fills the panel's width and keeps the image's own
      proportions, so a different screenshot dropped in later needs nothing
      changed here. */
+  /* Sized off the window's height, not the image's. Everything on this
+     page is meant to be in view without scrolling, and the thumbnail is
+     the one thing here big enough to decide whether it is: at its own
+     proportions it stood 319px tall and put the page 64px over. Cropped
+     to a band instead, and the crop is held a little above centre, where
+     the model sits. */
   .spot-shot {
-    display: block; margin: clamp(14px, 1.8vh, 22px) 0 0;
-    width: 100%;
+    display: block; margin: clamp(10px, 1.5vh, 18px) 0 0;
+    width: 100%; height: clamp(84px, 17vh, 240px);
     border-radius: 2px; overflow: hidden; line-height: 0;
     background: rgba(255, 255, 255, 0.03);
   }
   .spot-shot img {
-    display: block; width: 100%; height: auto;
+    display: block; width: 100%; height: 100%;
+    object-fit: cover; object-position: 50% 44%;
     transition: opacity 180ms ease;
   }
   .spot-shot:hover img { opacity: 0.86; }
@@ -797,13 +825,35 @@
       --measure: clamp(940px, 71.5vw, 1180px);
       --gutter:  clamp(40px,  6.12vw, 104px);
       --stack-gap: clamp(26px, 4.47vw, 76px);
-      --hero-gap:  clamp(10px, 1.18vw, 20px);
-      --hero-top:  clamp(30px, 2.9vw, 58px);
+      --hero-gap:  clamp(8px, min(1.18vw, 1.7vh), 20px);
+      /* Height as well as width: a 1366x768 laptop has the width for 40px
+         of this and not the height, and the page is meant to be in view
+         without scrolling. */
+      --hero-top:  clamp(24px, min(2.9vw, 3.6vh), 58px);
     }
+  }
+
+  /* A short desktop window - a 1366x768 or 1280x720 laptop - has the
+     width for this page but not the height, and all of it is meant to be
+     in view at once. The leading and the gaps in the prose come in, which
+     is where the remaining 30-odd pixels are; nothing moves and nothing
+     is dropped. */
+  @media (min-width: 900px) and (max-height: 840px) {
+    .summary { gap: 12px; }
+    .summary p { line-height: 1.72; }
+    .hist-list li { padding: 5px 0; }
   }
 
   @media (max-width: 560px) {
     .intro, .spot { grid-template-columns: minmax(0, 1fr); }
+    /* The placements above name a second column. In one column that
+       column does not exist, so the grid made an implicit one and put the
+       history in it - two columns again, with the name cut off in a half
+       it was no longer measuring against. Cleared here so the four blocks
+       simply stack. */
+    .intro > .name-box,
+    .intro > .intro-text,
+    .intro > .hist-wrap { grid-column: 1; grid-row: auto; }
 
     /* On a phone the whole of the hero has to land inside one screen, and
        a browser takes a good 150px of that screen for its own bars, so
