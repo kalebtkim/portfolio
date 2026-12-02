@@ -237,9 +237,19 @@
 
     var cards = list.length
       ? list.map(function (p) {
+          /* Buttons come from the project's own links and nowhere else, so a
+             project with no repo gets no repo button. Where a link carries
+             no label, the host names it: a GitHub button only ever appears
+             on a github.com link. */
           var btns = (p.links || []).map(function (l) {
-            return '<a class="btn" href="' + esc(l[1]) + '" target="_blank" rel="noopener">' +
-              esc(l[0]) + arrow() + '</a>';
+            var url = String(l[1] || ""), label = l[0];
+            if (!label) {
+              label = /(^|\.)github\.com/i.test(url) ? "GitHub"
+                : /(^|\.)gitlab\.com/i.test(url) ? "GitLab"
+                : "Visit site";
+            }
+            return '<a class="btn" href="' + esc(url) + '" target="_blank" rel="noopener">' +
+              esc(label) + arrow() + '</a>';
           }).join(" ");
           return '<article class="card" id="' + esc(p.id) + '">' +
             '<div class="card-h"><span>' + esc(p.name) + "</span>" +
@@ -282,17 +292,31 @@
       var stack = String(p.stack || "").split(",").map(function (t) {
         return t.trim();
       }).filter(Boolean).join(", ");
+      /* The opening paragraph of the write-up, which is already the short
+         version of what the thing is. Nothing is written twice: edit the
+         project's body and this follows. */
+      var desc = String(p.body || "").trim().split(/\n\s*\n/)[0].trim();
+      var href = "projects.html#" + esc(p.id || slug(p.title || p.name));
       feature =
         '<article class="spot-card">' +
           '<span class="spot-k">Project highlight</span>' +
           "<h3>" + esc(p.title || p.name) + "</h3>" +
-          (p.image
-            ? '<a class="spot-shot" href="projects.html#' +
-              esc(p.id || slug(p.title || p.name)) + '">' +
-              '<img src="' + esc(p.image) + '" alt="" loading="lazy" decoding="async">' +
-              "</a>"
-            : "") +
-          (stack ? '<span class="spot-stack">' + esc(stack) + "</span>" : "") +
+          /* Shot on the left, what it is on the right. The shot alone left
+             the panel's whole right half empty, with the background showing
+             through where a description belongs. */
+          '<div class="spot-row">' +
+            (p.image
+              ? '<a class="spot-shot" href="' + href + '">' +
+                '<img src="' + esc(p.image) + '" alt="" loading="lazy" decoding="async">' +
+                "</a>"
+              : "") +
+            '<div class="spot-side">' +
+              (desc ? "<p>" + esc(desc) + "</p>" : "") +
+              (stack
+                ? '<dl class="spot-meta"><dt>Stack</dt><dd>' + esc(stack) + "</dd></dl>"
+                : "") +
+            "</div>" +
+          "</div>" +
           '<div class="spot-foot"><a class="spot-go" href="projects.html">All projects' +
             arrow() + "</a></div>" +
         "</article>";
