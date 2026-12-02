@@ -98,7 +98,6 @@ window.SITE = {
       name: "UAV frame",
       tag: "Built",
       title: "UAV Frame Build/Simulation",
-      blurb: "Autodesk Inventor FEA",
       stack: "Autodesk Inventor, FEA, CAD, ABS",
       image: "img/proj-uav-frame.jpg",
       body: `
@@ -107,6 +106,40 @@ Rebuilt an old UAV airframe in CAD to repurpose its parts, sized against a 250 x
 Held the four landing feet and pushed 30 N straight down through the centre. Highest stress came out at 4.44 MPa against ABS breaking around 40, with all four arm joints loading about equally and the arm tips and feet close to negligible - nearly nine times the margin the frame needs, with wall thickness set by what the mould can produce.
 
 Inventor constrained the study: a single static load on one mesh, material properties from its own library rather than measured, and no motor thrust or airflow in the model.
+`
+    },
+
+    {
+      name: "UAV CAD",
+      tag: "Built",
+      title: "UAV Basic CAD/Simulation",
+      stack: "SolidWorks, URDF, ROS 2, Gazebo, PX4 SITL",
+      image: "img/proj-uav-cad.jpg",
+      body: `
+A CAD model of a UAV based on DroneBlock's DEXI 5 platform, built in SolidWorks for AVR competition use.
+
+Converted the assembly to URDF with the sw_urdf exporter, which is how ROS describes a robot's geometry and movement. The link and joint tree treats the frame as the base link, branches the motors off it and links the propellers off the motors; the props are revolute joints with their axes along the path of revolution, and each link carries its own origin, mesh and inertial properties. The model loads and runs in Gazebo Harmonic with RViz visualization.
+
+The simulation stack runs on WSL2: ROS 2 Iron, Gazebo Harmonic, PX4 SITL and the ROS/Gazebo bridging. I owned the design workflow and simulation architecture and how the pieces fit together; teammates handled the MAVROS/MAVLink bridge and control-side integration.
+
+Next for competition use: image-based object detection through Python nodes, a SvelteKit telemetry and video dashboard, and Python middleware bridging ROS 2 to the front end.
+`
+    },
+
+    {
+      name: "Mount plate",
+      tag: "Built",
+      title: "Bolted Mount Plate",
+      stack: "Ansys, FEA, Inventor, 6061-T6",
+      image: "img/proj-mount-plate.jpg",
+      body: `
+A mount plate sized for a 1,500 lbf axial load, run through Ansys to check stress, deflection and whether the mesh holds the load.
+
+A 4 x 4 in plate, 3/8 in thick in 6061-T6 aluminium, with four 1/4-20 clearance holes inset 0.6 in. Modelled in Inventor, exported as STEP. The load case puts 1,500 lbf across the top face with cylindrical supports on the four bores, static linear, run at three mesh densities.
+
+Peak von Mises came out at 58.8 MPa at the bolt holes - a safety factor of 4.7 against 276 MPa yield - with maximum deflection of 0.0218 mm at the centre. Stress peaks at the holes and deflection at the centre: the bolt holes carry most of the load path, the centre carries the bending.
+
+The peak figure is not quite honest, since the holes have perfectly sharp edges in CAD and sharp corners produce infinite stress in the analysis; filleting them, as a drilled hole actually is, would give a truer maximum. Not covered: static linear only, no bolt preload, no bolt-to-bore contact, no fatigue, and the load applied as uniform pressure rather than through a real bolted joint.
 `
     },
 

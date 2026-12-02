@@ -337,10 +337,10 @@
           arrow() + "</a></div>" +
       "</article>";
 
-    /* The project first and notes after it, on the same two widths as the
-       hero above: the wide column carries the project under the prose, the
-       narrow one carries notes under the history. */
-    el.innerHTML = '<div class="spot">' + feature + stats + "</div>";
+    /* Notes first, project after it, on the same two widths as the hero
+       above. The sides are swapped from how this started: notes sit under
+       the prose and the project under the history. */
+    el.innerHTML = '<div class="spot">' + stats + feature + "</div>";
   }
 
 

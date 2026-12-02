@@ -891,27 +891,15 @@
      which meant there was no way to read it without being sent somewhere -
      no text selection, and every stray click navigated. The only thing
      that goes anywhere now is the button at its foot. */
+  /* No box at all now: no wash, no blur, no padding, and so no negative
+     margin to undo the padding either. The contents sit straight on the
+     page like the contact line does, and the column they are in is what
+     gives them their edge. */
   .spot-card {
-    --card-pad: clamp(13px, 1.7vw, 24px);
     display: flex; flex-direction: column; align-items: flex-start;
-    /* The padding is back, and the box is pulled left by exactly as much
-       as it pads. The text lands where it did with no padding at all -
-       on the same edge as everything above it - while the wash behind it
-       starts before the words rather than at them. Taking the padding off
-       aligned the text but left it against the edge; indenting the text
-       keeps it off the edge but breaks the column. Moving the box does
-       both.
-
-       It bleeds into the gutter on the left of the row and into the gap
-       between the columns in the middle, and both are wider than this
-       padding at every size, so nothing overflows and the two washes
-       never meet. */
-    padding: var(--card-pad);
-    margin-left: calc(var(--card-pad) * -1);
-    border: 0; border-radius: 2px;
-    background: rgba(11, 8, 18, 0.22);
-    backdrop-filter: blur(5px);
-    -webkit-backdrop-filter: blur(5px);
+    padding: 0; margin: 0;
+    border: 0; border-radius: 0; background: none;
+    backdrop-filter: none; -webkit-backdrop-filter: none;
   }
   .spot-k {
     font-size: var(--t-label); font-weight: 400; letter-spacing: 0.22em;
@@ -981,6 +969,19 @@
     color: rgba(255, 255, 255, 0.68);
   }
   .stat-rows dd { margin: 0; font-size: 12.5px; color: rgba(255, 255, 255, 0.95); }
+  /* In the wide column the three counts read as a band across it rather
+     than as a short stack with the width left over beside them: label
+     above figure, three abreast, one rule under the set. */
+  @media (min-width: 760px) {
+    .stat-rows {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .stat-rows > div {
+      display: block; padding: 0 14px 11px 0; border-bottom: 0;
+    }
+    .stat-rows dd { margin-top: 7px; font-size: clamp(15px, 1.1vw, 19px); }
+  }
 
   /* ====== projects ===================================================== */
   .sec-h {
