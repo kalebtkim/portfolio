@@ -304,11 +304,19 @@
           arrow() + "</a></div>" +
       "</article>";
 
-    /* Notes first, then the project. The band below the hero runs its
-       columns the other way round from the band above it - narrow then
-       wide, against wide then narrow - so the two rows read as a pair
-       rather than as one column of boxes down the page. */
-    el.innerHTML = '<div class="spot">' + stats + feature + "</div>";
+    /* The two no longer sit beside each other. Notes goes up into the
+       hero's right-hand column, under the prose and where the history
+       used to be; the project gets the whole width of the band below,
+       which is the only thing in it. Rendered into two mounts rather than
+       one, and if the page offers no notes mount - any page but this one -
+       both still land in the band, side by side as before. */
+    var notesMount = document.getElementById("notes-card");
+    if (notesMount) {
+      notesMount.innerHTML = stats;
+      el.innerHTML = '<div class="spot spot-wide">' + feature + "</div>";
+    } else {
+      el.innerHTML = '<div class="spot">' + stats + feature + "</div>";
+    }
   }
 
 
