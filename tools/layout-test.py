@@ -89,6 +89,14 @@ PROBE = r"""
   });
 
   // ---- however this page offers contact ----
+  // an institution's name sets on one line at every size, and is never
+  // cut off by its own column doing it
+  out.orgs = [...document.querySelectorAll('.hist-list li:not([hidden]) .org')].map(o => ({
+    text: o.textContent,
+    lines: Math.round(r(o).height / parseFloat(getComputedStyle(o).lineHeight)),
+    overflow: Math.round(o.scrollWidth - o.clientWidth),
+  }));
+
   // the two spotlight buttons are the only way off the home page apart
   // from the nav, now that the cards around them are panels and not links
   const goes = [...document.querySelectorAll('.spot-go')];
@@ -146,6 +154,12 @@ def checks(page, label, w, h, m, console, failed_requests):
     add(not m["spill"], "nothing hangs off the side (%s)" % ", ".join(m["spill"]))
     add(not m["clipped"], "no text cut off by its box (%s)" % ", ".join(m["clipped"]))
     add(not m["rowOverlap"], "profile labels clear of their values")
+
+    for o in m["orgs"]:
+        add(o["lines"] == 1,
+            "%r sets on one line (%d)" % (o["text"], o["lines"]))
+        add(o["overflow"] <= 0,
+            "%r is not cut off by its column (%dpx over)" % (o["text"], o["overflow"]))
 
     for i, g in enumerate(m["goes"]):
         add(g["h"] >= 44 and g["w"] >= 44,
