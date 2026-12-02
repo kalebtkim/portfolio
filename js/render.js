@@ -290,16 +290,41 @@
         "</article>";
     }
 
-    var latest = notes.length ? (notes[0].date || "-") : "Nothing yet";
+    /* No outsized numeral at the top. One entry or none, it read as a
+       hollow nought taking a third of the panel, and it was also what
+       made the panel taller than the experience list it sits opposite.
+       Four rows in the same shape as the history's own rows say more in
+       less height, and each is counted from the vault rather than
+       written down: with nothing in it yet they read as dashes, and they
+       fill in on their own as entries arrive. */
+    var topics = {};
+    notes.forEach(function (n) {
+      [].concat(n.tags || n.topic || []).forEach(function (t) {
+        if (t) { topics[String(t).trim()] = 1; }
+      });
+    });
+    var nTopics = Object.keys(topics).length;
+    var dash = function (v) { return v ? esc(String(v)) : "\u2014"; };
+    var row = function (k, v) {
+      return "<div><dt>" + k + "</dt><dd>" + v + "</dd></div>";
+    };
+
+    /* With an empty vault, counting things produces a column of dashes,
+       which reads as broken rather than as empty. Until there is
+       something to count the panel says what is true instead, and the
+       counts appear the moment the first entry does. */
+    var rows = notes.length
+      ? row("Entries", notes.length) +
+        row("Topics", nTopics || "\u2014") +
+        row("Updated", dash(notes[0].date)) +
+        row("Source", "Obsidian vault")
+      : row("Source", "Obsidian vault") +
+        row("Status", "Not connected yet");
+
     var stats =
       '<article class="spot-card spot-notes">' +
         '<span class="spot-k">Notes</span>' +
-        '<span class="stat"><span class="stat-n">' + notes.length + "</span>" +
-        '<span class="stat-l">' + (notes.length === 1 ? "entry" : "entries") + "</span></span>" +
-        '<dl class="stat-rows">' +
-          "<div><dt>Latest</dt><dd>" + esc(latest) + "</dd></div>" +
-          "<div><dt>Source</dt><dd>Obsidian vault</dd></div>" +
-        "</dl>" +
+        '<dl class="stat-rows">' + rows + "</dl>" +
         '<div class="spot-foot"><a class="spot-go" href="notes.html">Open notes' +
           arrow() + "</a></div>" +
       "</article>";

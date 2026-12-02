@@ -47,11 +47,11 @@ window.SITE = {
 
   email: "caeroseoul@outlook.com",
 
-  location: "Texas, United States",
+  location: "TX",
 
   links: [
-    ["LinkedIn", "linkedin.com/in/kalebtkim", "https://www.linkedin.com/in/kalebtkim/", "img/linkedin.svg"],
-    ["GitHub", "github.com/kalebtkim", "https://github.com/kalebtkim", "img/github.svg"]
+    ["LinkedIn", "@kalebtkim", "https://www.linkedin.com/in/kalebtkim/", "img/linkedin.svg"],
+    ["GitHub", "@kalebtkim", "https://github.com/kalebtkim", "img/github.svg"]
   ],
 
   /* EDUCATION  newest first. `mark` is any square image in img/; `glow` is

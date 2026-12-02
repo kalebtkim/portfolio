@@ -257,15 +257,16 @@
        against 7 below, which read as the content hanging off the bar. */
     padding: calc(var(--bar-h) + var(--hero-top)) var(--gutter)
              var(--hero-gap) var(--gutter);
-    display: grid; align-items: stretch; gap: clamp(26px, 3.4vw, 52px);
-    /* Not equal halves any more: the prose gets the wider share and the
-       dates the narrower one, which carries the date in toward the name
-       beside it without taking it off the right edge it is aligned to.
-       Stated rather than derived from auto-fit, because the panels below
-       have to land on the same two edges and they measure their width
-       against a different box, so the one point both collapse at is named
-       once below instead of each finding its own. */
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    display: grid; align-items: stretch;
+    column-gap: clamp(26px, 3.4vw, 52px);
+    row-gap: clamp(14px, 2.2vh, 26px);
+    /* Even halves. At 60/40 the prose had a third of the window to set in
+       and read as a narrow strip beside a very wide name; the name has
+       room to spare and the paragraph had none, so they share it. Stated
+       rather than left to auto-fit, because the width the columns turn at
+       is named once further down - these measure against a different box
+       from the band below and would otherwise each pick their own. */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
   /* The name is sized against THIS column, not the window: the column is
      now about half the page, and a viewport-based size overran it. cqw
@@ -310,24 +311,26 @@
      the text when the column is short */
   /* The prose sits in the right-hand column now, over the name's old
      place, with the history under it rather than beside it. */
-  .intro-aside {
-    display: flex; flex-direction: column; align-items: stretch;
-    min-width: 0;
-  }
-  .summary {
-    margin: 0 0 clamp(30px, 4.6vh, 70px); display: grid; gap: 15px;
-  }
+  /* The notes cell is a cell of the grid, stretched by its row, and the
+     panel fills it. Its button is already pushed to its own foot, so that
+     button is what ends up level with "see 4 more" opposite. */
+  #notes-card { display: flex; min-width: 0; }
+  #notes-card > .spot-card { flex: 1 1 auto; }
+  .summary { margin: 0; display: grid; gap: 20px; align-content: start; }
   /* A two by two table: the two profiles across the top, the address and
      where he is underneath. No box around them and no rules between: they
      sit on the art as four things on one line, wrapping onto a second when
      the column is too narrow for that, and the spacing is what separates
      them. A panel here was one more edge on a page that has stopped
      drawing them. */
+  /* A row of its own, across both columns. In half a row the four of them
+     needed about 490px and had 420, so the line broke in two - and the
+     email is most of that width and cannot be shortened into a handle the
+     way the profiles could. Given the whole measure it fits with room to
+     spare at any desktop width, and it still sits directly under the
+     name, which is what it is there to do. */
   .reach {
-    /* Directly under the name, not pushed to the foot of the column: the
-       column is as tall as the prose beside it now and the two would have
-       had the whole of that between them. */
-    margin-top: clamp(16px, 2.4vh, 34px);
+    grid-column: 1 / -1;
     display: flex; flex-wrap: wrap; align-items: center;
     max-width: 100%; gap: 10px clamp(18px, 2.4vw, 34px);
   }
@@ -573,12 +576,12 @@
   .hist-wrap {
     position: relative; z-index: 2;
     display: grid; gap: clamp(13px, 2.3vh, 34px); align-content: start;
-    /* It follows the contact line in the same column now, so it needs the
-       space between them stated; beside the prose it had none to state. */
-    margin-top: clamp(24px, 3.4vh, 52px);
+    /* the air that used to be the row gap, now that the contact line
+       sits between this and the name */
+    margin-top: clamp(22px, 3.6vh, 54px);
   }
   .hist-h {
-    margin: 0 0 3px; font-size: var(--t-label); font-weight: 400;
+    margin: 0 0 9px; font-size: var(--t-label); font-weight: 400;
     letter-spacing: 0.22em; text-transform: uppercase;
     color: rgba(255, 255, 255, 0.97);
     text-shadow: 0 1px 11px rgba(0, 0, 0, 0.95), 0 0 32px rgba(0, 0, 0, 0.82);
@@ -601,7 +604,7 @@
     display: grid;
     grid-template-columns: clamp(24px, 1.76vw, 30px) auto minmax(0, 1fr);
     gap: clamp(9px, 0.82vw, 14px);
-    align-items: center; padding: clamp(5px, 0.85vh, 9px) 0;
+    align-items: center; padding: clamp(8px, 1.25vh, 14px) 0;
     border-top: 1px solid rgba(255, 255, 255, 0.07);
   }
   /* The rule divides two rows, so it hangs off the top of the lower one
@@ -638,13 +641,16 @@
      with the rest now, and the name is told outright not to wrap. */
   .hist-list .org {
     display: block; white-space: nowrap;
-    font-size: clamp(12.2px, 0.853vw, 14.5px);
+    /* Under the heading, not over it. These were 14.5 and 13 against a
+       12px label, so the heading was the smallest thing in its own
+       section; the label keeps its size and the contents come below it. */
+    font-size: clamp(11px, 0.70vw, 11.9px);
     font-weight: 200; color: #fff; line-height: 1.3;
     text-shadow: 0 1px 12px rgba(0, 0, 0, 0.95), 0 0 34px rgba(0, 0, 0, 0.82);
   }
   .hist-list .sub {
     display: block; margin-top: 2px; font-weight: 200; line-height: 1.35;
-    font-size: clamp(11px, 0.765vw, 13px);
+    font-size: clamp(10px, 0.63vw, 10.9px);
     color: #fff;
     text-shadow: 0 1px 12px rgba(0, 0, 0, 0.95), 0 0 34px rgba(0, 0, 0, 0.82);
   }
@@ -770,7 +776,7 @@
       --t-nav:   clamp(12px,   0.853vw, 14.5px);
       --t-label: clamp(10px,   0.706vw, 12px);
       --t-dt:    clamp(10px,   0.676vw, 11.5px);
-      --t-body:  clamp(12.3px, 0.853vw, 14.5px);
+      --t-body:  clamp(12.3px, 0.80vw, 13.6px);
       --t-lead:  clamp(18px,   1.412vw, 24px);
       --row-h:   clamp(36px,   2.47vw, 42px);
       --bar-h:   clamp(44px,   3.06vw, 52px);

@@ -124,7 +124,13 @@ PROBE = r"""
     inView: inn.left >= -1 && inn.right <= vw + 1 &&
             bb.bottom <= vh + 1 && bb.top >= -1,
     count: btns.length,
-    tiny: btns.filter(b => { const x = r(b); return x.width < 44 || x.height < 20; }).length,
+    // Only what can actually be tapped has to be big enough to tap. The
+    // location reads as one of these but is plain text, not a link, and
+    // once it was shortened to two letters it failed a rule that was never
+    // about it. Everything else below still measures all of them, since
+    // being inside the box and not overlapping applies to text too.
+    tiny: btns.filter(b => b.matches('a, button') || b.closest('a, button'))
+      .filter(b => { const x = r(b); return x.width < 44 || x.height < 20; }).length,
     outside: btns.filter(b => {
       const x = r(b);
       return x.right > vw + 1 || x.left < -1 || x.right > inn.right + 1;
