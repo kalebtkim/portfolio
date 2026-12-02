@@ -1093,12 +1093,11 @@
   }
   /* The way back. It was a filled button in the nav and it looked like a
      browser control bolted onto the page; here it is a word beside the
-     title, in the title's own row, with the rule under both. Still the
-     first thing in the tab order after the bar, and still wide enough to
-     tap - the padding is doing that, not a box. */
-  .sec-h { justify-content: flex-start; }
+     title's own row, at the far end of it, where the rule stops. Still
+     the first thing in the tab order after the bar, and still wide enough
+     to tap - the padding is doing that, not a box. */
   .sec-h .back {
-    margin-left: clamp(13px, 1.5vw, 24px); padding: 5px 0; min-width: 44px;
+    margin-left: auto; padding: 5px 0; min-width: 44px; text-align: right;
     font-size: var(--t-nav); font-weight: 300; letter-spacing: 0.04em;
     color: rgba(255, 255, 255, 0.5); text-decoration: none;
     transition: color 150ms ease;
