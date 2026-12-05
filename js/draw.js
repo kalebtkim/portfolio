@@ -29,10 +29,12 @@
     { art: "rocket", x: 0.845, y: 0.285, w: 0.125 }
   ];
 
-  var INK = "#15161a";
-  /* A hairline, to sit with the type rather than against it: at 1.05 the
-     drawing read as a heavier weight than anything else on the page. */
-  var LINE = 0.62;           /* css px */
+  var INK = "#2a2c33";
+  /* Lighter than a hairline. Below 1px a stroke is drawn by antialiasing
+     rather than by pixels, so the weight comes out as a grey rather than
+     as a thinner black line - which is the right answer here: it has to
+     read as the lightest thing on a page set in Segoe UI at 300. */
+  var LINE = 0.42;           /* css px */
   var SECONDS = 2.4;         /* the whole drawing, start to finish */
   var HOLD = 120;            /* a beat before the pen starts, in ms */
 
