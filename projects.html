@@ -1,55 +1,51 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Projects | Kaleb Kim</title>
-<!-- PNGs only, no SVG link: given an SVG, Chrome picks it for the tab
-     and renders the detailed cube at 16px, where it turns to grey
-     mush. Declaring sizes lets it take artwork drawn for that size. -->
-<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
-<link rel="icon" type="image/png" sizes="16x16" href="img/favicon-16.png">
-<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
-<link rel="icon" type="image/png" sizes="48x48" href="img/favicon-48.png">
+<title>Projects - Kaleb Kim</title>
+<meta name="description" content="Project write-ups: UAV airframes, FEA studies, and CubeSat attitude control on F-prime.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="img/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..700&amp;display=swap" rel="stylesheet">
 <script src="js/motion.js"></script>
 <link rel="stylesheet" href="css/site.css">
 </head>
-<body>
+<body class="sub">
 
 <header class="bar">
-  <a class="brand" href="index.html"><svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><polygon class="oc" points="19.01,39.50 32.00,47.00 32.00,32.00 19.01,24.50"/><path class="ln" style="--i:0" d="M19.01 39.50 L32.00 47.00"/><path class="ln" style="--i:1" d="M32.00 47.00 L32.00 32.00"/><path class="ln" style="--i:2" d="M32.00 32.00 L19.01 24.50"/><path class="ln" style="--i:3" d="M19.01 24.50 L19.01 39.50"/><polygon class="oc" points="57.98,47.00 44.99,54.50 44.99,39.50 57.98,32.00"/><polygon class="oc" points="32.00,2.00 44.99,9.50 32.00,17.00 19.01,9.50"/><g class="faint"><path class="ln" style="--i:4" d="M44.99 54.50 L44.99 39.50"/><path class="ln" style="--i:5" d="M44.99 39.50 L57.98 32.00"/><path class="ln" style="--i:6" d="M44.99 9.50 L32.00 17.00"/><path class="ln" style="--i:7" d="M32.00 17.00 L19.01 9.50"/></g><path class="ln" style="--i:8" d="M57.98 47.00 L44.99 54.50"/><path class="ln" style="--i:9" d="M57.98 32.00 L57.98 47.00"/><path class="ln" style="--i:10" d="M32.00 2.00 L44.99 9.50"/><path class="ln" style="--i:11" d="M19.01 9.50 L32.00 2.00"/><polygon class="oc" points="44.99,9.50 57.98,17.00 44.99,24.50 32.00,17.00"/><polygon class="oc" points="57.98,32.00 44.99,39.50 44.99,24.50 57.98,17.00"/><polygon class="oc" points="32.00,32.00 44.99,39.50 44.99,24.50 32.00,17.00"/><polygon class="oc" points="32.00,32.00 44.99,39.50 32.00,47.00 19.01,39.50"/><polygon class="oc" points="44.99,54.50 32.00,62.00 32.00,47.00 44.99,39.50"/><polygon class="oc" points="19.01,54.50 32.00,62.00 32.00,47.00 19.01,39.50"/><polygon class="oc" points="19.01,9.50 32.00,17.00 19.01,24.50 6.02,17.00"/><polygon class="oc" points="32.00,32.00 19.01,39.50 19.01,24.50 32.00,17.00"/><polygon class="oc" points="6.02,32.00 19.01,39.50 19.01,24.50 6.02,17.00"/><path class="ln" style="--i:12" d="M44.99 9.50 L57.98 17.00"/><path class="ln" style="--i:13" d="M57.98 17.00 L44.99 24.50"/><path class="ln" style="--i:14" d="M44.99 24.50 L32.00 17.00"/><path class="ln" style="--i:15" d="M44.99 39.50 L44.99 24.50"/><path class="ln" style="--i:16" d="M44.99 24.50 L57.98 17.00"/><path class="ln" style="--i:17" d="M57.98 17.00 L57.98 32.00"/><path class="ln" style="--i:18" d="M32.00 32.00 L44.99 39.50"/><path class="ln" style="--i:19" d="M44.99 39.50 L44.99 24.50"/><path class="ln" style="--i:20" d="M44.99 24.50 L32.00 17.00"/><path class="ln" style="--i:21" d="M32.00 17.00 L32.00 32.00"/><path class="ln" style="--i:22" d="M32.00 32.00 L44.99 39.50"/><path class="ln" style="--i:23" d="M44.99 39.50 L32.00 47.00"/><path class="ln" style="--i:24" d="M32.00 47.00 L19.01 39.50"/><path class="ln" style="--i:25" d="M19.01 39.50 L32.00 32.00"/><path class="ln" style="--i:26" d="M44.99 54.50 L32.00 62.00"/><path class="ln" style="--i:27" d="M32.00 62.00 L32.00 47.00"/><path class="ln" style="--i:28" d="M32.00 47.00 L44.99 39.50"/><path class="ln" style="--i:29" d="M19.01 54.50 L32.00 62.00"/><path class="ln" style="--i:30" d="M32.00 62.00 L32.00 47.00"/><path class="ln" style="--i:31" d="M32.00 47.00 L19.01 39.50"/><path class="ln" style="--i:32" d="M19.01 39.50 L19.01 54.50"/><path class="ln" style="--i:33" d="M32.00 17.00 L19.01 24.50"/><path class="ln" style="--i:34" d="M19.01 24.50 L6.02 17.00"/><path class="ln" style="--i:35" d="M6.02 17.00 L19.01 9.50"/><path class="ln" style="--i:36" d="M32.00 32.00 L19.01 39.50"/><path class="ln" style="--i:37" d="M19.01 39.50 L19.01 24.50"/><path class="ln" style="--i:38" d="M19.01 24.50 L32.00 17.00"/><path class="ln" style="--i:39" d="M32.00 17.00 L32.00 32.00"/><path class="ln" style="--i:40" d="M6.02 32.00 L19.01 39.50"/><path class="ln" style="--i:41" d="M19.01 39.50 L19.01 24.50"/><path class="ln" style="--i:42" d="M19.01 24.50 L6.02 17.00"/><path class="ln" style="--i:43" d="M6.02 17.00 L6.02 32.00"/></svg><span class="brand-t">Kaleb Kim<span>.dev</span></span></a>
+  <a class="brand" href="index.html">
+    <img class="cube" src="img/mark-light.svg" alt="" width="22" height="22">
+    <span class="brand-name">Kaleb Kim<span class="dev">.dev</span></span>
+  </a>
   <nav class="nav">
-    <a href="projects.html" aria-current="page">Projects</a>
-    <a href="notes.html">Notes</a>
-    <a href="#contact">Contact</a>
+    <a href="index.html#work">Work</a>
+    <a href="index.html#projects">Projects</a>
+    <a href="index.html#notes">Notes</a>
+    <a href="index.html#contact">Contact</a>
   </nav>
 </header>
 
-<main class="lower page" id="top">
-  <div class="bgfield" data-pieces="tab-bar,toast-stack,inbox-list,kanban-board,file-tree,disk-partitioner,code-editor" aria-hidden="true"></div>
-  <div class="wrap">
-    <section id="projects"></section>
-  </div>
-  <footer class="contactbar" id="contact"></footer>
+<main id="top">
+  <section class="panel sec first last">
+    <div class="wrap">
+      <div class="sec-h">
+        <h2>Projects</h2>
+        <span class="sec-n" id="projects-n"></span>
+        <a class="back" href="index.html">Back</a>
+      </div>
+      <div id="projects"></div>
+    </div>
+  </section>
 </main>
 
+<a class="totop" href="#top" aria-label="Back to the top">
+  <img class="cube" src="img/mark-light.svg" alt="" width="20" height="20">
+  <span class="totop-label">Back to top</span>
+</a>
+
 <script src="js/content.js"></script>
-<script src="js/ascii-kit.js"></script>
-<script src="js/pieces/tab-bar.js"></script>
-<script src="js/pieces/toast-stack.js"></script>
-<script src="js/pieces/inbox-list.js"></script>
-<script src="js/pieces/kanban-board.js"></script>
-<script src="js/pieces/file-tree.js"></script>
-<script src="js/pieces/disk-partitioner.js"></script>
-<script src="js/pieces/code-editor.js"></script>
-<script src="js/ascii-bg.js"></script>
-<script src="js/render.js"></script>
-<script src="js/glow.js"></script>
-<script src="js/scramble.js"></script>
-<script>window.initAsciiBackground();</script>
+<script src="js/projects.js"></script>
+<script src="js/nav.js"></script>
 </body>
 </html>

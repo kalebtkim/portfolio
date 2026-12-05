@@ -25,7 +25,7 @@ import subprocess
 import sys
 import threading
 
-PAGES = ["index.html", "projects.html", "notes.html"]
+PAGES = ["index.html", "projects.html"]
 
 # width, height, label. Each is also run rotated, so this covers both
 # orientations without naming them twice.
@@ -46,7 +46,7 @@ SIZES = [
 # Runs in the page. Returns a dict of measurements; the assertions live in
 # Python so failures can explain themselves.
 PROBE = r"""
-() => {
+async () => {
   const vw = innerWidth, vh = innerHeight;
   const r = e => e.getBoundingClientRect();
   const out = { vw, vh };
@@ -91,22 +91,48 @@ PROBE = r"""
   // ---- however this page offers contact ----
   // an institution's name sets on one line at every size, and is never
   // cut off by its own column doing it
-  out.orgs = [...document.querySelectorAll('.hist-list li:not([hidden]) .org')].map(o => ({
+  out.orgs = [...document.querySelectorAll('.rows li .who')].map(o => ({
     text: o.textContent,
     lines: Math.round(r(o).height / parseFloat(getComputedStyle(o).lineHeight)),
     overflow: Math.round(o.scrollWidth - o.clientWidth),
   }));
 
-  // the two spotlight buttons are the only way off the home page apart
-  // from the nav, now that the cards around them are panels and not links
-  const goes = [...document.querySelectorAll('.spot-go')];
-  out.goes = goes.map(g => {
-    const x = r(g), card = r(g.closest('.spot-card'));
-    return {
-      w: Math.round(x.width), h: Math.round(x.height),
-      inside: x.right <= card.right + 1 && x.left >= card.left - 1,
+  // the page scrolls but shows no rail for it: the two widths agree only
+  // when nothing has been taken out of the viewport for a scrollbar
+  out.railFree = document.documentElement.clientWidth === window.innerWidth;
+
+  // the block that uncovers the name has to leave. Nothing may be painted
+  // over the name once its animation is done.
+  const cover = document.querySelector('.name-cover');
+  if (cover) {
+    const c = r(cover), n = r(document.querySelector('.name-in'));
+    out.coverGone = c.right <= n.left + 1 || c.left >= n.right - 1 ||
+                    getComputedStyle(cover).display === 'none' ||
+                    c.width < 1;
+  }
+
+  // the way back to the top: present once the page has been scrolled, big
+  // enough to press, and inside the viewport
+  window.scrollTo({ top: Math.max(400, document.documentElement.scrollHeight / 2), behavior: 'instant' });
+  // the observer that reveals it runs on the next frame, not on the scroll
+  await new Promise(res => setTimeout(res, 120));
+  const top = document.querySelector('.totop');
+  if (top) {
+    const t = r(top);
+    out.totop = {
+      w: Math.round(t.width), h: Math.round(t.height),
+      inView: t.left >= -1 && t.right <= vw + 1 && t.top >= -1 && t.bottom <= vh + 1,
+      on: top.getAttribute('data-on') === '1',
     };
-  });
+  }
+  window.scrollTo({ top: 0, behavior: 'instant' });
+
+  // every link in the bar points at something that exists
+  out.navMisses = [...document.querySelectorAll('.nav a')].filter(a => {
+    const h = a.getAttribute('href') || '';
+    if (h.charAt(0) !== '#') return false;
+    return !document.querySelector(h);
+  }).map(a => a.getAttribute('href'));
 
   // the home page carries a table of its own in the hero, the inner pages
   // carry the bar at their foot, and whichever one is here has to survive
@@ -167,13 +193,23 @@ def checks(page, label, w, h, m, console, failed_requests):
         add(o["overflow"] <= 0,
             "%r is not cut off by its column (%dpx over)" % (o["text"], o["overflow"]))
 
-    for i, g in enumerate(m["goes"]):
-        add(g["h"] >= 44 and g["w"] >= 44,
-            "spotlight button %d is big enough to tap (%dx%d)" % (i + 1, g["w"], g["h"]))
-        add(g["inside"], "spotlight button %d sits inside its card" % (i + 1))
+    add(m.get("railFree", True), "the page carries no scrollbar rail")
+    add(m.get("navMisses") == [] or m.get("navMisses") is None,
+        "every link in the bar lands somewhere (%s)" % ", ".join(m.get("navMisses") or []))
+
+    if "coverGone" in m:
+        add(m["coverGone"], "the block over the name has left")
+
+    t = m.get("totop")
+    if t:
+        add(t["on"], "the way back to the top is offered once scrolled")
+        add(t["h"] >= 40 and t["w"] >= 40,
+            "the way back to the top is big enough to press (%dx%d)" % (t["w"], t["h"]))
+        add(t["inView"], "the way back to the top is fully on screen")
 
     bar = m["bar"]
-    add(bar is not None, "the page offers a way to get in touch")
+    if page == "index.html":
+        add(bar is not None, "the page offers a way to get in touch")
     if bar:
         add(bar["h"] > 0 and bar["w"] > 0, "it has a size")
         add(bar["inView"], "all of it fits on screen once scrolled to")
