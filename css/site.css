@@ -418,36 +418,48 @@ html:not([data-motion="always"]) .name-cover {
   display: inline-flex; align-items: center; gap: 9px;
   height: 44px; padding: 0 15px 0 12px;
   background: rgba(246, 245, 242, 0.92);
-  border: 1px solid var(--rule);
+  border: 1px solid rgba(194, 80, 60, 0.3);
   border-radius: 2px;
   backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-  color: var(--ink-soft);
+  color: var(--accent);
   opacity: 0; transform: translateY(8px); pointer-events: none;
   transition: opacity 220ms ease, transform 220ms ease,
               border-color 160ms ease, color 160ms ease;
 }
 .totop[data-on="1"] { opacity: 1; transform: none; pointer-events: auto; }
-.totop:hover { color: var(--ink); border-color: #cfccc2; }
-/* The cube is the site's mark, not a control, so on hover it tips out of
-   the way and an arrow takes its place: the thing you press says which
-   way it goes, and the mark is still what you see at rest. */
+.totop:hover { border-color: rgba(194, 80, 60, 0.65); }
+/* The cube is the site's mark, not a control. At rest it is the mark, in
+   the page's one colour; on hover it comes apart - the same inking that
+   drew it at the top of the page, run backwards, the near edges letting
+   go first.
+
+   The hover state has to reach the symbol's own children, which sit in
+   the sprite rather than inside the button, so :has carries it there.
+   Without :has nothing happens and the cube simply stays a cube. */
 .totop-mark { position: relative; display: block; width: 20px; height: 20px; }
-.totop .cube {
-  width: 20px; height: 20px; display: block;
-  transition: transform 340ms cubic-bezier(0.34, 1.4, 0.5, 1), opacity 200ms ease;
+.totop .cube { width: 20px; height: 20px; display: block; color: var(--accent); }
+
+/* The geometry is inlined in the button rather than reached through a
+   <use>: a use instance is a shadow copy, and while the symbol's children
+   restyle, the copy does not follow a transition on them - the cube read
+   as hover-proof however the rule was written. */
+.totop .cube path {
+  stroke-dasharray: 20; stroke-dashoffset: 0;
+  transition: stroke-dashoffset 300ms cubic-bezier(0.5, 0, 0.75, 0);
 }
-.totop-up {
-  position: absolute; inset: 0; width: 20px; height: 20px;
-  fill: none; stroke: currentColor; stroke-width: 1.2;
-  stroke-linecap: round; stroke-linejoin: round;
-  opacity: 0; transform: translateY(5px);
-  transition: opacity 200ms ease, transform 340ms cubic-bezier(0.34, 1.4, 0.5, 1);
-}
-.totop:hover .cube, .totop:focus-visible .cube {
-  transform: translateY(-8px) rotate(-30deg); opacity: 0;
-}
-.totop:hover .totop-up, .totop:focus-visible .totop-up {
-  opacity: 1; transform: none;
+/* The faces stay. They are filled in the page's own colour, so they only
+   show as the gaps between edges - fading them out would uncover the
+   edges they hide and the cube would look more complete as it came
+   apart, not less. */
+.totop:hover .cube path,
+.totop:focus-visible .cube path { stroke-dashoffset: 20; }
+/* the near edges let go first, so it unbuilds from the front */
+.totop .cube path:nth-of-type(-n + 12) { transition-delay: 90ms; }
+.totop .cube path:nth-of-type(-n + 4)  { transition-delay: 140ms; }
+
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="always"]) .totop .cube path { transition: none; }
 }
 .totop-label { font-size: 12.5px; letter-spacing: 0.02em; white-space: nowrap; }
 
