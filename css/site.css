@@ -159,12 +159,6 @@ main, .bar, .totop { position: relative; z-index: 1; }
 .sec-h {
   position: relative;
 }
-/* A short red tick at the left end of each section's rule, so the one
-   colour recurs down the page rather than appearing once in the bar. */
-.sec-h::after {
-  content: ""; position: absolute; left: 0; bottom: -1px;
-  width: 34px; height: 1px; background: var(--accent);
-}
 .sec-h h2 {
   margin: 0; font-size: clamp(22px, 2.1vw, 30px); font-weight: 200;
   letter-spacing: 0.005em;
@@ -326,11 +320,15 @@ html:not([data-motion="always"]) .name-cover {
 }
 .rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule-soft); }
 .rows li {
-  display: grid; grid-template-columns: 26px auto minmax(0, 1fr);
-  gap: 12px; align-items: center;
+  display: grid; grid-template-columns: 32px auto minmax(0, 1fr);
+  gap: 13px; align-items: center;
   padding: 11px 0; border-bottom: 1px solid var(--rule-soft);
 }
-.rows img { width: 26px; height: 26px; object-fit: contain; border-radius: 2px; }
+.rows img {
+  width: 32px; height: 32px; object-fit: contain;
+  padding: 3px; background: #fff;
+  border: 1px solid var(--rule); border-radius: 3px;
+}
 .rows .who { display: block; font-size: 14px; color: var(--ink); white-space: nowrap; }
 .rows .sub { display: block; font-size: 12.5px; color: var(--ink-faint); }
 .rows .when {
