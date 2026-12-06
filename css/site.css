@@ -179,7 +179,7 @@ main, .bar, .totop { position: relative; z-index: 1; }
 }
 .hero-in {
   display: grid; align-items: center;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
   gap: clamp(24px, 4vw, 70px);
 }
 .hero-text { min-width: 0; }
@@ -270,7 +270,7 @@ html:not([data-motion="always"]) .name-cover {
 
 /* ====== the drawing =================================================== */
 .hero-art { position: relative; min-width: 0; }
-.hero-art::before { content: ""; display: block; padding-top: 80%; }
+.hero-art::before { content: ""; display: block; padding-top: 76%; }
 #artwork {
   position: absolute; inset: 0; width: 100%; height: 100%;
   display: block;
@@ -457,7 +457,7 @@ html:not([data-motion="always"]) .name-cover {
 @media (max-width: 880px) {
   .hero-in { grid-template-columns: minmax(0, 1fr); gap: 26px; }
   .hero { min-height: 0; padding-top: calc(var(--bar-h) + 34px); }
-  .hero-art::before { padding-top: 66%; }
+  .hero-art::before { padding-top: 60%; }
   .cols { grid-template-columns: minmax(0, 1fr); }
   .plist a.row { grid-template-columns: minmax(0, 1fr); }
   .plist .blurb { grid-column: 1 / -1; }
