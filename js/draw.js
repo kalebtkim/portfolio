@@ -36,9 +36,11 @@
        crosses anything else. */
     { art: "iss",    x: 0.03, y: -0.08, w: 0.56, rot: 6 },
     { art: "f35",    x: -0.14, y: 0.40, w: 0.62 },
-    /* Upright and the tallest thing here: it runs nearly the full height
-       of the box and stands just off the aircraft's wing. */
-    { art: "rocket", x: 0.655, y: 0.07, w: 0.122 }
+    /* Upright and the tallest thing here, but the slenderest: narrower
+       than it was and drawn out along its own axis, which is what a
+       launcher looks like and what the drawing's own proportions
+       understate. */
+    { art: "rocket", x: 0.72, y: 0.03, w: 0.093, stretch: 1.3 }
   ];
   var MARGIN = 0.03;         /* of the shorter side, kept clear all round */
 
@@ -73,12 +75,13 @@
          it is placed, so turning one does not move it off its spot. */
       var rad = (p.rot || 0) * Math.PI / 180;
       var cos = Math.cos(rad), sin = Math.sin(rad);
-      var sq = p.squash || 1;
+      var sq = p.squash || 1;        /* across its short axis */
+      var st = p.stretch || 1;       /* along its long axis */
       var cx = a.w / 2, cy = a.h / 2;
       var strokes = a.s.map(function (pts) {
         var out = new Array(pts.length);   /* a fresh copy each layout */
         for (var i = 0; i < pts.length; i++) {
-          var px = (pts[i][0] - cx) * sq, py = pts[i][1] - cy;
+          var px = (pts[i][0] - cx) * sq, py = (pts[i][1] - cy) * st;
           var rx = px * cos - py * sin + cx;
           var ry = px * sin + py * cos + cy;
           out[i] = [ox + rx * scale, oy + ry * scale];

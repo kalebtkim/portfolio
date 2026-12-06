@@ -83,7 +83,7 @@ body::before {
   background-image:
     linear-gradient(to right, var(--grid) 1px, transparent 1px),
     linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
-  background-size: 76px 76px;
+  background-size: 42px 42px;
   -webkit-mask-image: radial-gradient(130% 100% at 50% 0%, #000 40%, rgba(0,0,0,0.35) 75%, transparent 100%);
   mask-image: radial-gradient(130% 100% at 50% 0%, #000 40%, rgba(0,0,0,0.35) 75%, transparent 100%);
 }
@@ -320,14 +320,15 @@ html:not([data-motion="always"]) .name-cover {
 }
 .rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule-soft); }
 .rows li {
-  display: grid; grid-template-columns: 32px auto minmax(0, 1fr);
+  display: grid; grid-template-columns: 30px auto minmax(0, 1fr);
   gap: 13px; align-items: center;
   padding: 11px 0; border-bottom: 1px solid var(--rule-soft);
 }
+/* The mark itself, square, and nothing around it. A white box with a
+   hairline round it framed a logo that already has its own ground and
+   read as a sticker stuck on the row. */
 .rows img {
-  width: 32px; height: 32px; object-fit: contain;
-  padding: 3px; background: #fff;
-  border: 1px solid var(--rule); border-radius: 3px;
+  width: 30px; height: 30px; object-fit: cover; border-radius: 2px;
 }
 .rows .who { display: block; font-size: 14px; color: var(--ink); white-space: nowrap; }
 .rows .sub { display: block; font-size: 12.5px; color: var(--ink-faint); }
