@@ -90,8 +90,12 @@ async () => {
 
   // ---- however this page offers contact ----
   // an institution's name sets on one line at every size, and is never
-  // cut off by its own column doing it
-  out.orgs = [...document.querySelectorAll('.rows li .who')].map(o => ({
+  // cut off by its own column doing it. The lists start with one row
+  // showing, so everything behind the button is revealed first - a row
+  // that is display:none measures as no lines at all and would pass a
+  // check it was never asked.
+  [...document.querySelectorAll('.more')].forEach(b => b.click());
+  out.orgs = [...document.querySelectorAll('.rows li:not([hidden]) .who')].map(o => ({
     text: o.textContent,
     lines: Math.round(r(o).height / parseFloat(getComputedStyle(o).lineHeight)),
     overflow: Math.round(o.scrollWidth - o.clientWidth),

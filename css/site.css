@@ -176,8 +176,8 @@ main, .bar, .totop { position: relative; z-index: 1; }
   position: relative; display: inline-block; overflow: hidden;
   padding: 0.1em 0.12em;
   margin: -0.1em -0.12em clamp(10px, 1.6vh, 18px);
-  font-size: clamp(42px, 7.4vw, 104px);
-  font-weight: 200; line-height: 1.04; letter-spacing: -0.012em;
+  font-size: clamp(39px, 6.8vw, 95px);
+  font-weight: 100; line-height: 1.05; letter-spacing: -0.008em;
 }
 .name-in { display: block; }
 .name-cover {
@@ -204,6 +204,23 @@ html:not([data-motion="always"]) .name-cover {
 }
 
 /* ====== contact line ================================================== */
+/* Contact is not a section of its own - it is this line - so the bar's
+   Contact link points at it rather than scrolling somewhere. A rule
+   wipes in under it, which is enough to say "it is this" without moving
+   the page when the line is already on screen. */
+.reach { position: relative; }
+.reach::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -6px;
+  height: 1px; background: rgba(214, 84, 66, 0.85);
+  transform: scaleX(0); transform-origin: left;
+}
+.reach.flag::after { animation: flagline 1.5s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes flagline {
+  0%   { transform: scaleX(0); opacity: 1; }
+  28%  { transform: scaleX(1); opacity: 1; }
+  72%  { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
 .reach {
   margin-top: clamp(18px, 3vh, 30px);
   display: flex; flex-wrap: wrap; align-items: center;
@@ -227,7 +244,7 @@ html:not([data-motion="always"]) .name-cover {
 
 /* ====== the drawing =================================================== */
 .hero-art { position: relative; min-width: 0; }
-.hero-art::before { content: ""; display: block; padding-top: 88%; }
+.hero-art::before { content: ""; display: block; padding-top: 80%; }
 #artwork {
   position: absolute; inset: 0; width: 100%; height: 100%;
   display: block;
@@ -294,12 +311,22 @@ html:not([data-motion="always"]) .name-cover {
   justify-self: end; font-size: 12.5px; color: var(--ink-faint); white-space: nowrap;
 }
 .rows li.same img { visibility: hidden; }
+.rows li[hidden] { display: none; }
+
+.more {
+  margin-top: 11px; padding: 6px 0; min-height: 32px;
+  background: none; border: 0; font: inherit;
+  font-size: var(--t-label); letter-spacing: 0.13em; text-transform: uppercase;
+  color: var(--ink-faint); cursor: pointer;
+  transition: color 150ms ease;
+}
+.more:hover, .more:focus-visible { color: var(--ink); }
 
 /* ====== project list ================================================== */
 .plist { list-style: none; margin: 0; padding: 0; }
 .plist > li { border-bottom: 1px solid var(--rule-soft); }
 .plist a.row {
-  display: grid; align-items: baseline; gap: 6px clamp(16px, 2.4vw, 34px);
+  display: grid; align-items: baseline; gap: 5px clamp(16px, 2.4vw, 34px);
   grid-template-columns: minmax(0, 7.5fr) minmax(0, 4.5fr) auto;
   padding: clamp(14px, 2vh, 20px) 0;
   transition: padding-left 220ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -310,16 +337,28 @@ html:not([data-motion="always"]) .name-cover {
   color: var(--ink);
 }
 .plist .blurb { font-size: 13.5px; color: var(--ink-soft); }
+/* One line, always. It was wrapping into the row below it and reading as
+   though it belonged to the next project. */
 .plist .stack {
   grid-column: 1 / -1; font-size: 12px; color: var(--ink-faint);
   letter-spacing: 0.02em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+/* A mark rather than a word: every row said "Read", which is eleven
+   repetitions of a thing the row already is. */
 .plist .go {
-  font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;
-  color: var(--ink-faint); white-space: nowrap;
-  transition: color 160ms ease;
+  position: relative;
+  width: 17px; height: 1px; justify-self: end; align-self: center;
+  background: currentColor; color: var(--ink-faint);
+  transition: color 160ms ease, width 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.plist a.row:hover .go { color: var(--ink); }
+.plist .go::after {
+  content: ""; position: absolute; right: 0; top: -3px;
+  width: 6px; height: 6px;
+  border-top: 1px solid currentColor; border-right: 1px solid currentColor;
+  transform: rotate(45deg); transform-origin: 100% 0;
+}
+.plist a.row:hover .go { color: var(--ink); width: 24px; }
 
 /* ====== notes ========================================================= */
 .empty {
@@ -362,15 +401,34 @@ html:not([data-motion="always"]) .name-cover {
 }
 .totop[data-on="1"] { opacity: 1; transform: none; pointer-events: auto; }
 .totop:hover { color: var(--ink); border-color: #cfccc2; }
-.totop .cube { width: 20px; height: 20px; display: block; transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1); }
-.totop:hover .cube { transform: translateY(-2px); }
+/* The cube is the site's mark, not a control, so on hover it tips out of
+   the way and an arrow takes its place: the thing you press says which
+   way it goes, and the mark is still what you see at rest. */
+.totop-mark { position: relative; display: block; width: 20px; height: 20px; }
+.totop .cube {
+  width: 20px; height: 20px; display: block;
+  transition: transform 340ms cubic-bezier(0.34, 1.4, 0.5, 1), opacity 200ms ease;
+}
+.totop-up {
+  position: absolute; inset: 0; width: 20px; height: 20px;
+  fill: none; stroke: currentColor; stroke-width: 1.2;
+  stroke-linecap: round; stroke-linejoin: round;
+  opacity: 0; transform: translateY(5px);
+  transition: opacity 200ms ease, transform 340ms cubic-bezier(0.34, 1.4, 0.5, 1);
+}
+.totop:hover .cube, .totop:focus-visible .cube {
+  transform: translateY(-8px) rotate(-30deg); opacity: 0;
+}
+.totop:hover .totop-up, .totop:focus-visible .totop-up {
+  opacity: 1; transform: none;
+}
 .totop-label { font-size: 12.5px; letter-spacing: 0.02em; white-space: nowrap; }
 
 /* ====== narrow ======================================================== */
 @media (max-width: 880px) {
   .hero-in { grid-template-columns: minmax(0, 1fr); gap: 26px; }
   .hero { min-height: 0; padding-top: calc(var(--bar-h) + 34px); }
-  .hero-art::before { padding-top: 76%; }
+  .hero-art::before { padding-top: 66%; }
   .cols { grid-template-columns: minmax(0, 1fr); }
   .plist a.row { grid-template-columns: minmax(0, 1fr) auto; }
   .plist .blurb { grid-column: 1 / -1; }
@@ -456,4 +514,35 @@ html:not([data-motion="always"]) .name-cover {
 @container (max-width: 560px) { }
 @media (max-width: 620px) {
   .proj-body figure { float: none; width: 100%; margin: 0 0 14px; }
+}
+
+/* ====== the cube draws itself in ====================================== */
+/* The mark is the same geometry as the drawing in the hero and arrives the
+   same way. It is inlined as a symbol rather than loaded as an <img>
+   because CSS inside an SVG file does not run when the file is used as an
+   image - the cube simply appeared, fully built, however the animation was
+   written. The occluding faces fade in a beat behind the edges that bound
+   them, so the cube reads as solid rather than as a wireframe. */
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+svg.cube { display: block; overflow: visible; }
+
+#cube path {
+  stroke-dasharray: 20; stroke-dashoffset: 20;
+  animation: cube-ink 560ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+#cube polygon { opacity: 0; animation: cube-face 180ms linear forwards; }
+#cube path:nth-of-type(n + 5)  { animation-delay: 70ms; }
+#cube path:nth-of-type(n + 12) { animation-delay: 150ms; }
+#cube path:nth-of-type(n + 24) { animation-delay: 230ms; }
+#cube path:nth-of-type(n + 38) { animation-delay: 310ms; }
+#cube polygon:nth-of-type(n + 2)  { animation-delay: 70ms; }
+#cube polygon:nth-of-type(n + 4)  { animation-delay: 150ms; }
+#cube polygon:nth-of-type(n + 9)  { animation-delay: 230ms; }
+#cube polygon:nth-of-type(n + 14) { animation-delay: 310ms; }
+@keyframes cube-ink  { to { stroke-dashoffset: 0; } }
+@keyframes cube-face { to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="always"]) #cube path { stroke-dashoffset: 0; animation: none; }
+  html:not([data-motion="always"]) #cube polygon { opacity: 1; animation: none; }
 }

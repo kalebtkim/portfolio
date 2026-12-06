@@ -62,9 +62,9 @@ window.SITE = {
       when: "Aug 2026 - May 2030", mark: "img/tamu.png", glow: "#8c1d1d" },
     { school: "Martin High School", line: "STEM Academy",
       when: "Aug 2022 - May 2026", mark: "img/mhs.png", glow: "#000000" },
-    { school: "UT Arlington", line: "Dual enrollment",
+    { school: "The University of Texas at Arlington", line: "Dual enrollment",
       when: "Jun 2025 - Aug 2025", mark: "img/uta.png", glow: "#0064b1" },
-    { school: "UT Dallas", line: "CS outreach program",
+    { school: "The University of Texas at Dallas", line: "CS outreach program",
       when: "May 2022 - Jul 2022", mark: "img/utd.png", glow: "#e87500" }
   ],
 

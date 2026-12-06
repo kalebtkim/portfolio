@@ -59,20 +59,40 @@
 
   /* ---- experience and education ------------------------------------ */
 
+  var SHOWN = 1;          /* rows visible before the button is pressed */
+
   function rows(id, items, get) {
     var el = document.getElementById(id);
     if (!el) { return; }
     var prev = null;
-    el.innerHTML = items.map(function (r) {
+    el.innerHTML = items.map(function (r, i) {
       var v = get(r);
       var same = v.who === prev;
       prev = v.who;
-      return '<li class="' + (same ? "same" : "") + '">' +
+      return "<li class=\"" + (same ? "same" : "") + "\"" +
+        (i < SHOWN ? "" : " hidden") + ">" +
         '<img src="' + esc(r.mark) + '" alt="" width="26" height="26">' +
         "<span><span class=\"who\">" + esc(v.who) + "</span>" +
         '<span class="sub">' + esc(v.sub) + "</span></span>" +
         '<span class="when">' + esc(r.when) + "</span></li>";
     }).join("");
+
+    var btn = document.querySelector('.more[data-for="' + id + '"]');
+    if (!btn || items.length <= SHOWN) { return; }
+    var open = false;
+    function label() {
+      btn.textContent = open ? "See less" : "See " + (items.length - SHOWN) + " more";
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+    btn.hidden = false;
+    label();
+    btn.addEventListener("click", function () {
+      open = !open;
+      [].forEach.call(el.children, function (li, i) {
+        li.hidden = !open && i >= SHOWN;
+      });
+      label();
+    });
   }
 
   /* ---- projects ----------------------------------------------------- */
@@ -87,34 +107,14 @@
         String(p.body || "").trim().split(/\n\s*\n/)[0].split(/(?<=\.)\s/)[0];
       var stack = String(p.stack || "").split(",").map(function (t) {
         return t.trim();
-      }).filter(Boolean).join("  ·  ");
+      }).filter(Boolean).join(", ");
       return "<li><a class=\"row\" href=\"projects.html#" + esc(p.id || slug(title)) + "\">" +
         "<h3>" + esc(title) + "</h3>" +
         '<span class="blurb">' + esc(blurb) + "</span>" +
-        '<span class="go">Read</span>' +
+        '<span class="go" aria-hidden="true"></span>' +
         (stack ? '<span class="stack">' + esc(stack) + "</span>" : "") +
         "</a></li>";
     }).join("");
-    var n = document.getElementById("projects-n");
-    if (n) { n.textContent = list.length + " in all"; }
-  }
-
-  /* ---- notes --------------------------------------------------------- */
-
-  function notes() {
-    var el = document.getElementById("note-list");
-    if (!el) { return; }
-    var list = S.notes || [];
-    if (!list.length) {
-      el.innerHTML = '<p class="empty">Nothing published yet - these go up as they are written.</p>';
-      return;
-    }
-    el.innerHTML = '<ul class="nlist">' + list.map(function (n) {
-      return "<li><span class=\"date\">" + esc(n.date) + "</span>" +
-        '<span class="title">' + esc(n.title) + "</span></li>";
-    }).join("") + "</ul>";
-    var c = document.getElementById("notes-n");
-    if (c) { c.textContent = list.length + " entries"; }
   }
 
   reach();
@@ -125,11 +125,4 @@
     return { who: r.school, sub: r.line };
   });
   projects();
-  notes();
-
-  var wn = document.getElementById("work-n");
-  if (wn) {
-    wn.textContent = (S.experience || []).length + " roles  ·  " +
-      (S.education || []).length + " schools";
-  }
 }());

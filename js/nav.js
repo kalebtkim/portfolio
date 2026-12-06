@@ -56,12 +56,32 @@
 
   /* A hash in the address bar after clicking the bar is noise on a page
      that is all one document, and it breaks the back button into a list of
-     scroll positions. The scroll is done here and the hash left alone. */
+     scroll positions. The scroll is done here and the hash left alone.
+
+     Contact is the exception. It is not a section - it is the line under
+     the opening paragraph - and scrolling to a thing already on screen
+     looks like a broken link. So: point at it, and only move the page if
+     it is not already in view. */
+  function flag(el) {
+    el.classList.remove("flag");
+    void el.offsetWidth;          /* restart the animation */
+    el.classList.add("flag");
+  }
+
   function go(e, href) {
     var el = document.querySelector(href);
     if (!el) { return; }
     e.preventDefault();
     var slow = window.reducedMotion && window.reducedMotion();
+    var r = el.getBoundingClientRect();
+    var seen = r.top >= 60 && r.bottom <= window.innerHeight - 8;
+    if (el.classList.contains("reach")) {
+      if (!seen) {
+        window.scrollTo({ top: 0, behavior: slow ? "auto" : "smooth" });
+      }
+      window.setTimeout(function () { flag(el); }, seen ? 0 : 420);
+      return;
+    }
     el.scrollIntoView({ behavior: slow ? "auto" : "smooth", block: "start" });
   }
   links.forEach(function (a) {

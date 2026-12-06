@@ -30,11 +30,15 @@
      across the top, the aircraft below it and larger, the launcher standing
      in the gap at the right. */
   var PLAN = [
-    { art: "iss",    x: 0.28, y: 0.00, w: 0.62 },
-    { art: "f35",    x: 0.00, y: 0.34, w: 0.70 },
-    { art: "rocket", x: 0.86, y: 0.30, w: 0.115 }
+    { art: "iss",    x: 0.30, y: 0.00, w: 0.58 },
+    { art: "f35",    x: 0.00, y: 0.36, w: 0.64 },
+    /* The launcher is turned to climb out of the bottom left, which is
+       what a launch looks like and what the other two are not doing, and
+       squashed a little across its short axis so the turn reads as a
+       three-quarter view rather than as a tipped-over drawing. */
+    { art: "rocket", x: 0.655, y: 0.345, w: 0.128, rot: 46, squash: 0.86 }
   ];
-  var MARGIN = 0.012;        /* of the shorter side, kept clear all round */
+  var MARGIN = 0.03;         /* of the shorter side, kept clear all round */
 
   var INK = "#2a2c33";
   /* Lighter than a hairline. Below 1px a stroke is drawn by antialiasing
@@ -42,7 +46,7 @@
      as a thinner black line - which is the right answer here: it has to
      read as the lightest thing on a page set in Segoe UI at 300. */
   var LINE = 0.42;           /* css px */
-  var SECONDS = 2.4;         /* the whole drawing, start to finish */
+  var SECONDS = 1.5;         /* the whole drawing, start to finish */
   var HOLD = 120;            /* a beat before the pens start, in ms */
 
   var canvas = document.getElementById("artwork");
@@ -63,10 +67,19 @@
       var scale = (p.w * w) / a.w;
       var ox = p.x * w;
       var oy = p.y * h;
+      /* Rotation and squash happen about the drawing's own centre, before
+         it is placed, so turning one does not move it off its spot. */
+      var rad = (p.rot || 0) * Math.PI / 180;
+      var cos = Math.cos(rad), sin = Math.sin(rad);
+      var sq = p.squash || 1;
+      var cx = a.w / 2, cy = a.h / 2;
       var strokes = a.s.map(function (pts) {
         var out = new Array(pts.length);   /* a fresh copy each layout */
         for (var i = 0; i < pts.length; i++) {
-          out[i] = [ox + pts[i][0] * scale, oy + pts[i][1] * scale];
+          var px = (pts[i][0] - cx) * sq, py = pts[i][1] - cy;
+          var rx = px * cos - py * sin + cx;
+          var ry = px * sin + py * cos + cy;
+          out[i] = [ox + rx * scale, oy + ry * scale];
         }
         return { pts: out, len: 0 };
       });
