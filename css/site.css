@@ -208,7 +208,10 @@ html:not([data-motion="always"]) .name-cover {
    Contact link points at it rather than scrolling somewhere. A rule
    wipes in under it, which is enough to say "it is this" without moving
    the page when the line is already on screen. */
-.reach { position: relative; }
+/* As wide as the line it holds, not as wide as the column: the rule
+   below runs the length of the box, and a full-width box put it out past
+   the end of the last item. */
+.reach { position: relative; width: fit-content; max-width: 100%; }
 .reach::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: -6px;
   height: 1px; background: rgba(214, 84, 66, 0.85);
