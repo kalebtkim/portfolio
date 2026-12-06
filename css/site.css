@@ -252,11 +252,25 @@ html:not([data-motion="always"]) .name-cover {
   padding: 6px 0; font-size: 13px; color: var(--ink-soft);
   transition: color 150ms ease;
 }
-.reach .seg svg, .reach .seg img { width: 14px; height: 14px; opacity: 0.6; }
-.reach a.seg:hover { color: var(--ink); }
-.reach a.seg:hover > span:last-child {
-  text-decoration: underline; text-underline-offset: 4px;
-  text-decoration-thickness: 0.5px;
+.reach .seg svg { width: 14px; height: 14px; opacity: 0.6; }
+.reach .seg img {
+  width: 14px; height: 14px; opacity: 0.6;
+  transition: filter 150ms ease, opacity 150ms ease;
+}
+/* The mark goes with the words. The social marks are flat black files
+   rather than icon fonts, so the colour has to be done to the pixels:
+   the filter takes black to the page's red. Measured against #c2503c. */
+@media (hover: hover) {
+  .reach a.seg:hover { color: var(--accent); }
+  .reach a.seg:hover svg { opacity: 1; }
+  .reach a.seg:hover img {
+    opacity: 1;
+    filter: invert(38%) sepia(48%) saturate(1270%) hue-rotate(332deg) brightness(92%) contrast(88%);
+  }
+  .reach a.seg:hover > span:last-child {
+    text-decoration: underline; text-underline-offset: 4px;
+    text-decoration-thickness: 1px; text-decoration-color: var(--accent);
+  }
 }
 .reach.big { margin-top: 20px; gap: 10px clamp(14px, 1.6vw, 28px); }
 .reach.big .seg { font-size: 14.5px; }
@@ -319,21 +333,46 @@ html:not([data-motion="always"]) .name-cover {
   letter-spacing: 0.17em; text-transform: uppercase; color: var(--ink-faint);
 }
 .rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule-soft); }
-.rows li {
-  display: grid; grid-template-columns: 30px auto minmax(0, 1fr);
-  gap: 13px; align-items: center;
+
+/* A group is one place: the mark, the name, and a line per post under it.
+   The rule belongs to the group, not to each post, so two posts at the
+   same employer are not divided from one another. */
+.grp-in {
+  display: grid; grid-template-columns: 30px minmax(0, 1fr);
+  gap: 13px; align-items: start;
   padding: 11px 0; border-bottom: 1px solid var(--rule-soft);
 }
-/* The mark itself, square, and nothing around it. A white box with a
-   hairline round it framed a logo that already has its own ground and
-   read as a sticker stuck on the row. */
-.rows img { width: 30px; height: 30px; object-fit: contain; }
+.rows img { width: 30px; height: 30px; object-fit: contain; margin-top: 1px; }
+.grp-main { min-width: 0; }
 .rows .who { display: block; font-size: 14px; color: var(--ink); white-space: nowrap; }
-.rows .sub { display: block; font-size: 12.5px; color: var(--ink-faint); }
+/* The post's own line. A folded one is a grid of rows, so the two
+   columns go on its inner box instead - without that the date ran
+   straight on from the end of the title. */
+.role, .role-in {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px; align-items: baseline;
+}
+.role.fold { grid-template-columns: none; }
+.role + .role { margin-top: 3px; }
+.role-in { padding-top: 3px; }
+.rows .sub { font-size: 12.5px; color: var(--ink-faint); }
 .rows .when {
   justify-self: end; font-size: 12.5px; color: var(--ink-faint); white-space: nowrap;
 }
-.rows li[hidden] { display: none; }
+
+/* Unfolding, without measuring anything. A grid row of 0fr has no height
+   and 1fr has the height of its content, and the two interpolate - so the
+   list opens and closes on a transition rather than on a script that has
+   to know how tall the content is going to be. */
+.fold {
+  display: grid; grid-template-rows: 0fr;
+  transition: grid-template-rows 230ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.fold > * { overflow: hidden; min-height: 0; }
+.rows.open .fold { grid-template-rows: 1fr; }
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="always"]) .fold { transition: none; }
+}
 
 .more {
   margin-top: 1px; padding: 7px 0; min-height: 30px;
@@ -353,6 +392,22 @@ html:not([data-motion="always"]) .name-cover {
   padding: clamp(14px, 2vh, 20px) 0;
   transition: padding-left 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
+.plist a.row {
+  /* The tint is drawn behind the row rather than on it, so it can run
+     out past the text into the gutter the way a highlight would. isolate
+     is what makes the row its own stacking context: without it a z-index
+     of -1 goes behind the section's background as well and the tint is
+     never seen. */
+  position: relative; isolation: isolate;
+}
+.plist a.row::before {
+  content: ""; position: absolute; z-index: -1;
+  top: 0; bottom: 0; left: -14px; right: -14px;
+  background: var(--accent); opacity: 0;
+  transition: opacity 180ms ease;
+}
+.plist a.row:hover::before,
+.plist a.row:focus-visible::before { opacity: 0.055; }
 .plist a.row:hover { padding-left: 10px; }
 .plist h3 {
   margin: 0; font-size: clamp(16px, 1.3vw, 19px); font-weight: 300;

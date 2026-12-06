@@ -59,38 +59,62 @@
 
   /* ---- experience and education ------------------------------------ */
 
-  var SHOWN = 1;          /* rows visible before the button is pressed */
+  var SHOWN = 1;          /* groups visible before the button is pressed */
+
+  /* Consecutive posts at the same place are one entry, not two rows that
+     repeat the mark and the name between them. The first post shows; the
+     rest of them unfold under it with the rest of the list. */
+  function group(items, get) {
+    var out = [];
+    items.forEach(function (r) {
+      var v = get(r);
+      var last = out[out.length - 1];
+      if (last && last.who === v.who && last.mark === r.mark) {
+        last.roles.push({ sub: v.sub, when: r.when });
+      } else {
+        out.push({ who: v.who, mark: r.mark, roles: [{ sub: v.sub, when: r.when }] });
+      }
+    });
+    return out;
+  }
+
+  function role(r, folded) {
+    var body = '<span class="sub">' + esc(r.sub) + "</span>" +
+      '<span class="when">' + esc(r.when) + "</span>";
+    return folded
+      ? '<div class="role fold"><div class="role-in">' + body + "</div></div>"
+      : '<div class="role">' + body + "</div>";
+  }
 
   function rows(id, items, get) {
     var el = document.getElementById(id);
     if (!el) { return; }
-    el.innerHTML = items.map(function (r, i) {
-      var v = get(r);
-      /* A second post at the same employer carries the mark again. It was
-         held back as a repeat, which left a blank where a logo belongs
-         and read as a row that had failed to load. */
-      return "<li" + (i < SHOWN ? "" : " hidden") + ">" +
-        '<img src="' + esc(r.mark) + '" alt="" width="26" height="26">' +
-        "<span><span class=\"who\">" + esc(v.who) + "</span>" +
-        '<span class="sub">' + esc(v.sub) + "</span></span>" +
-        '<span class="when">' + esc(r.when) + "</span></li>";
+    var groups = group(items, get);
+
+    el.innerHTML = groups.map(function (g, i) {
+      var inner = '<img src="' + esc(g.mark) + '" alt="" width="26" height="26">' +
+        '<div class="grp-main"><span class="who">' + esc(g.who) + "</span>" +
+        g.roles.map(function (r, j) { return role(r, j > 0); }).join("") +
+        "</div>";
+      return i < SHOWN
+        ? '<li class="grp"><div class="grp-in">' + inner + "</div></li>"
+        : '<li class="grp fold"><div class="grp-in">' + inner + "</div></li>";
     }).join("");
 
     var btn = document.querySelector('.more[data-for="' + id + '"]');
-    if (!btn || items.length <= SHOWN) { return; }
+    var folds = el.querySelectorAll(".fold").length;
+    if (!btn || !folds) { return; }
     var open = false;
-    function label() {
-      btn.textContent = open ? "See less" : "See more";
-      btn.setAttribute("aria-expanded", open ? "true" : "false");
-    }
     btn.hidden = false;
-    label();
+    btn.textContent = "See more";
+    btn.setAttribute("aria-expanded", "false");
     btn.addEventListener("click", function () {
       open = !open;
-      [].forEach.call(el.children, function (li, i) {
-        li.hidden = !open && i >= SHOWN;
-      });
-      label();
+      /* One class on the list; the folds are CSS from there, so opening
+         four of them is one style change rather than four. */
+      el.classList.toggle("open", open);
+      btn.textContent = open ? "See less" : "See more";
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
     });
   }
 
