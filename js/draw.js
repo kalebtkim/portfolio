@@ -30,13 +30,13 @@
      across the top, the aircraft below it and larger, the launcher standing
      in the gap at the right. */
   var PLAN = [
-    { art: "iss",    x: 0.30, y: 0.00, w: 0.58 },
+    { art: "iss",    x: 0.15, y: 0.00, w: 0.58 },
     { art: "f35",    x: 0.00, y: 0.36, w: 0.64 },
-    /* The launcher is turned to climb out of the bottom left, which is
-       what a launch looks like and what the other two are not doing, and
-       squashed a little across its short axis so the turn reads as a
-       three-quarter view rather than as a tipped-over drawing. */
-    { art: "rocket", x: 0.655, y: 0.345, w: 0.128, rot: 46, squash: 0.86 }
+    /* Upright and the tallest thing here: it runs nearly the full height
+       of the box, so its nose crosses behind the station's right half and
+       its body stands just off the aircraft's wing. The three overlap
+       rather than sit in their own corners. */
+    { art: "rocket", x: 0.615, y: 0.045, w: 0.142 }
   ];
   var MARGIN = 0.03;         /* of the shorter side, kept clear all round */
 
