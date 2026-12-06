@@ -57,26 +57,6 @@
     });
   }
 
-  /* ---- who he has worked and studied with -------------------------- */
-
-  function marks() {
-    var el = document.getElementById("marks");
-    if (!el) { return; }
-    var seen = {};
-    var list = [];
-    function add(name, src) {
-      if (!src || seen[name]) { return; }
-      seen[name] = true;
-      list.push([name, src]);
-    }
-    (S.experience || []).forEach(function (r) { add(r.org, r.mark); });
-    (S.education || []).forEach(function (r) { add(r.school, r.mark); });
-    el.innerHTML = list.map(function (p) {
-      return "<li><img src=" + JSON.stringify(p[1]) + ' alt="" width="30" height="30">' +
-        "<span>" + esc(p[0]) + "</span></li>";
-    }).join("");
-  }
-
   /* ---- experience and education ------------------------------------ */
 
   function rows(id, items, get) {
@@ -138,7 +118,6 @@
   }
 
   reach();
-  marks();
   rows("experience", S.experience || [], function (r) {
     return { who: r.org, sub: r.role };
   });

@@ -6,6 +6,12 @@
    around each stroke, so the pen goes up each line once rather than up one
    side and back down the other.
 
+   Three pens, not one: each drawing is drawn by its own, all three running
+   at once and all three landing together. Each pen gets its own rate - its
+   own length over the same span of time - so the launcher, which is a
+   quarter of the line the aircraft is, does not finish in a quarter of the
+   time and leave the other two still going.
+
    It is a canvas and not a few hundred SVG paths with their own dash
    animations on purpose. Each frame only draws the segments that are new
    since the last one - nothing is cleared and nothing is re-rendered - so
@@ -37,52 +43,49 @@
      read as the lightest thing on a page set in Segoe UI at 300. */
   var LINE = 0.42;           /* css px */
   var SECONDS = 2.4;         /* the whole drawing, start to finish */
-  var HOLD = 120;            /* a beat before the pen starts, in ms */
+  var HOLD = 120;            /* a beat before the pens start, in ms */
 
   var canvas = document.getElementById("artwork");
   if (!canvas) { return; }
   var ctx = canvas.getContext("2d");
 
-  var plan = [];             /* placed strokes, in drawing order */
-  var total = 0;             /* total line length, in css px */
+  var pens = [];             /* one per drawing, each with its own cursor */
   var box = { w: 0, h: 0 };
 
   /* ---- placing ------------------------------------------------------- */
 
   function layout(w, h) {
-    plan = [];
-    total = 0;
+    pens = [];
+    var all = [];
     PLAN.forEach(function (p) {
       var a = ART[p.art];
       if (!a) { return; }
       var scale = (p.w * w) / a.w;
       var ox = p.x * w;
       var oy = p.y * h;
-      a.s.forEach(function (pts) {
+      var strokes = a.s.map(function (pts) {
         var out = new Array(pts.length);   /* a fresh copy each layout */
-        var len = 0;
         for (var i = 0; i < pts.length; i++) {
           out[i] = [ox + pts[i][0] * scale, oy + pts[i][1] * scale];
-          if (i) {
-            len += Math.hypot(out[i][0] - out[i - 1][0], out[i][1] - out[i - 1][1]);
-          }
         }
-        total += len;
-        plan.push({ pts: out, len: len });
+        return { pts: out, len: 0 };
       });
+      pens.push({ strokes: strokes, total: 0, at: 0, within: 0, drawn: 0 });
+      all = all.concat(strokes);
     });
+    box.w = w;
+    box.h = h;
+    if (!all.length) { return; }
 
     /* Fit, rather than trust the plan. The numbers above say where each
        drawing sits relative to the others; whether the three of them
        together fit the box depends on the box, and at some widths they did
-       not - the launcher's engines and the aircraft's nose were running off
-       the bottom edge. Measure what was actually placed, then scale and
-       centre it so the whole composition is inside with a margin. The
-       relative arrangement is preserved because every point gets the same
-       transform. */
-    if (!plan.length) { box.w = w; box.h = h; return; }
+       not - the launcher's engines and the aircraft's nose ran off the
+       bottom edge. Measure what was actually placed, then scale and centre
+       it so the whole composition is inside with a margin. The arrangement
+       survives because every point gets the same transform. */
     var lo = [Infinity, Infinity], hi = [-Infinity, -Infinity];
-    plan.forEach(function (s) {
+    all.forEach(function (s) {
       s.pts.forEach(function (p) {
         if (p[0] < lo[0]) { lo[0] = p[0]; }
         if (p[1] < lo[1]) { lo[1] = p[1]; }
@@ -95,23 +98,23 @@
                      (h - 2 * m) / (hi[1] - lo[1] || 1));
     var dx = (w - (hi[0] - lo[0]) * k) / 2 - lo[0] * k;
     var dy = (h - (hi[1] - lo[1]) * k) / 2 - lo[1] * k;
-    total = 0;
-    plan.forEach(function (s) {
-      var len = 0;
-      for (var i = 0; i < s.pts.length; i++) {
-        s.pts[i][0] = s.pts[i][0] * k + dx;
-        s.pts[i][1] = s.pts[i][1] * k + dy;
-        if (i) {
-          len += Math.hypot(s.pts[i][0] - s.pts[i - 1][0],
-                            s.pts[i][1] - s.pts[i - 1][1]);
-        }
-      }
-      s.len = len;
-      total += len;
-    });
 
-    box.w = w;
-    box.h = h;
+    pens.forEach(function (pen) {
+      pen.total = 0;
+      pen.strokes.forEach(function (s) {
+        var len = 0;
+        for (var i = 0; i < s.pts.length; i++) {
+          s.pts[i][0] = s.pts[i][0] * k + dx;
+          s.pts[i][1] = s.pts[i][1] * k + dy;
+          if (i) {
+            len += Math.hypot(s.pts[i][0] - s.pts[i - 1][0],
+                              s.pts[i][1] - s.pts[i - 1][1]);
+          }
+        }
+        s.len = len;
+        pen.total += len;
+      });
+    });
   }
 
   function size() {
@@ -131,16 +134,14 @@
 
   /* ---- drawing ------------------------------------------------------- */
 
-  var at = 0;                /* index of the stroke being drawn */
-  var within = 0;            /* length already laid down inside it */
-
-  /* Lay down `budget` px of line, continuing from wherever the pen is. */
-  function advance(budget) {
+  /* Lay down `budget` px of line for one pen, continuing from wherever it
+     stopped. */
+  function advance(pen, budget) {
     ctx.beginPath();
-    while (budget > 0 && at < plan.length) {
-      var s = plan[at];
+    while (budget > 0 && pen.at < pen.strokes.length) {
+      var s = pen.strokes[pen.at];
       var pts = s.pts;
-      var want = within + budget;
+      var want = pen.within + budget;
       var run = 0;
       var started = false;
       for (var i = 1; i < pts.length; i++) {
@@ -148,10 +149,10 @@
         var bx = pts[i][0], by = pts[i][1];
         var seg = Math.hypot(bx - ax, by - ay);
         var end = run + seg;
-        if (end <= within) { run = end; continue; }   /* already drawn */
+        if (end <= pen.within) { run = end; continue; }   /* already drawn */
 
         /* the part of this segment between `within` and `want` */
-        var t0 = Math.max(0, (within - run) / (seg || 1));
+        var t0 = Math.max(0, (pen.within - run) / (seg || 1));
         var t1 = Math.min(1, (want - run) / (seg || 1));
         if (t1 > t0) {
           if (!started) {
@@ -163,12 +164,12 @@
         run = end;
         if (run >= want) { break; }
       }
-      if (s.len - within <= budget) {
-        budget -= (s.len - within);
-        at += 1;
-        within = 0;
+      if (s.len - pen.within <= budget) {
+        budget -= (s.len - pen.within);
+        pen.at += 1;
+        pen.within = 0;
       } else {
-        within += budget;
+        pen.within += budget;
         budget = 0;
       }
     }
@@ -177,28 +178,36 @@
 
   function all() {
     ctx.clearRect(0, 0, box.w, box.h);
-    at = 0;
-    within = 0;
-    advance(total + 1);
+    pens.forEach(function (pen) {
+      pen.at = 0; pen.within = 0; pen.drawn = pen.total;
+      advance(pen, pen.total + 1);
+    });
+  }
+
+  function rewind() {
+    ctx.clearRect(0, 0, box.w, box.h);
+    pens.forEach(function (pen) { pen.at = 0; pen.within = 0; pen.drawn = 0; });
   }
 
   /* ---- the run ------------------------------------------------------- */
 
   var done = false;
   var t0 = 0;
-  var drawn = 0;
 
   function frame(now) {
     if (!t0) { t0 = now; }
-    var want = total * Math.min(1, (now - t0) / (SECONDS * 1000));
-    /* ease out, so the pen slows into the last few lines rather than
-       stopping dead on them */
     var p = Math.min(1, (now - t0) / (SECONDS * 1000));
-    want = total * (1 - Math.pow(1 - p, 2.1));
-    if (want > drawn) {
-      advance(want - drawn);
-      drawn = want;
-    }
+    /* Ease out, so the pens slow into their last few lines rather than
+       stopping dead on them. One curve for all three: they keep pace with
+       each other and land on the same frame. */
+    var eased = 1 - Math.pow(1 - p, 2.1);
+    pens.forEach(function (pen) {
+      var want = pen.total * eased;
+      if (want > pen.drawn) {
+        advance(pen, want - pen.drawn);
+        pen.drawn = want;
+      }
+    });
     if (p < 1) {
       window.requestAnimationFrame(frame);
     } else {
@@ -227,14 +236,7 @@
     window.clearTimeout(resizing);
     resizing = window.setTimeout(function () {
       if (!size()) { return; }
-      if (done) {
-        all();
-      } else {
-        drawn = 0;
-        at = 0;
-        within = 0;
-        ctx.clearRect(0, 0, box.w, box.h);
-      }
+      if (done) { all(); } else { rewind(); }
     }, 160);
   }, { passive: true });
 
