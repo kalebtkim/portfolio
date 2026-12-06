@@ -30,12 +30,14 @@
      across the top, the aircraft below it and larger, the launcher standing
      in the gap at the right. */
   var PLAN = [
-    { art: "iss",    x: 0.15, y: 0.00, w: 0.58 },
+    /* Far enough left that the near solar array clears the aircraft's
+       tail fins, and tipped a few degrees right, which lifts that array
+       clear and brings the far one down to meet the launcher. Nothing
+       crosses anything else. */
+    { art: "iss",    x: 0.03, y: 0.00, w: 0.58, rot: 6 },
     { art: "f35",    x: 0.00, y: 0.36, w: 0.64 },
     /* Upright and the tallest thing here: it runs nearly the full height
-       of the box, so its nose crosses behind the station's right half and
-       its body stands just off the aircraft's wing. The three overlap
-       rather than sit in their own corners. */
+       of the box and stands just off the aircraft's wing. */
     { art: "rocket", x: 0.615, y: 0.045, w: 0.142 }
   ];
   var MARGIN = 0.03;         /* of the shorter side, kept clear all round */

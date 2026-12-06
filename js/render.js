@@ -111,7 +111,6 @@
       return "<li><a class=\"row\" href=\"projects.html#" + esc(p.id || slug(title)) + "\">" +
         "<h3>" + esc(title) + "</h3>" +
         '<span class="blurb">' + esc(blurb) + "</span>" +
-        '<span class="go" aria-hidden="true"></span>' +
         (stack ? '<span class="stack">' + esc(stack) + "</span>" : "") +
         "</a></li>";
     }).join("");
