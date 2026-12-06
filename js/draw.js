@@ -36,7 +36,7 @@
     { art: "iss",    x: 0.36, y: -0.06, w: 0.64, rot: 5 },
     { art: "f35",    x: 0.00, y: 0.40, w: 0.70 }
   ];
-  var MARGIN = 0.03;         /* of the shorter side, kept clear all round */
+  var MARGIN = 0.012;        /* of the shorter side, kept clear all round */
 
   var INK = "#2a2c33";
   /* Lighter than a hairline. Below 1px a stroke is drawn by antialiasing
