@@ -24,10 +24,11 @@
      across the top, the aircraft below it and larger, the launcher standing
      in the gap at the right. */
   var PLAN = [
-    { art: "iss",    x: 0.26, y: 0.015, w: 0.63 },
-    { art: "f35",    x: 0.00, y: 0.375, w: 0.70 },
-    { art: "rocket", x: 0.845, y: 0.285, w: 0.125 }
+    { art: "iss",    x: 0.28, y: 0.00, w: 0.62 },
+    { art: "f35",    x: 0.00, y: 0.34, w: 0.70 },
+    { art: "rocket", x: 0.86, y: 0.30, w: 0.115 }
   ];
+  var MARGIN = 0.012;        /* of the shorter side, kept clear all round */
 
   var INK = "#2a2c33";
   /* Lighter than a hairline. Below 1px a stroke is drawn by antialiasing
@@ -58,7 +59,7 @@
       var ox = p.x * w;
       var oy = p.y * h;
       a.s.forEach(function (pts) {
-        var out = new Array(pts.length);
+        var out = new Array(pts.length);   /* a fresh copy each layout */
         var len = 0;
         for (var i = 0; i < pts.length; i++) {
           out[i] = [ox + pts[i][0] * scale, oy + pts[i][1] * scale];
@@ -70,6 +71,45 @@
         plan.push({ pts: out, len: len });
       });
     });
+
+    /* Fit, rather than trust the plan. The numbers above say where each
+       drawing sits relative to the others; whether the three of them
+       together fit the box depends on the box, and at some widths they did
+       not - the launcher's engines and the aircraft's nose were running off
+       the bottom edge. Measure what was actually placed, then scale and
+       centre it so the whole composition is inside with a margin. The
+       relative arrangement is preserved because every point gets the same
+       transform. */
+    if (!plan.length) { box.w = w; box.h = h; return; }
+    var lo = [Infinity, Infinity], hi = [-Infinity, -Infinity];
+    plan.forEach(function (s) {
+      s.pts.forEach(function (p) {
+        if (p[0] < lo[0]) { lo[0] = p[0]; }
+        if (p[1] < lo[1]) { lo[1] = p[1]; }
+        if (p[0] > hi[0]) { hi[0] = p[0]; }
+        if (p[1] > hi[1]) { hi[1] = p[1]; }
+      });
+    });
+    var m = MARGIN * Math.min(w, h);
+    var k = Math.min((w - 2 * m) / (hi[0] - lo[0] || 1),
+                     (h - 2 * m) / (hi[1] - lo[1] || 1));
+    var dx = (w - (hi[0] - lo[0]) * k) / 2 - lo[0] * k;
+    var dy = (h - (hi[1] - lo[1]) * k) / 2 - lo[1] * k;
+    total = 0;
+    plan.forEach(function (s) {
+      var len = 0;
+      for (var i = 0; i < s.pts.length; i++) {
+        s.pts[i][0] = s.pts[i][0] * k + dx;
+        s.pts[i][1] = s.pts[i][1] * k + dy;
+        if (i) {
+          len += Math.hypot(s.pts[i][0] - s.pts[i - 1][0],
+                            s.pts[i][1] - s.pts[i - 1][1]);
+        }
+      }
+      s.len = len;
+      total += len;
+    });
+
     box.w = w;
     box.h = h;
   }
