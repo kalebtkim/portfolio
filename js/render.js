@@ -81,8 +81,13 @@
   function role(r, folded) {
     var body = '<span class="sub">' + esc(r.sub) + "</span>" +
       '<span class="when">' + esc(r.when) + "</span>";
+    /* A folded thing gets a bare wrapper of its own. The box the fold
+       collapses must carry no padding or border itself - those are not
+       clipped by a zero-height row, and three folded entries were
+       showing as 23px slivers: 11 and 11 of padding and a 1px rule. */
     return folded
-      ? '<div class="role fold"><div class="role-in">' + body + "</div></div>"
+      ? '<div class="role fold"><div class="fold-in">' +
+        '<div class="role-in">' + body + "</div></div></div>"
       : '<div class="role">' + body + "</div>";
   }
 
@@ -98,7 +103,8 @@
         "</div>";
       return i < SHOWN
         ? '<li class="grp"><div class="grp-in">' + inner + "</div></li>"
-        : '<li class="grp fold"><div class="grp-in">' + inner + "</div></li>";
+        : '<li class="grp fold"><div class="fold-in">' +
+          '<div class="grp-in">' + inner + "</div></div></li>";
     }).join("");
 
     var btn = document.querySelector('.more[data-for="' + id + '"]');

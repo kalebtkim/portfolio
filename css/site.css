@@ -261,9 +261,9 @@ html:not([data-motion="always"]) .name-cover {
    rather than icon fonts, so the colour has to be done to the pixels:
    the filter takes black to the page's red. Measured against #c2503c. */
 @media (hover: hover) {
-  .reach a.seg:hover { color: var(--accent); }
-  .reach a.seg:hover svg { opacity: 1; }
-  .reach a.seg:hover img {
+  .reach .seg:hover { color: var(--accent); }
+  .reach .seg:hover svg { opacity: 1; }
+  .reach .seg:hover img {
     opacity: 1;
     filter: invert(38%) sepia(48%) saturate(1270%) hue-rotate(332deg) brightness(92%) contrast(88%);
   }
@@ -353,6 +353,7 @@ html:not([data-motion="always"]) .name-cover {
   gap: 12px; align-items: baseline;
 }
 .role.fold { grid-template-columns: none; }
+.fold-in { display: block; }
 .role + .role { margin-top: 3px; }
 .role-in { padding-top: 3px; }
 .rows .sub { font-size: 12.5px; color: var(--ink-faint); }
@@ -365,10 +366,14 @@ html:not([data-motion="always"]) .name-cover {
    list opens and closes on a transition rather than on a script that has
    to know how tall the content is going to be. */
 .fold {
-  display: grid; grid-template-rows: 0fr;
+  /* stretch, explicitly: a role line sets align-items to baseline for its
+     two columns, and a baseline-aligned grid item is sized to its own
+     content rather than to its track - so the collapsed row was 0 tall
+     and the line inside it was still 23 and still showing. */
+  display: grid; grid-template-rows: 0fr; align-items: stretch;
   transition: grid-template-rows 230ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.fold > * { overflow: hidden; min-height: 0; }
+.fold > .fold-in { overflow: hidden; min-height: 0; }
 .rows.open .fold { grid-template-rows: 1fr; }
 @media (prefers-reduced-motion: reduce) {
   html:not([data-motion="always"]) .fold { transition: none; }
