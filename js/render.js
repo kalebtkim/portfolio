@@ -64,13 +64,12 @@
   function rows(id, items, get) {
     var el = document.getElementById(id);
     if (!el) { return; }
-    var prev = null;
     el.innerHTML = items.map(function (r, i) {
       var v = get(r);
-      var same = v.who === prev;
-      prev = v.who;
-      return "<li class=\"" + (same ? "same" : "") + "\"" +
-        (i < SHOWN ? "" : " hidden") + ">" +
+      /* A second post at the same employer carries the mark again. It was
+         held back as a repeat, which left a blank where a logo belongs
+         and read as a row that had failed to load. */
+      return "<li" + (i < SHOWN ? "" : " hidden") + ">" +
         '<img src="' + esc(r.mark) + '" alt="" width="26" height="26">' +
         "<span><span class=\"who\">" + esc(v.who) + "</span>" +
         '<span class="sub">' + esc(v.sub) + "</span></span>" +

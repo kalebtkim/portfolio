@@ -333,7 +333,6 @@ html:not([data-motion="always"]) .name-cover {
 .rows .when {
   justify-self: end; font-size: 12.5px; color: var(--ink-faint); white-space: nowrap;
 }
-.rows li.same img { visibility: hidden; }
 .rows li[hidden] { display: none; }
 
 .more {
