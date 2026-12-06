@@ -26,21 +26,15 @@
   if (!ART) { return; }
 
   /* Where each drawing sits, as a fraction of the canvas box, and how big.
-     Laid out to sit around the text rather than in a row: the station
-     across the top, the aircraft below it and larger, the launcher standing
-     in the gap at the right. */
+     Two of them now: the station above and to the right, the aircraft
+     below and to the left, close enough to read as one picture. */
   var PLAN = [
-    /* Far enough left that the near solar array clears the aircraft's
-       tail fins, and tipped a few degrees right, which lifts that array
-       clear and brings the far one down to meet the launcher. Nothing
-       crosses anything else. */
-    { art: "iss",    x: 0.03, y: -0.08, w: 0.56, rot: 6 },
-    { art: "f35",    x: -0.14, y: 0.40, w: 0.62 },
-    /* Upright and the tallest thing here, but the slenderest: narrower
-       than it was and drawn out along its own axis, which is what a
-       launcher looks like and what the drawing's own proportions
-       understate. */
-    { art: "rocket", x: 0.72, y: 0.03, w: 0.093, stretch: 1.3 }
+    /* Tipped a few degrees right, which lifts its near solar array clear
+       of the aircraft's tail fins. The two sit next to each other rather
+       than on top of each other: the station's near array stops where the
+       fin starts. */
+    { art: "iss",    x: 0.36, y: -0.06, w: 0.64, rot: 5 },
+    { art: "f35",    x: 0.00, y: 0.40, w: 0.70 }
   ];
   var MARGIN = 0.03;         /* of the shorter side, kept clear all round */
 
