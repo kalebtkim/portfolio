@@ -81,7 +81,7 @@
     if (!btn || items.length <= SHOWN) { return; }
     var open = false;
     function label() {
-      btn.textContent = open ? "See less" : "See " + (items.length - SHOWN) + " more";
+      btn.textContent = open ? "See less" : "See more";
       btn.setAttribute("aria-expanded", open ? "true" : "false");
     }
     btn.hidden = false;
