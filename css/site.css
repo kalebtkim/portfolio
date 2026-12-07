@@ -324,24 +324,16 @@ html:not([data-motion="always"]) .name-cover {
 }
 .marks img:hover { opacity: 1; transform: translateY(-2px); }
 
-/* On a phone the two rows wrapped into four ragged ones - two marks,
-   then one on its own, then three, then one on its own. A two-column
-   grid gives each a column instead, and the odd one out takes the full
-   width rather than hanging off the left. display: contents dissolves
-   the two rows so all seven become cells of the one grid. */
+/* On a phone the marks keep their two rows - three then four - rather
+   than wrapping into a column. The widths are known: summed across a
+   row they come to about 14.6x the row height, so the height has to
+   fall with the viewport for four to sit on one line. nowrap, with
+   contain as the backstop, holds the rows even where it does not. */
 @media (max-width: 620px) {
-  .marks {
-    --row: 21px;
-    display: grid; grid-template-columns: 1fr 1fr;
-    gap: clamp(22px, 5vw, 32px) clamp(14px, 4vw, 26px);
-    align-items: center; justify-items: center;
-  }
-  .marks-row { display: contents; }
-  .marks img { max-width: 100%; }
-  /* the last mark overall, not the last of each row - with
-     display: contents :last-child still counts within its own row,
-     so SpaceX was taking a full row of its own too */
-  .marks-row:last-child img:last-child { grid-column: 1 / -1; }
+  .marks { --row: clamp(15px, 5.2vw, 21px); gap: clamp(18px, 4vh, 26px); }
+  .marks-row { flex-wrap: nowrap; gap: clamp(10px, 3.4vw, 16px); width: 100%; }
+  .marks img { min-width: 0; object-fit: contain; }
+}
 }
 
 /* ====== two columns of rows =========================================== */
