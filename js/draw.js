@@ -33,8 +33,8 @@
        full width across the top and the aircraft sits below it. Tipped a
        few degrees, which lifts the near solar array clear of the tail
        fins - they stop short of each other rather than overlap. */
-    { art: "iss",    x: 0.22, y: -0.08, w: 1.00, rot: 4 },
-    { art: "f35",    x: 0.00, y: 0.38, w: 0.66 }
+    { art: "iss",    x: 0.18, y: -0.14, w: 1.25, rot: 4 },
+    { art: "f35",    x: 0.00, y: 0.44, w: 0.62 }
   ];
   var MARGIN = 0.012;        /* of the shorter side, kept clear all round */
 
