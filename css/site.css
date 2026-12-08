@@ -22,6 +22,7 @@
   --accent:     #c2503c;   /* the one colour on the page */
   --select:     rgba(214, 84, 66, 0.22);
 
+  --term: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
   --sans: "Segoe UI", "Segoe UI Variable Text", system-ui, -apple-system,
           "Helvetica Neue", Arial, sans-serif;
 
@@ -77,17 +78,24 @@ img { max-width: 100%; }
 /* A drafting grid, at the edge of visible. It sits on the body rather than
    on each section so the lines run through the whole page without having
    to meet at a seam. */
-body::before {
-  content: "";
-  position: fixed; inset: 0; z-index: 0; pointer-events: none;
-  background-image:
-    linear-gradient(to right, var(--grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
-  background-size: 42px 42px;
-  -webkit-mask-image: radial-gradient(130% 100% at 50% 0%, #000 40%, rgba(0,0,0,0.35) 75%, transparent 100%);
-  mask-image: radial-gradient(130% 100% at 50% 0%, #000 40%, rgba(0,0,0,0.35) 75%, transparent 100%);
+/* The field behind everything: ascii pieces scattered down the page in a
+   grey a few steps off the background. It replaces the drafting grid -
+   that was a texture, this is the same instinct with something to look
+   at in it if you go looking. */
+.bgfield {
+  /* Starts below the first screen. A tile landing behind the drawing
+     competed with it - the hero has one thing to look at in it. */
+  position: absolute; inset: 100vh 0 0 0; z-index: 0;
+  overflow: hidden; pointer-events: none; contain: strict;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 6%, #000 94%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 6%, #000 94%, transparent 100%);
 }
-main, .bar, .totop { position: relative; z-index: 1; }
+.bgtile {
+  position: absolute; display: block; height: auto;
+  min-width: 260px; transform: translateY(-50%);
+}
+body { position: relative; }
+main, .bar, .totop, .hero, .strip, .foot { position: relative; z-index: 1; }
 
 /* ====== top bar ======================================================= */
 .bar {
@@ -290,9 +298,17 @@ html:not([data-motion="always"]) .name-cover {
 /* ====== the drawing =================================================== */
 .hero-art { position: relative; min-width: 0; }
 .hero-art::before { content: ""; display: block; padding-top: 100%; }
-#artwork {
+#artwork, #artfill {
   position: absolute; inset: 0; width: 100%; height: 100%;
   display: block;
+}
+/* The shading arrives behind the lines, a little after the pen has
+   started and in step with it. Fading a canvas by its own opacity is
+   a compositor job; repainting the greys every frame would not be. */
+#artfill { opacity: 0; animation: shadein 1500ms ease-out 260ms both; }
+@keyframes shadein { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  #artfill { animation: none; opacity: 1; }
 }
 
 /* ====== affiliations strip ============================================ */

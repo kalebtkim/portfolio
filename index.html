@@ -12,6 +12,8 @@
 <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
+<div class="bgfield" aria-hidden="true"
+     data-pieces="tab-bar,toast-stack,inbox-list,kanban-board,file-tree,disk-partitioner,code-editor"></div>
 
 <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false"><symbol id="cube" viewBox="0 0 64 64" fill="none" stroke="#15161a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon fill="#f6f5f2" stroke="none" points="19.01,39.50 32.00,47.00 32.00,32.00 19.01,24.50"/><path d="M19.01 39.50 L32.00 47.00"/><path d="M32.00 47.00 L32.00 32.00"/><path d="M32.00 32.00 L19.01 24.50"/><path d="M19.01 24.50 L19.01 39.50"/><polygon fill="#f6f5f2" stroke="none" points="57.98,47.00 44.99,54.50 44.99,39.50 57.98,32.00"/><polygon fill="#f6f5f2" stroke="none" points="32.00,2.00 44.99,9.50 32.00,17.00 19.01,9.50"/><g class="faint"><path d="M44.99 54.50 L44.99 39.50"/><path d="M44.99 39.50 L57.98 32.00"/><path d="M44.99 9.50 L32.00 17.00"/><path d="M32.00 17.00 L19.01 9.50"/></g><path d="M57.98 47.00 L44.99 54.50"/><path d="M57.98 32.00 L57.98 47.00"/><path d="M32.00 2.00 L44.99 9.50"/><path d="M19.01 9.50 L32.00 2.00"/><polygon fill="#f6f5f2" stroke="none" points="44.99,9.50 57.98,17.00 44.99,24.50 32.00,17.00"/><polygon fill="#f6f5f2" stroke="none" points="57.98,32.00 44.99,39.50 44.99,24.50 57.98,17.00"/><polygon fill="#f6f5f2" stroke="none" points="32.00,32.00 44.99,39.50 44.99,24.50 32.00,17.00"/><polygon fill="#f6f5f2" stroke="none" points="32.00,32.00 44.99,39.50 32.00,47.00 19.01,39.50"/><polygon fill="#f6f5f2" stroke="none" points="44.99,54.50 32.00,62.00 32.00,47.00 44.99,39.50"/><polygon fill="#f6f5f2" stroke="none" points="19.01,54.50 32.00,62.00 32.00,47.00 19.01,39.50"/><polygon fill="#f6f5f2" stroke="none" points="19.01,9.50 32.00,17.00 19.01,24.50 6.02,17.00"/><polygon fill="#f6f5f2" stroke="none" points="32.00,32.00 19.01,39.50 19.01,24.50 32.00,17.00"/><polygon fill="#f6f5f2" stroke="none" points="6.02,32.00 19.01,39.50 19.01,24.50 6.02,17.00"/><path d="M44.99 9.50 L57.98 17.00"/><path d="M57.98 17.00 L44.99 24.50"/><path d="M44.99 24.50 L32.00 17.00"/><path d="M44.99 39.50 L44.99 24.50"/><path d="M44.99 24.50 L57.98 17.00"/><path d="M57.98 17.00 L57.98 32.00"/><path d="M32.00 32.00 L44.99 39.50"/><path d="M44.99 39.50 L44.99 24.50"/><path d="M44.99 24.50 L32.00 17.00"/><path d="M32.00 17.00 L32.00 32.00"/><path d="M32.00 32.00 L44.99 39.50"/><path d="M44.99 39.50 L32.00 47.00"/><path d="M32.00 47.00 L19.01 39.50"/><path d="M19.01 39.50 L32.00 32.00"/><path d="M44.99 54.50 L32.00 62.00"/><path d="M32.00 62.00 L32.00 47.00"/><path d="M32.00 47.00 L44.99 39.50"/><path d="M19.01 54.50 L32.00 62.00"/><path d="M32.00 62.00 L32.00 47.00"/><path d="M32.00 47.00 L19.01 39.50"/><path d="M19.01 39.50 L19.01 54.50"/><path d="M32.00 17.00 L19.01 24.50"/><path d="M19.01 24.50 L6.02 17.00"/><path d="M6.02 17.00 L19.01 9.50"/><path d="M32.00 32.00 L19.01 39.50"/><path d="M19.01 39.50 L19.01 24.50"/><path d="M19.01 24.50 L32.00 17.00"/><path d="M32.00 17.00 L32.00 32.00"/><path d="M6.02 32.00 L19.01 39.50"/><path d="M19.01 39.50 L19.01 24.50"/><path d="M19.01 24.50 L6.02 17.00"/><path d="M6.02 17.00 L6.02 32.00"/></symbol></svg>
 
@@ -41,6 +43,7 @@
         <div class="reach" id="reach"></div>
       </div>
       <div class="hero-art">
+        <canvas id="artfill" aria-hidden="true"></canvas>
         <canvas id="artwork" aria-hidden="true"></canvas>
       </div>
     </div>
@@ -103,10 +106,20 @@
 </a>
 
 <script src="js/content.js"></script>
+<script src="js/ascii-kit.js"></script>
+<script src="js/pieces/tab-bar.js"></script>
+<script src="js/pieces/toast-stack.js"></script>
+<script src="js/pieces/inbox-list.js"></script>
+<script src="js/pieces/kanban-board.js"></script>
+<script src="js/pieces/file-tree.js"></script>
+<script src="js/pieces/disk-partitioner.js"></script>
+<script src="js/pieces/code-editor.js"></script>
+<script src="js/ascii-bg.js"></script>
 <script src="js/artwork.js"></script>
 <script src="js/render.js"></script>
 <script src="js/draw.js"></script>
 <script src="js/nav.js"></script>
 <script src="js/align.js"></script>
+<script>window.initAsciiBackground();</script>
 </body>
 </html>
