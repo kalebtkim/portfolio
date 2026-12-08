@@ -191,8 +191,13 @@ main, .bar, .totop { position: relative; z-index: 1; }
      the clip box clear of the glyphs, and the matching negative margin
      keeps the K on the same edge as the paragraph below it. */
   position: relative; display: inline-block; overflow: hidden;
-  padding: 0.1em 0.12em;
-  margin: -0.1em -0.12em clamp(10px, 1.6vh, 18px);
+  padding: 0.1em 0.3em;
+  margin: -0.1em -0.3em clamp(10px, 1.6vh, 18px);
+  /* --optical is written by js/align.js: the K's left side bearing less
+     the paragraph's first glyph, in px, at whatever size and font the
+     browser actually resolved. A fixed em nudge cannot do this - the
+     bearing belongs to the face, and the face here is a fallback chain. */
+  margin-left: calc(-0.3em + var(--optical, 0px));
   font-size: clamp(39px, 6.8vw, 95px);
   font-weight: 100; line-height: 1.05; letter-spacing: -0.008em;
 }
@@ -547,6 +552,14 @@ html:not([data-motion="always"]) .name-cover {
   .reach .seg > span:last-child {
     position: absolute; width: 1px; height: 1px; margin: -1px;
     overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  /* The location is the one segment that is not a link, and a pin on its
+     own says nothing - "TX" and "United States" are the content. It keeps
+     its label; the four links keep their marks alone. */
+  .reach span.seg { width: auto; height: 44px; padding: 0 2px; gap: 6px; }
+  .reach span.seg > span:last-child {
+    position: static; width: auto; height: auto; margin: 0;
+    overflow: visible; clip-path: none; font-size: 13px;
   }
   .reach .seg svg, .reach .seg img { width: 18px; height: 18px; opacity: 0.75; }
   .reach.big .seg svg, .reach.big .seg img { width: 19px; height: 19px; }
