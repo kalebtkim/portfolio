@@ -29,12 +29,12 @@
      Two of them now: the station above and to the right, the aircraft
      below and to the left, close enough to read as one picture. */
   var PLAN = [
-    /* Tipped a few degrees right, which lifts its near solar array clear
-       of the aircraft's tail fins. The two sit next to each other rather
-       than on top of each other: the station's near array stops where the
-       fin starts. */
-    { art: "iss",    x: 0.36, y: -0.06, w: 0.64, rot: 5 },
-    { art: "f35",    x: 0.00, y: 0.40, w: 0.70 }
+    /* The station is the wider, flatter shape of the two, so it takes the
+       full width across the top and the aircraft sits below it. Tipped a
+       few degrees, which lifts the near solar array clear of the tail
+       fins - they stop short of each other rather than overlap. */
+    { art: "iss",    x: 0.22, y: -0.08, w: 1.00, rot: 4 },
+    { art: "f35",    x: 0.00, y: 0.38, w: 0.66 }
   ];
   var MARGIN = 0.012;        /* of the shorter side, kept clear all round */
 
@@ -64,7 +64,13 @@
       if (!a) { return; }
       var scale = (p.w * w) / a.w;
       var ox = p.x * w;
-      var oy = p.y * h;
+      /* Both offsets are measured against the same side. Against h, the
+         composition reshaped with the canvas: on the square box at desktop
+         the aircraft sat well below the station, and on the short wide box
+         a phone gets, the same numbers pulled it up through the near solar
+         array. The fit guard below already handles the box; the arrangement
+         itself should not depend on it. */
+      var oy = p.y * w;
       /* Rotation and squash happen about the drawing's own centre, before
          it is placed, so turning one does not move it off its spot. */
       var rad = (p.rot || 0) * Math.PI / 180;
