@@ -51,14 +51,6 @@
   if (!canvas) { return; }
   var ctx = canvas.getContext("2d");
 
-  /* The shading goes on a canvas of its own, behind the lines. It is
-     painted once per layout and then faded in by CSS, which the
-     compositor does for free - on the line canvas a fade would mean
-     clearing and re-drawing every stroke every frame, and the whole
-     point of drawing progressively is that nothing is ever re-drawn. */
-  var fillCanvas = document.getElementById("artfill");
-  var fctx = fillCanvas ? fillCanvas.getContext("2d") : null;
-  var fillShapes = [];
 
   var pens = [];             /* one per drawing, each with its own cursor */
   var box = { w: 0, h: 0 };
@@ -68,7 +60,6 @@
   function layout(w, h) {
     pens = [];
     var all = [];
-    var shapes = [];
     PLAN.forEach(function (p) {
       var a = ART[p.art];
       if (!a) { return; }
@@ -98,18 +89,6 @@
         }
         return { pts: out, len: 0 };
       });
-      var tones = a.fg || [];
-      var fills = (a.f || []).map(function (pts, fi) {
-        var out = new Array(pts.length);
-        out.tone = tones.length ? tones[fi] : 0.5;
-        for (var i = 0; i < pts.length; i++) {
-          var fx = (pts[i][0] - cx) * sq, fy = (pts[i][1] - cy) * st;
-          out[i] = [ox + (fx * cos - fy * sin + cx) * scale,
-                    oy + (fx * sin + fy * cos + cy) * scale];
-        }
-        return out;
-      });
-      shapes = shapes.concat(fills);
       pens.push({ strokes: strokes, total: 0, at: 0, within: 0, drawn: 0 });
       all = all.concat(strokes);
     });
@@ -139,13 +118,6 @@
     var dx = (w - (hi[0] - lo[0]) * k) / 2 - lo[0] * k;
     var dy = (h - (hi[1] - lo[1]) * k) / 2 - lo[1] * k;
 
-    /* The fills take the same transform as the lines, so the grey stays
-       under the edge it belongs to at every size. */
-    fillShapes = shapes.map(function (poly) {
-      var out = poly.map(function (p) { return [p[0] * k + dx, p[1] * k + dy]; });
-      out.tone = poly.tone;
-      return out;
-    });
 
     pens.forEach(function (pen) {
       pen.total = 0;
@@ -165,40 +137,6 @@
     });
   }
 
-  /* Two greys and a tone per surface between them: a panel turned to the
-     light sits near the page, one turned away a little under it. Both
-     ends are light - the drawing is read by its lines, and the shading is
-     only there to say which way a surface faces. */
-  var FILL_LIT = [252, 251, 248];
-  var FILL_DIM = [229, 227, 219];
-
-  function tint(t) {
-    if (!(t >= 0)) { t = 0.5; }
-    var c = [0, 0, 0];
-    for (var i = 0; i < 3; i++) {
-      c[i] = Math.round(FILL_DIM[i] + (FILL_LIT[i] - FILL_DIM[i]) * t);
-    }
-    return "rgb(" + c[0] + "," + c[1] + "," + c[2] + ")";
-  }
-
-  function paintFill(w, h, dpr) {
-    if (!fctx) { return; }
-    fillCanvas.width = Math.round(w * dpr);
-    fillCanvas.height = Math.round(h * dpr);
-    fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    fctx.clearRect(0, 0, w, h);
-    /* Painted in the order they were emitted - largest first - so a small
-       part lands on top of the assembly it belongs to rather than under it. */
-    fillShapes.forEach(function (poly) {
-      fctx.fillStyle = tint(poly.tone);
-      fctx.beginPath();
-      fctx.moveTo(poly[0][0], poly[0][1]);
-      for (var i = 1; i < poly.length; i++) { fctx.lineTo(poly[i][0], poly[i][1]); }
-      fctx.closePath();
-      fctx.fill();
-    });
-  }
-
   function size() {
     var r = canvas.getBoundingClientRect();
     if (!r.width || !r.height) { return false; }
@@ -211,7 +149,6 @@
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
     layout(r.width, r.height);
-    paintFill(r.width, r.height, dpr);
     return true;
   }
 

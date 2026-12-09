@@ -77,12 +77,6 @@ window.initAsciiBackground = function () {
       var band = (i + 0.5) / want;
       var top = (band + (Math.random() - 0.5) * 0.5 / want) * 100;
       var left = i % 2 ? 44 + Math.random() * 18 : 1 + Math.random() * 16;
-      /* The drawing lives in the top right of the first screen. A tile
-         landing on it competes with the one thing the hero has to look
-         at, so the first band keeps to the left. */
-      if (top < (window.innerHeight / Math.max(1, field.offsetHeight)) * 100) {
-        left = Math.min(left, 10);
-      }
       cv.style.top = top.toFixed(2) + "%";
       cv.style.left = left.toFixed(2) + "%";
       cv.style.width = (34 + Math.random() * 14).toFixed(1) + "%";
