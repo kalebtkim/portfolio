@@ -26,7 +26,7 @@ window.initAsciiBackground = function () {
 
   var FPS = 6;            /* the layer's own rate, well under the pieces' own */
   var CELL = 7;           /* px per character before CSS scales the tile */
-  var SPACING = 300;      /* roughly one tile per this many px of page */
+  var SPACING = 210;      /* roughly one tile per this many px of page */
   var MAX = 18;
 
   var fields = document.querySelectorAll(".bgfield");

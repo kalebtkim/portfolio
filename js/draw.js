@@ -30,11 +30,13 @@
      below and to the left, close enough to read as one picture. */
   var PLAN = [
     /* The station is the wider, flatter shape of the two, so it takes the
-       full width across the top and the aircraft sits below it. Tipped a
-       few degrees, which lifts the near solar array clear of the tail
-       fins - they stop short of each other rather than overlap. */
-    { art: "iss",    x: 0.18, y: -0.14, w: 1.25, rot: 4 },
-    { art: "f35",    x: 0.00, y: 0.44, w: 0.62 }
+       top and the aircraft sits below it. The two sizes are not chosen by
+       eye: at the old pair the aircraft's ink was packed into a third of
+       the area and read 40% heavier at the same stroke width. These put
+       their ink per area within two percent of each other, so one stroke
+       weight reads as one stroke weight. */
+    { art: "iss",    x: 0.18, y: -0.09, w: 1.15, rot: 3 },
+    { art: "f35",    x: 0.00, y: 0.34, w: 0.74 }
   ];
   var MARGIN = 0.012;        /* of the shorter side, kept clear all round */
 
