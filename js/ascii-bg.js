@@ -24,7 +24,22 @@
 window.initAsciiBackground = function () {
   "use strict";
 
-  var FPS = 6;            /* the layer's own rate, well under the pieces' own */
+  var FPS = 3;            /* the layer's own rate, well under the pieces' own */
+
+  /* Placement is seeded, not random. Expanding a "see more" changes the
+     page's height, which relayouts the field - and with Math.random the
+     whole scatter was redealt each time. Tile i now draws from its own
+     stream, so it gets the same piece, offset and opacity on every
+     layout, and a taller page only adds tiles after the last one. */
+  function seeded(n) {
+    var a = (n * 1831565813 + 0x6D2B79F5) >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
   var CELL = 7;           /* px per character before CSS scales the tile */
   var SPACING = 210;      /* roughly one tile per this many px of page */
   var MAX = 18;
@@ -50,12 +65,13 @@ window.initAsciiBackground = function () {
 
     /* a bag, reshuffled when it empties, so no piece repeats until every
        one of them has had a turn */
-    var bag = [];
+    var bag = [], bagRound = 0;
     function nextName() {
       if (!bag.length) {
         bag = names.slice();
+        var br = seeded(bagRound++);
         for (var i = bag.length - 1; i > 0; i--) {
-          var j = Math.floor(Math.random() * (i + 1));
+          var j = Math.floor(br() * (i + 1));
           var t = bag[i]; bag[i] = bag[j]; bag[j] = t;
         }
       }
@@ -72,15 +88,30 @@ window.initAsciiBackground = function () {
       cv.width = meta.cols * CELL;
       cv.height = meta.rows * CELL;
 
-      /* the rhythm: one band per tile down the field, sides alternating,
-         every value nudged off the grid by a little */
-      var band = (i + 0.5) / want;
-      var top = (band + (Math.random() - 0.5) * 0.5 / want) * 100;
-      var left = i % 2 ? 44 + Math.random() * 18 : 1 + Math.random() * 16;
-      cv.style.top = top.toFixed(2) + "%";
+      /* The rhythm: one band per tile down the field, sides alternating,
+         every value nudged off the grid by a little. In pixels from the
+         top, not a percentage of the field - a percentage moves every
+         tile when the page grows, which is the other half of why a
+         "see more" redealt the whole scatter. */
+      var r = seeded(i);
+      var top = (i + 0.5) * SPACING + (r() - 0.5) * SPACING * 0.5;
+      var left = i % 2 ? 44 + r() * 18 : 1 + r() * 16;
+      cv.style.top = top.toFixed(1) + "px";
       cv.style.left = left.toFixed(2) + "%";
-      cv.style.width = (34 + Math.random() * 14).toFixed(1) + "%";
-      cv.style.opacity = (0.62 + Math.random() * 0.3).toFixed(3);
+      cv.style.width = (34 + r() * 14).toFixed(1) + "%";
+      cv.style.opacity = (0.62 + r() * 0.3).toFixed(3);
+      /* Tiles that fall behind a block of rows get softened: glyph-shaped
+         noise behind glyph-shaped text is the one place the field stops
+         being texture and starts competing to be read. */
+      var soft = document.getElementById("background");
+      if (soft) {
+        var sb = soft.getBoundingClientRect();
+        var fb = field.getBoundingClientRect();
+        var y0 = sb.top - fb.top, y1 = y0 + sb.height;
+        if (top + cv.height / 2 > y0 && top - cv.height / 2 < y1) {
+          cv.className = "bgtile soft";
+        }
+      }
       field.appendChild(cv);
 
       var ctx = cv.getContext("2d", { alpha: true });
@@ -165,11 +196,7 @@ window.initAsciiBackground = function () {
            for the next tick, so nothing scrolls into an empty rectangle */
         if (e.isIntersecting) { paint(tile, tile.offset); }
       });
-      /* No timer. These sit a few steps off the background and are read
-         as texture, not as animations; paying a repaint for them showed
-         up as dropped frames on the drawing beside them. Each tile gets
-         one frame when it first comes into view and keeps it. */
-      if (visible <= 0) { stop(); }
+      if (visible > 0) { start(); } else { stop(); }
     }, { rootMargin: "200px 0px" });
     tiles.forEach(function (t) { io.observe(t.cv); });
   }
@@ -212,6 +239,18 @@ window.initAsciiBackground = function () {
       if (w !== lastWant) { lastWant = w; layout(); }
     }, 260);
   }
+  /* The layer stops while the page is moving. Its repaints are cheap but
+     not free, and a scroll is the one time a frame has somewhere else to
+     be - the drawing, the progress rule, the page itself. It picks up
+     again a moment after the scrolling stops, which is when there is
+     anyone looking at it. */
+  var scrollIdle = 0;
+  window.addEventListener("scroll", function () {
+    if (running) { stop(); }
+    clearTimeout(scrollIdle);
+    scrollIdle = setTimeout(function () { if (visible > 0) { start(); } }, 220);
+  }, { passive: true });
+
   window.addEventListener("resize", maybeRelayout, { passive: true });
   if (window.ResizeObserver) {
     var ro = new window.ResizeObserver(maybeRelayout);
