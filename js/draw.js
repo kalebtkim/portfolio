@@ -50,11 +50,12 @@
      as a thinner black line - which is the right answer here: it has to
      read as the lightest thing on a page set in Segoe UI at 300. */
   var LINE = 0.30;           /* css px */
-  var FLIGHT = 720;          /* one particle's own flight, in ms */
-  var SWEEP = 620;           /* left edge to right edge, in ms */
+  var FLIGHT = 820;          /* one particle's own flight, in ms */
+  var SWEEP = 700;           /* left edge to right edge, in ms */
   var HOLD = 140;            /* a beat before the first particle leaves */
-  var SCATTER = 0.085;       /* how far a particle starts out, of the long side */
-  var DOT = 0.9;             /* css px, a particle still in flight */
+  var SCATTER = 0.10;        /* how far a particle starts out, of the long side */
+  var SWIRL = 1.15;          /* radians a particle's path curves through */
+  var TRAIL = 85;            /* ms of travel drawn behind each particle */
   var JOIN = 0.70;           /* where the line starts to come up under them */
 
   var canvas = document.getElementById("artwork");
@@ -152,25 +153,40 @@
     var reach = SCATTER * Math.max(w, h);
     var span = (hi[0] - lo[0]) * k || 1;
     var left = lo[0] * k + dx;
+    var pad = 2;
     var n = 0;
 
-    flock = all.map(function (s, si) {
+    flock = all.map(function (s) {
       var pts = s.pts;
       var m = pts.length;
-      var sx = new Float32Array(m), sy = new Float32Array(m);
-      var delay = new Float32Array(m);
+      /* The offset from where it lands, not an absolute start: the swirl
+         below turns this vector, and a vector is the thing to turn. */
+      var ox = new Float32Array(m), oy = new Float32Array(m);
+      var delay = new Float32Array(m), spin = new Float32Array(m);
       for (var i = 0; i < m; i++) {
-        var r1 = seeded(n * 2 + 1), r2 = seeded(n * 2 + 2);
+        var r1 = seeded(n * 3 + 1), r2 = seeded(n * 3 + 2), r3 = seeded(n * 3 + 3);
         n += 1;
         var ang = r1 * Math.PI * 2;
         /* square-rooted so the specks spread evenly over the disc rather
            than bunching at its middle */
-        var d = reach * (0.25 + 0.75 * Math.sqrt(r2));
-        sx[i] = pts[i][0] + Math.cos(ang) * d;
-        sy[i] = pts[i][1] + Math.sin(ang) * d;
-        delay[i] = ((pts[i][0] - left) / span) * SWEEP + (r1 - 0.5) * 90;
+        var d = reach * (0.3 + 0.7 * Math.sqrt(r2));
+        var vx = Math.cos(ang) * d, vy = Math.sin(ang) * d;
+        /* Reflected back inside the canvas when it would start off it.
+           The canvas is cut tight around the finished composition, so an
+           outward scatter put whole runs of particles past the edge where
+           they were clipped - they appeared out of nowhere partway in
+           rather than flying. Reflecting keeps the distance and loses the
+           cliff. */
+        if (pts[i][0] + vx < pad || pts[i][0] + vx > w - pad) { vx = -vx; }
+        if (pts[i][1] + vy < pad || pts[i][1] + vy > h - pad) { vy = -vy; }
+        ox[i] = vx; oy[i] = vy;
+        /* All of them turn the same way. Mixed signs read as sparks
+           thrown off something; one sign reads as a flow, which is the
+           difference between debris and a thing being drawn together. */
+        spin[i] = SWIRL * (0.6 + 0.8 * r3);
+        delay[i] = ((pts[i][0] - left) / span) * SWEEP + (r1 - 0.5) * 110;
       }
-      return { pts: pts, sx: sx, sy: sy, delay: delay, mid: 0 };
+      return { pts: pts, ox: ox, oy: oy, spin: spin, delay: delay, mid: 0 };
     });
 
     flock.forEach(function (f) {
@@ -200,10 +216,12 @@
   var TOTAL = 0;             /* set once the flock is built */
 
   function ease(u) {
-    /* out-cubic: quick away, long settle, which is what makes a speck
-       look like it is arriving rather than being placed */
+    /* out-quart: away fast, then a long shallow approach. Straight-line
+       travel at a constant rate is what read as mechanical; most of a
+       natural arrival is the last tenth of the distance taking a third
+       of the time. */
     var v = 1 - u;
-    return 1 - v * v * v;
+    return 1 - v * v * v * v;
   }
 
   function fade(u, a, b) {
@@ -212,12 +230,38 @@
     return (u - a) / (b - a);
   }
 
+  /* Where particle p of stroke f is at time t.
+
+     The offset does not shrink in a straight line - it turns as it
+     shrinks, through an angle of its own that decays as it closes, so
+     the particle comes in on an arc and straightens out as it lands
+     rather than sliding down a radius. */
+  var _p = [0, 0];
+  function at(f, p, t) {
+    var u = (t - f.delay[p]) / FLIGHT;
+    u = u < 0 ? 0 : (u > 1 ? 1 : u);
+    var e = ease(u);
+    var back = 1 - e;
+    var ang = f.spin[p] * back * back;
+    var c = Math.cos(ang), s2 = Math.sin(ang);
+    var vx = f.ox[p], vy = f.oy[p];
+    _p[0] = f.pts[p][0] + (vx * c - vy * s2) * back;
+    _p[1] = f.pts[p][1] + (vx * s2 + vy * c) * back;
+    return e;
+  }
+
   /* One pass at elapsed time `e`. Strokes whose particles are all home
      take the fast path and are stroked straight from their own points. */
   function render(e) {
     ctx.clearRect(0, 0, box.w, box.h);
 
-    var dots = [];           /* collected, so every speck is one fill */
+    /* Trails, bucketed by opacity: a speck drawn as the short piece of
+       path it has just covered rather than as a dot. That is most of what
+       makes it read as something streaming into place instead of a field
+       of dots being nudged. */
+    var lanes = [];
+    for (var z = 0; z < 8; z++) { lanes.push([]); }
+
     for (var si = 0; si < flock.length; si++) {
       var f = flock[si];
       var pts = f.pts, m = pts.length;
@@ -231,50 +275,51 @@
         ctx.stroke();
         continue;
       }
-      if (u0 <= -0.4) { continue; }        /* not yet left */
+      if (u0 <= -0.55) { continue; }        /* not yet left */
 
-      /* The line comes up under the specks as they land, and they fade
-         out from under it - a polyline through scattered points is a
-         scribble, so nothing joins them until they are nearly there. */
       var lineA = fade(u0, JOIN, 1);
-      var dotA = Math.min(fade(u0, -0.35, 0.05), 1 - fade(u0, JOIN - 0.1, 0.98));
+      var trailA = Math.min(fade(u0, -0.5, -0.1), 1 - fade(u0, JOIN - 0.05, 0.99));
 
       if (lineA > 0.004) {
         ctx.globalAlpha = lineA;
         ctx.beginPath();
         for (var p = 0; p < m; p++) {
-          var up = ease(Math.max(0, Math.min(1, (e - f.delay[p]) / FLIGHT)));
-          var x = f.sx[p] + (pts[p][0] - f.sx[p]) * up;
-          var y = f.sy[p] + (pts[p][1] - f.sy[p]) * up;
-          if (p) { ctx.lineTo(x, y); } else { ctx.moveTo(x, y); }
+          at(f, p, e);
+          if (p) { ctx.lineTo(_p[0], _p[1]); } else { ctx.moveTo(_p[0], _p[1]); }
         }
         ctx.stroke();
       }
-      if (dotA > 0.01) {
-        for (var q = 0; q < m; q++) {
-          var uq = ease(Math.max(0, Math.min(1, (e - f.delay[q]) / FLIGHT)));
-          dots.push(f.sx[q] + (pts[q][0] - f.sx[q]) * uq,
-                    f.sy[q] + (pts[q][1] - f.sy[q]) * uq, dotA);
+      if (trailA > 0.012) {
+        var lane = lanes[Math.min(7, Math.floor(trailA * 8))];
+        /* Every other particle on a long stroke. At fifteen thousand
+           trails the frame went over budget on a desktop, and at seven
+           thousand the cloud is no thinner to look at - the points of a
+           long polyline sit close enough that every second one covers the
+           same ground. Short strokes keep all of theirs, where every
+           speck counts. */
+        var step = m > 10 ? 2 : 1;
+        for (var q = 0; q < m; q += step) {
+          var u = at(f, q, e);
+          if (u >= 1) { continue; }         /* landed: the line has it now */
+          var nx = _p[0], ny = _p[1];
+          at(f, q, e - TRAIL);
+          lane.push(_p[0], _p[1], nx, ny);
         }
       }
     }
 
-    /* The specks, batched by opacity into a handful of fills rather than
-       fifteen thousand. */
-    if (dots.length) {
-      var bucket = {};
-      for (var d = 0; d < dots.length; d += 3) {
-        var key = Math.round(dots[d + 2] * 12);
-        (bucket[key] || (bucket[key] = [])).push(dots[d], dots[d + 1]);
+    for (var li = 0; li < lanes.length; li++) {
+      var arr = lanes[li];
+      if (!arr.length) { continue; }
+      /* Under the weight of the finished line, never over it: the
+         trails are what is arriving, not what is there. */
+      ctx.globalAlpha = ((li + 0.5) / 8) * 0.55;
+      ctx.beginPath();
+      for (var t2 = 0; t2 < arr.length; t2 += 4) {
+        ctx.moveTo(arr[t2], arr[t2 + 1]);
+        ctx.lineTo(arr[t2 + 2], arr[t2 + 3]);
       }
-      ctx.fillStyle = INK;
-      for (var kk in bucket) {
-        var arr = bucket[kk];
-        ctx.globalAlpha = (kk / 12) * 0.85;
-        for (var z = 0; z < arr.length; z += 2) {
-          ctx.fillRect(arr[z] - DOT / 2, arr[z + 1] - DOT / 2, DOT, DOT);
-        }
-      }
+      ctx.stroke();
     }
     ctx.globalAlpha = 1;
   }
