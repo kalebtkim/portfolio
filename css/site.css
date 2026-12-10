@@ -359,7 +359,6 @@ html:not([data-motion="always"]) .name-cover {
   .marks-row { flex-wrap: nowrap; gap: clamp(10px, 3.4vw, 16px); width: 100%; }
   .marks img { min-width: 0; object-fit: contain; }
 }
-}
 
 /* ====== two columns of rows =========================================== */
 .cols {
