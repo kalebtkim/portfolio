@@ -60,10 +60,11 @@
      All of it is baked in once, at layout: the pen still draws a fixed
      set of points, so the wobble costs nothing per frame and does not
      shimmer when the page is resized. */
-  var WANDER = 1.25;         /* css px, how far the line strays */
-  var WAVE = 0.055;          /* how often it strays, per px of stroke */
-  var OVER = 2.2;            /* css px a stroke carries past its end */
-  var TWICE = 0.26;          /* share of long strokes gone over again */
+  var WANDER = 1.9;          /* css px, how far the line strays */
+  var WAVE = 0.07;           /* how often it strays, per px of stroke */
+  var OVER = 3.4;            /* css px a stroke carries past its end */
+  var TWICE = 0.42;          /* share of long strokes gone over again */
+  var PRESS = 0.42;          /* how much lighter the lightest stroke is */
 
   var canvas = document.getElementById("artwork");
   if (!canvas) { return; }
@@ -159,7 +160,7 @@
           var ry = px * sin + py * cos + cy;
           out[i] = [ox + rx * scale, oy + ry * scale];
         }
-        return { pts: out, len: 0 };
+        return { pts: out, len: 0, ink: 1 };
       });
       pens.push({ strokes: strokes, total: 0, at: 0, within: 0, drawn: 0 });
       all = all.concat(strokes);
@@ -204,11 +205,15 @@
         }
         if (pts.length >= 2) {
           sketch(pts, hand);
+          /* Pressure. A drawn line is not one weight throughout - some
+             are laid down harder than others, and the second pass over a
+             line is usually the lighter of the two. */
+          s.ink = 1 - PRESS * seeded(hand * 7 + 6);
           var len = runLength(pts);
           if (len > 26 && seeded(hand * 7 + 3) < TWICE) {
             var twin = pts.map(function (p) { return [p[0], p[1]]; });
             sketch(twin, hand + 9173);     /* a different wander, same line */
-            extra.push({ pts: twin, len: 0 });
+            extra.push({ pts: twin, len: 0, ink: 0.4 + 0.3 * seeded(hand * 7 + 7) });
           }
         }
         hand += 1;
@@ -245,10 +250,13 @@
   /* Lay down `budget` px of line for one pen, continuing from wherever it
      stopped. */
   function advance(pen, budget) {
-    ctx.beginPath();
+    /* A path per stroke rather than one for the whole frame: each carries
+       its own weight, and a frame only ever touches a few. */
     while (budget > 0 && pen.at < pen.strokes.length) {
       var s = pen.strokes[pen.at];
       var pts = s.pts;
+      ctx.beginPath();
+      ctx.globalAlpha = s.ink;
       var want = pen.within + budget;
       var run = 0;
       var started = false;
@@ -272,6 +280,7 @@
         run = end;
         if (run >= want) { break; }
       }
+      ctx.stroke();
       if (s.len - pen.within <= budget) {
         budget -= (s.len - pen.within);
         pen.at += 1;
@@ -281,7 +290,7 @@
         budget = 0;
       }
     }
-    ctx.stroke();
+    ctx.globalAlpha = 1;
   }
 
   function all() {
