@@ -136,7 +136,7 @@ window.initAsciiBackground = function () {
      the layer is to be felt rather than read, so the palette is thrown
      away and every cell is painted in one grey a few steps off the
      background. What varies is which glyphs are lit, not their colour. */
-  var ASH = "#e4e1d8";
+  var ASH = "#26262d";
 
   function paint(tile, t) {
     var m = tile.meta, ctx = tile.ctx, fr = tile.frame(t);

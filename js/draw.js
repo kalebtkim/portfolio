@@ -39,7 +39,7 @@
   ];
   var MARGIN = 0.012;        /* of the shorter side, kept clear all round */
 
-  var INK = "#2a2c33";
+  var INK = "#b4b1aa";
   /* Lighter than a hairline. Below 1px a stroke is drawn by antialiasing
      rather than by pixels, so the weight comes out as a grey rather than
      as a thinner black line - which is the right answer here: it has to
