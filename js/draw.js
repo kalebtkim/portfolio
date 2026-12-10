@@ -15,9 +15,10 @@
    Nothing is random per load. A particle's direction, its distance and
    the delay before it leaves all come from its own index, so the same
    speck flies the same path every time and a relayout mid-flight does not
-   re-deal the animation. The sweep is left to right across the whole
-   composition: a point's delay is set by where it ends up, not by which
-   drawing it belongs to, so the two build as one picture.
+   re-deal the animation. Departures are scattered in time rather than
+   swept across the frame - both drawings resolve together out of their
+   own noise, which is what a thing coming into being looks like, where a
+   wipe looks like a slide transition.
 
    This clears and redraws every frame, which the pen it replaced never
    did. The cost is bounded - fifteen thousand points a frame for under
@@ -51,10 +52,10 @@
      read as the lightest thing on a page set in Segoe UI at 300. */
   var LINE = 0.30;           /* css px */
   var FLIGHT = 820;          /* one particle's own flight, in ms */
-  var SWEEP = 700;           /* left edge to right edge, in ms */
+  var SCATTER_MS = 380;      /* how spread out in time the departures are */
   var HOLD = 140;            /* a beat before the first particle leaves */
   var SCATTER = 0.10;        /* how far a particle starts out, of the long side */
-  var SWIRL = 1.15;          /* radians a particle's path curves through */
+  var SWIRL = 0.26;          /* radians a particle's path curves through */
   var TRAIL = 85;            /* ms of travel drawn behind each particle */
   var JOIN = 0.70;           /* where the line starts to come up under them */
 
@@ -151,8 +152,6 @@
        relayout mid-flight finds every speck on the path it was already
        on. */
     var reach = SCATTER * Math.max(w, h);
-    var span = (hi[0] - lo[0]) * k || 1;
-    var left = lo[0] * k + dx;
     var pad = 2;
     var n = 0;
 
@@ -180,11 +179,17 @@
         if (pts[i][0] + vx < pad || pts[i][0] + vx > w - pad) { vx = -vx; }
         if (pts[i][1] + vy < pad || pts[i][1] + vy > h - pad) { vy = -vy; }
         ox[i] = vx; oy[i] = vy;
-        /* All of them turn the same way. Mixed signs read as sparks
-           thrown off something; one sign reads as a flow, which is the
-           difference between debris and a thing being drawn together. */
-        spin[i] = SWIRL * (0.6 + 0.8 * r3);
-        delay[i] = ((pts[i][0] - left) / span) * SWEEP + (r1 - 0.5) * 110;
+        /* A little curve each way, not a lot one way. Turning them all
+           through a radian in the same direction made the whole cloud one
+           rotation, and with a delay that ran with x on top of it the
+           thing read as a spiral wiping across the frame. A quarter of a
+           radian, signed either way, is a drift rather than a vortex. */
+        spin[i] = (r3 < 0.5 ? -1 : 1) * SWIRL * (0.5 + r3);
+        /* Departure times are scattered, not swept. Tying the delay to
+           where a point sits made the drawing resolve left to right like
+           a wipe; scattered, the whole thing settles at once out of its
+           own noise. */
+        delay[i] = r1 * SCATTER_MS;
       }
       return { pts: pts, ox: ox, oy: oy, spin: spin, delay: delay, mid: 0 };
     });
@@ -349,7 +354,7 @@
   }
 
   function assemble() {
-    TOTAL = SWEEP + FLIGHT + 140;
+    TOTAL = SCATTER_MS + FLIGHT + 140;
     clock = { e: 0 };
     var A = window.anime;
     if (A && A.animate) {
