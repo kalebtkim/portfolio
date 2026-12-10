@@ -1,29 +1,23 @@
-/* The drawing that condenses out of dust.
+/* The drawing that builds itself.
 
-   Two line drawings - the ISS and an F-35 - made of about fifteen
-   thousand points, every one of which is its own particle. Each starts
-   scattered off its mark and travels to it; a line is only drawn once its
-   own points have mostly arrived, so what you see is a cloud that sorts
-   itself into hardware rather than parts being flown into place.
+   Two line drawings - the ISS and an F-35 - laid down on one canvas as if
+   a pen were going over them, fast. The data is
+   centrelines (js/artwork.js): one polyline per stroke, not an outline
+   around each stroke, so the pen goes up each line once rather than up one
+   side and back down the other.
 
-   The crossfade is the whole trick. A polyline through scattered points
-   is a scribble, so while a stroke is in flight its points are drawn as
-   dots and nothing joins them. Past about seven tenths of the way the
-   line begins to fade in over them and the dots fade out, so the stroke
-   resolves rather than snapping on.
+   A pen each, not one between them: both drawings are drawn at once and
+   both land together. Each pen gets its own rate - its own length over
+   the same span of time - so the aircraft, which is a shorter line than
+   the station, does not finish early and leave the other still going.
 
-   Nothing is random per load. A particle's direction, its distance and
-   the delay before it leaves all come from its own index, so the same
-   speck flies the same path every time and a relayout mid-flight does not
-   re-deal the animation. Departures are scattered in time rather than
-   swept across the frame - both drawings resolve together out of their
-   own noise, which is what a thing coming into being looks like, where a
-   wipe looks like a slide transition.
-
-   This clears and redraws every frame, which the pen it replaced never
-   did. The cost is bounded - fifteen thousand points a frame for under
-   two seconds - and when the last one lands the canvas is a still image
-   again, drawn once and left alone. */
+   It is a canvas and not a few hundred SVG paths with their own dash
+   animations on purpose. Each frame only draws the segments that are new
+   since the last one - nothing is cleared and nothing is re-rendered - so
+   the cost of a frame is the length of line added in it, and when the
+   drawing finishes the canvas is a still image with no running cost at
+   all. A field of animated SVG paths would have kept the compositor busy
+   for as long as the page was open. */
 (function () {
   "use strict";
 
@@ -51,24 +45,34 @@
      as a thinner black line - which is the right answer here: it has to
      read as the lightest thing on a page set in Segoe UI at 300. */
   var LINE = 0.30;           /* css px */
-  var FLIGHT = 820;          /* one particle's own flight, in ms */
-  var SCATTER_MS = 380;      /* how spread out in time the departures are */
-  var HOLD = 140;            /* a beat before the first particle leaves */
-  var SCATTER = 0.10;        /* how far a particle starts out, of the long side */
-  var SWIRL = 0.26;          /* radians a particle's path curves through */
-  var TRAIL = 85;            /* ms of travel drawn behind each particle */
-  var JOIN = 0.70;           /* where the line starts to come up under them */
+  var SECONDS = 1.5;         /* the whole drawing, start to finish */
+  var HOLD = 120;            /* a beat before the pens start, in ms */
+
+  /* ---- the hand ------------------------------------------------------
+     The data is machine-exact: a trace of a drawing and a projection of a
+     CAD model, both dead straight where they should be. Drawn as they
+     are, they read as a plot rather than as a drawing. These give the
+     line a hand without losing the shape - a slow wander across each
+     stroke, a little overshoot at the ends where a pen carries past the
+     corner, and a second pass over some of the longer lines, which is
+     what anyone sketching does without thinking about it.
+
+     All of it is baked in once, at layout: the pen still draws a fixed
+     set of points, so the wobble costs nothing per frame and does not
+     shimmer when the page is resized. */
+  var WANDER = 1.25;         /* css px, how far the line strays */
+  var WAVE = 0.055;          /* how often it strays, per px of stroke */
+  var OVER = 2.2;            /* css px a stroke carries past its end */
+  var TWICE = 0.26;          /* share of long strokes gone over again */
 
   var canvas = document.getElementById("artwork");
   if (!canvas) { return; }
   var ctx = canvas.getContext("2d");
 
 
-  var flock = [];            /* every stroke, with its particles' starts */
+  var pens = [];             /* one per drawing, each with its own cursor */
   var box = { w: 0, h: 0 };
 
-  /* Each part's start is drawn from its own index, so the piece that comes
-     in from the lower left comes in from the lower left on every load. */
   function seeded(n) {
     var a = (n * 2246822519 + 0x9E3779B9) >>> 0;
     a = Math.imul(a ^ (a >>> 15), 1 | a);
@@ -76,10 +80,57 @@
     return ((a ^ (a >>> 14)) >>> 0) / 4294967296;
   }
 
+  function runLength(pts) {
+    var len = 0;
+    for (var i = 1; i < pts.length; i++) {
+      len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    }
+    return len;
+  }
+
+  /* Pushes a stroke off its own line, sideways, by an amount that rolls
+     slowly along it - two waves of different periods so it never looks
+     like a sine - and lets both ends carry a little past the corner. */
+  function sketch(pts, id) {
+    var n = pts.length;
+    var ph1 = seeded(id * 3 + 1) * 6.283;
+    var ph2 = seeded(id * 3 + 2) * 6.283;
+    var amp = WANDER * (0.45 + 0.85 * seeded(id * 3 + 3));
+    var s = 0;
+    var out = new Array(n);
+    for (var i = 0; i < n; i++) {
+      if (i) { s += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); }
+      var a = i ? i - 1 : 0, b = i < n - 1 ? i + 1 : n - 1;
+      var tx = pts[b][0] - pts[a][0], ty = pts[b][1] - pts[a][1];
+      var tl = Math.hypot(tx, ty) || 1;
+      var nx = -ty / tl, ny = tx / tl;        /* the stroke's own normal */
+      var w = Math.sin(s * WAVE + ph1) + 0.45 * Math.sin(s * WAVE * 2.7 + ph2);
+      /* Pinned at the ends: a stroke that wandered at its last point
+         would not meet the one it is supposed to join. */
+      var hold = Math.min(1, Math.min(i, n - 1 - i) / 2);
+      out[i] = [pts[i][0] + nx * w * amp * hold, pts[i][1] + ny * w * amp * hold];
+    }
+    for (var j = 0; j < n; j++) { pts[j][0] = out[j][0]; pts[j][1] = out[j][1]; }
+
+    /* The overshoot, which is most of what says a person drew it. */
+    var o1 = OVER * (0.3 + seeded(id * 3 + 4));
+    var o2 = OVER * (0.3 + seeded(id * 3 + 5));
+    carry(pts, 0, 1, o1);
+    carry(pts, n - 1, n - 2, o2);
+  }
+
+  function carry(pts, end, inward, by) {
+    var vx = pts[end][0] - pts[inward][0], vy = pts[end][1] - pts[inward][1];
+    var l = Math.hypot(vx, vy);
+    if (l < 0.001) { return; }
+    pts[end][0] += (vx / l) * by;
+    pts[end][1] += (vy / l) * by;
+  }
+
   /* ---- placing ------------------------------------------------------- */
 
   function layout(w, h) {
-    flock = [];
+    pens = [];
     var all = [];
     PLAN.forEach(function (p) {
       var a = ART[p.art];
@@ -108,8 +159,9 @@
           var ry = px * sin + py * cos + cy;
           out[i] = [ox + rx * scale, oy + ry * scale];
         }
-        return { pts: out };
+        return { pts: out, len: 0 };
       });
+      pens.push({ strokes: strokes, total: 0, at: 0, within: 0, drawn: 0 });
       all = all.concat(strokes);
     });
     box.w = w;
@@ -138,66 +190,38 @@
     var dx = (w - (hi[0] - lo[0]) * k) / 2 - lo[0] * k;
     var dy = (h - (hi[1] - lo[1]) * k) / 2 - lo[1] * k;
 
-    all.forEach(function (s) {
-      for (var i = 0; i < s.pts.length; i++) {
-        s.pts[i][0] = s.pts[i][0] * k + dx;
-        s.pts[i][1] = s.pts[i][1] * k + dy;
-      }
+
+    /* The hand, applied once the composition is at its final size so the
+       wander is the same width of line at every viewport. */
+    var hand = 0;
+    pens.forEach(function (pen) {
+      var extra = [];
+      pen.strokes.forEach(function (s) {
+        var pts = s.pts;
+        for (var i = 0; i < pts.length; i++) {
+          pts[i][0] = pts[i][0] * k + dx;
+          pts[i][1] = pts[i][1] * k + dy;
+        }
+        if (pts.length >= 2) {
+          sketch(pts, hand);
+          var len = runLength(pts);
+          if (len > 26 && seeded(hand * 7 + 3) < TWICE) {
+            var twin = pts.map(function (p) { return [p[0], p[1]]; });
+            sketch(twin, hand + 9173);     /* a different wander, same line */
+            extra.push({ pts: twin, len: 0 });
+          }
+        }
+        hand += 1;
+      });
+      pen.strokes = pen.strokes.concat(extra);
     });
 
-    /* Every point becomes a particle: a direction out from where it
-       lands, a distance, and a delay set by how far right it ends up, so
-       the cloud resolves across the frame from left to right. All three
-       come from the point's own index - nothing is drawn per load, so a
-       relayout mid-flight finds every speck on the path it was already
-       on. */
-    var reach = SCATTER * Math.max(w, h);
-    var pad = 2;
-    var n = 0;
-
-    flock = all.map(function (s) {
-      var pts = s.pts;
-      var m = pts.length;
-      /* The offset from where it lands, not an absolute start: the swirl
-         below turns this vector, and a vector is the thing to turn. */
-      var ox = new Float32Array(m), oy = new Float32Array(m);
-      var delay = new Float32Array(m), spin = new Float32Array(m);
-      for (var i = 0; i < m; i++) {
-        var r1 = seeded(n * 3 + 1), r2 = seeded(n * 3 + 2), r3 = seeded(n * 3 + 3);
-        n += 1;
-        var ang = r1 * Math.PI * 2;
-        /* square-rooted so the specks spread evenly over the disc rather
-           than bunching at its middle */
-        var d = reach * (0.3 + 0.7 * Math.sqrt(r2));
-        var vx = Math.cos(ang) * d, vy = Math.sin(ang) * d;
-        /* Reflected back inside the canvas when it would start off it.
-           The canvas is cut tight around the finished composition, so an
-           outward scatter put whole runs of particles past the edge where
-           they were clipped - they appeared out of nowhere partway in
-           rather than flying. Reflecting keeps the distance and loses the
-           cliff. */
-        if (pts[i][0] + vx < pad || pts[i][0] + vx > w - pad) { vx = -vx; }
-        if (pts[i][1] + vy < pad || pts[i][1] + vy > h - pad) { vy = -vy; }
-        ox[i] = vx; oy[i] = vy;
-        /* A little curve each way, not a lot one way. Turning them all
-           through a radian in the same direction made the whole cloud one
-           rotation, and with a delay that ran with x on top of it the
-           thing read as a spiral wiping across the frame. A quarter of a
-           radian, signed either way, is a drift rather than a vortex. */
-        spin[i] = (r3 < 0.5 ? -1 : 1) * SWIRL * (0.5 + r3);
-        /* Departure times are scattered, not swept. Tying the delay to
-           where a point sits made the drawing resolve left to right like
-           a wipe; scattered, the whole thing settles at once out of its
-           own noise. */
-        delay[i] = r1 * SCATTER_MS;
-      }
-      return { pts: pts, ox: ox, oy: oy, spin: spin, delay: delay, mid: 0 };
-    });
-
-    flock.forEach(function (f) {
-      var t = 0;
-      for (var i = 0; i < f.delay.length; i++) { t += f.delay[i]; }
-      f.mid = t / f.delay.length;      /* when this stroke is mostly home */
+    pens.forEach(function (pen) {
+      pen.total = 0;
+      pen.strokes.forEach(function (s) {
+        s.len = runLength(s.pts);
+        pen.total += s.len;
+      });
     });
   }
 
@@ -218,168 +242,99 @@
 
   /* ---- drawing ------------------------------------------------------- */
 
-  var TOTAL = 0;             /* set once the flock is built */
+  /* Lay down `budget` px of line for one pen, continuing from wherever it
+     stopped. */
+  function advance(pen, budget) {
+    ctx.beginPath();
+    while (budget > 0 && pen.at < pen.strokes.length) {
+      var s = pen.strokes[pen.at];
+      var pts = s.pts;
+      var want = pen.within + budget;
+      var run = 0;
+      var started = false;
+      for (var i = 1; i < pts.length; i++) {
+        var ax = pts[i - 1][0], ay = pts[i - 1][1];
+        var bx = pts[i][0], by = pts[i][1];
+        var seg = Math.hypot(bx - ax, by - ay);
+        var end = run + seg;
+        if (end <= pen.within) { run = end; continue; }   /* already drawn */
 
-  function ease(u) {
-    /* out-quart: away fast, then a long shallow approach. Straight-line
-       travel at a constant rate is what read as mechanical; most of a
-       natural arrival is the last tenth of the distance taking a third
-       of the time. */
-    var v = 1 - u;
-    return 1 - v * v * v * v;
-  }
-
-  function fade(u, a, b) {
-    if (u <= a) { return 0; }
-    if (u >= b) { return 1; }
-    return (u - a) / (b - a);
-  }
-
-  /* Where particle p of stroke f is at time t.
-
-     The offset does not shrink in a straight line - it turns as it
-     shrinks, through an angle of its own that decays as it closes, so
-     the particle comes in on an arc and straightens out as it lands
-     rather than sliding down a radius. */
-  var _p = [0, 0];
-  function at(f, p, t) {
-    var u = (t - f.delay[p]) / FLIGHT;
-    u = u < 0 ? 0 : (u > 1 ? 1 : u);
-    var e = ease(u);
-    var back = 1 - e;
-    var ang = f.spin[p] * back * back;
-    var c = Math.cos(ang), s2 = Math.sin(ang);
-    var vx = f.ox[p], vy = f.oy[p];
-    _p[0] = f.pts[p][0] + (vx * c - vy * s2) * back;
-    _p[1] = f.pts[p][1] + (vx * s2 + vy * c) * back;
-    return e;
-  }
-
-  /* One pass at elapsed time `e`. Strokes whose particles are all home
-     take the fast path and are stroked straight from their own points. */
-  function render(e) {
-    ctx.clearRect(0, 0, box.w, box.h);
-
-    /* Trails, bucketed by opacity: a speck drawn as the short piece of
-       path it has just covered rather than as a dot. That is most of what
-       makes it read as something streaming into place instead of a field
-       of dots being nudged. */
-    var lanes = [];
-    for (var z = 0; z < 8; z++) { lanes.push([]); }
-
-    for (var si = 0; si < flock.length; si++) {
-      var f = flock[si];
-      var pts = f.pts, m = pts.length;
-      var u0 = (e - f.mid) / FLIGHT;
-
-      if (u0 >= 1) {                       /* home: stroke it as it is */
-        ctx.globalAlpha = 1;
-        ctx.beginPath();
-        ctx.moveTo(pts[0][0], pts[0][1]);
-        for (var j = 1; j < m; j++) { ctx.lineTo(pts[j][0], pts[j][1]); }
-        ctx.stroke();
-        continue;
-      }
-      if (u0 <= -0.55) { continue; }        /* not yet left */
-
-      var lineA = fade(u0, JOIN, 1);
-      var trailA = Math.min(fade(u0, -0.5, -0.1), 1 - fade(u0, JOIN - 0.05, 0.99));
-
-      if (lineA > 0.004) {
-        ctx.globalAlpha = lineA;
-        ctx.beginPath();
-        for (var p = 0; p < m; p++) {
-          at(f, p, e);
-          if (p) { ctx.lineTo(_p[0], _p[1]); } else { ctx.moveTo(_p[0], _p[1]); }
+        /* the part of this segment between `within` and `want` */
+        var t0 = Math.max(0, (pen.within - run) / (seg || 1));
+        var t1 = Math.min(1, (want - run) / (seg || 1));
+        if (t1 > t0) {
+          if (!started) {
+            ctx.moveTo(ax + (bx - ax) * t0, ay + (by - ay) * t0);
+            started = true;
+          }
+          ctx.lineTo(ax + (bx - ax) * t1, ay + (by - ay) * t1);
         }
-        ctx.stroke();
+        run = end;
+        if (run >= want) { break; }
       }
-      if (trailA > 0.012) {
-        var lane = lanes[Math.min(7, Math.floor(trailA * 8))];
-        /* Every other particle on a long stroke. At fifteen thousand
-           trails the frame went over budget on a desktop, and at seven
-           thousand the cloud is no thinner to look at - the points of a
-           long polyline sit close enough that every second one covers the
-           same ground. Short strokes keep all of theirs, where every
-           speck counts. */
-        var step = m > 10 ? 2 : 1;
-        for (var q = 0; q < m; q += step) {
-          var u = at(f, q, e);
-          if (u >= 1) { continue; }         /* landed: the line has it now */
-          var nx = _p[0], ny = _p[1];
-          at(f, q, e - TRAIL);
-          lane.push(_p[0], _p[1], nx, ny);
-        }
+      if (s.len - pen.within <= budget) {
+        budget -= (s.len - pen.within);
+        pen.at += 1;
+        pen.within = 0;
+      } else {
+        pen.within += budget;
+        budget = 0;
       }
     }
-
-    for (var li = 0; li < lanes.length; li++) {
-      var arr = lanes[li];
-      if (!arr.length) { continue; }
-      /* Under the weight of the finished line, never over it: the
-         trails are what is arriving, not what is there. */
-      ctx.globalAlpha = ((li + 0.5) / 8) * 0.55;
-      ctx.beginPath();
-      for (var t2 = 0; t2 < arr.length; t2 += 4) {
-        ctx.moveTo(arr[t2], arr[t2 + 1]);
-        ctx.lineTo(arr[t2 + 2], arr[t2 + 3]);
-      }
-      ctx.stroke();
-    }
-    ctx.globalAlpha = 1;
+    ctx.stroke();
   }
 
-  function settle() {
+  function all() {
     ctx.clearRect(0, 0, box.w, box.h);
-    ctx.globalAlpha = 1;
-    for (var i = 0; i < flock.length; i++) {
-      var pts = flock[i].pts;
-      ctx.beginPath();
-      ctx.moveTo(pts[0][0], pts[0][1]);
-      for (var j = 1; j < pts.length; j++) { ctx.lineTo(pts[j][0], pts[j][1]); }
-      ctx.stroke();
-    }
+    pens.forEach(function (pen) {
+      pen.at = 0; pen.within = 0; pen.drawn = pen.total;
+      advance(pen, pen.total + 1);
+    });
+  }
+
+  function rewind() {
+    ctx.clearRect(0, 0, box.w, box.h);
+    pens.forEach(function (pen) { pen.at = 0; pen.within = 0; pen.drawn = 0; });
   }
 
   /* ---- the run ------------------------------------------------------- */
 
   var done = false;
-  var clock = null;
+  var t0 = 0;
 
-  function finish() {
-    done = true;
-    clock = null;
-    settle();
-    canvas.setAttribute("data-done", "1");
-  }
-
-  function assemble() {
-    TOTAL = SCATTER_MS + FLIGHT + 140;
-    clock = { e: 0 };
-    var A = window.anime;
-    if (A && A.animate) {
-      A.animate(clock, {
-        e: TOTAL,
-        duration: TOTAL,
-        ease: "linear",         /* the easing lives per particle, not here */
-        onUpdate: function () { render(clock.e); },
-        onComplete: finish
-      });
-      return;
+  function frame(now) {
+    if (!t0) { t0 = now; }
+    var p = Math.min(1, (now - t0) / (SECONDS * 1000));
+    /* Ease out, so the pens slow into their last few lines rather than
+       stopping dead on them. One curve for all three: they keep pace with
+       each other and land on the same frame. */
+    var eased = 1 - Math.pow(1 - p, 2.1);
+    pens.forEach(function (pen) {
+      var want = pen.total * eased;
+      if (want > pen.drawn) {
+        advance(pen, want - pen.drawn);
+        pen.drawn = want;
+      }
+    });
+    if (p < 1) {
+      window.requestAnimationFrame(frame);
+    } else {
+      done = true;
+      canvas.setAttribute("data-done", "1");
     }
-    var t0 = 0;
-    (function step(now) {
-      if (!t0) { t0 = now; }
-      var e = now - t0;
-      render(e);
-      if (e < TOTAL) { window.requestAnimationFrame(step); } else { finish(); }
-    }(0));
   }
 
   function start() {
     if (!size()) { return; }
-    if (window.reducedMotion && window.reducedMotion()) { finish(); return; }
-    window.setTimeout(assemble, HOLD);
+    if (window.reducedMotion && window.reducedMotion()) {
+      all();
+      done = true;
+      canvas.setAttribute("data-done", "1");
+      return;
+    }
+    window.setTimeout(function () {
+      window.requestAnimationFrame(frame);
+    }, HOLD);
   }
 
   /* On a resize the drawing is replaced rather than replayed: a second
@@ -389,10 +344,7 @@
     window.clearTimeout(resizing);
     resizing = window.setTimeout(function () {
       if (!size()) { return; }
-      /* Mid-flight a resize re-places every particle and lets the clock
-         carry on: replaying it from nothing while someone drags a window
-         edge is noise. */
-      if (done || !clock) { settle(); } else { render(clock.e); }
+      if (done) { all(); } else { rewind(); }
     }, 160);
   }, { passive: true });
 
