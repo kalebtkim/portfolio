@@ -1,24 +1,26 @@
-/* The drawing that builds itself.
+/* The drawing that assembles itself.
 
-   Three line drawings - the ISS, an F-35 and a Falcon Heavy - laid down on
-   one canvas as if a pen were going over them, fast. The data is
-   centrelines (js/artwork.js): one polyline per stroke, not an outline
-   around each stroke, so the pen goes up each line once rather than up one
-   side and back down the other.
+   Two line drawings - the ISS and an F-35 - that arrive in pieces and
+   settle into one picture. Each drawing is cut into parts (the `g` array
+   in js/artwork.js gives every stroke its part), each part starts out
+   somewhere off its mark, and anime.js brings them in on a stagger so the
+   thing builds across the frame rather than appearing.
 
-   Three pens, not one: each drawing is drawn by its own, all three running
-   at once and all three landing together. Each pen gets its own rate - its
-   own length over the same span of time - so the launcher, which is a
-   quarter of the line the aircraft is, does not finish in a quarter of the
-   time and leave the other two still going.
+   The parts are spatial clusters, not the station's real assemblies: the
+   ISS lost its part names when it was reduced to polylines and the
+   aircraft never had any, being a trace of a drawing. Clustered by where
+   the strokes sit, the lumps come out as a person would name them anyway
+   - a pair of arrays, a run of truss, the nose, a wing.
 
-   It is a canvas and not a few hundred SVG paths with their own dash
-   animations on purpose. Each frame only draws the segments that are new
-   since the last one - nothing is cleared and nothing is re-rendered - so
-   the cost of a frame is the length of line added in it, and when the
-   drawing finishes the canvas is a still image with no running cost at
-   all. A field of animated SVG paths would have kept the compositor busy
-   for as long as the page was open. */
+   Where each part comes in from is not random per load: a part's offset,
+   its spin and its delay all come from its own index, so the same piece
+   flies the same path every time, and a relayout mid-flight does not
+   re-deal the animation.
+
+   This one does clear and redraw every frame, unlike the pen it replaces -
+   there is no way to move a part that is already on the canvas. The cost
+   is bounded: about fifteen thousand points a frame for a second and a
+   half, and then it stops and the canvas is a still image again. */
 (function () {
   "use strict";
 
@@ -46,21 +48,36 @@
      as a thinner black line - which is the right answer here: it has to
      read as the lightest thing on a page set in Segoe UI at 300. */
   var LINE = 0.42;           /* css px */
-  var SECONDS = 1.5;         /* the whole drawing, start to finish */
-  var HOLD = 120;            /* a beat before the pens start, in ms */
+  var FLIGHT = 820;          /* one part's own flight, in ms */
+  var STAGGER = 24;          /* between one part leaving and the next */
+  var HOLD = 140;            /* a beat before the first part starts */
+  /* Far enough out to read as coming in, near enough that the frame is
+     not empty while it happens - at half the long side the first third
+     of the animation was mostly bare page. */
+  var SPREAD = 0.30;         /* how far out a part starts, of the long side */
+  var SPIN = 11;             /* degrees a part is turned by, at most */
 
   var canvas = document.getElementById("artwork");
   if (!canvas) { return; }
   var ctx = canvas.getContext("2d");
 
 
-  var pens = [];             /* one per drawing, each with its own cursor */
+  var parts = [];            /* every part of both drawings, in flight order */
   var box = { w: 0, h: 0 };
+
+  /* Each part's start is drawn from its own index, so the piece that comes
+     in from the lower left comes in from the lower left on every load. */
+  function seeded(n) {
+    var a = (n * 2246822519 + 0x9E3779B9) >>> 0;
+    a = Math.imul(a ^ (a >>> 15), 1 | a);
+    a = (a + Math.imul(a ^ (a >>> 7), 61 | a)) ^ a;
+    return ((a ^ (a >>> 14)) >>> 0) / 4294967296;
+  }
 
   /* ---- placing ------------------------------------------------------- */
 
   function layout(w, h) {
-    pens = [];
+    parts = [];
     var all = [];
     PLAN.forEach(function (p) {
       var a = ART[p.art];
@@ -81,7 +98,8 @@
       var sq = p.squash || 1;        /* across its short axis */
       var st = p.stretch || 1;       /* along its long axis */
       var cx = a.w / 2, cy = a.h / 2;
-      var strokes = a.s.map(function (pts) {
+      var gs = a.g || [];
+      var strokes = a.s.map(function (pts, si) {
         var out = new Array(pts.length);   /* a fresh copy each layout */
         for (var i = 0; i < pts.length; i++) {
           var px = (pts[i][0] - cx) * sq, py = (pts[i][1] - cy) * st;
@@ -89,9 +107,8 @@
           var ry = px * sin + py * cos + cy;
           out[i] = [ox + rx * scale, oy + ry * scale];
         }
-        return { pts: out, len: 0 };
+        return { pts: out, g: p.art + ":" + (gs.length ? gs[si] : 0) };
       });
-      pens.push({ strokes: strokes, total: 0, at: 0, within: 0, drawn: 0 });
       all = all.concat(strokes);
     });
     box.w = w;
@@ -121,21 +138,42 @@
     var dy = (h - (hi[1] - lo[1]) * k) / 2 - lo[1] * k;
 
 
-    pens.forEach(function (pen) {
-      pen.total = 0;
-      pen.strokes.forEach(function (s) {
-        var len = 0;
-        for (var i = 0; i < s.pts.length; i++) {
-          s.pts[i][0] = s.pts[i][0] * k + dx;
-          s.pts[i][1] = s.pts[i][1] * k + dy;
-          if (i) {
-            len += Math.hypot(s.pts[i][0] - s.pts[i - 1][0],
-                              s.pts[i][1] - s.pts[i - 1][1]);
-          }
-        }
-        s.len = len;
-        pen.total += len;
-      });
+    var by = {};
+    all.forEach(function (s) {
+      for (var i = 0; i < s.pts.length; i++) {
+        s.pts[i][0] = s.pts[i][0] * k + dx;
+        s.pts[i][1] = s.pts[i][1] * k + dy;
+      }
+      var part = by[s.g];
+      if (!part) {
+        part = by[s.g] = { strokes: [], sx: 0, sy: 0, n: 0 };
+      }
+      part.strokes.push(s.pts);
+      for (var j = 0; j < s.pts.length; j++) {
+        part.sx += s.pts[j][0]; part.sy += s.pts[j][1]; part.n += 1;
+      }
+    });
+
+    /* In flight order: left to right across the whole composition, so the
+       picture builds the way it is read rather than one drawing at a time.
+       Where a part starts is its own direction out from the middle - the
+       nose leaves to the left, the far array leaves up and right - which
+       keeps the pieces from crossing each other on the way in. */
+    parts = Object.keys(by).map(function (key) {
+      var q = by[key];
+      return { strokes: q.strokes, cx: q.sx / q.n, cy: q.sy / q.n, p: 1 };
+    });
+    parts.sort(function (a, b) { return a.cx - b.cx; });
+
+    var mx = w / 2, my = h / 2;
+    var far = SPREAD * Math.max(w, h);
+    parts.forEach(function (q, i) {
+      var vx = q.cx - mx, vy = q.cy - my;
+      var d = Math.hypot(vx, vy) || 1;
+      var reach = far * (0.55 + 0.75 * seeded(i * 3 + 1));
+      q.dx = (vx / d) * reach;
+      q.dy = (vy / d) * reach;
+      q.rot = (seeded(i * 3 + 2) - 0.5) * 2 * SPIN * Math.PI / 180;
     });
   }
 
@@ -156,99 +194,90 @@
 
   /* ---- drawing ------------------------------------------------------- */
 
-  /* Lay down `budget` px of line for one pen, continuing from wherever it
-     stopped. */
-  function advance(pen, budget) {
-    ctx.beginPath();
-    while (budget > 0 && pen.at < pen.strokes.length) {
-      var s = pen.strokes[pen.at];
-      var pts = s.pts;
-      var want = pen.within + budget;
-      var run = 0;
-      var started = false;
-      for (var i = 1; i < pts.length; i++) {
-        var ax = pts[i - 1][0], ay = pts[i - 1][1];
-        var bx = pts[i][0], by = pts[i][1];
-        var seg = Math.hypot(bx - ax, by - ay);
-        var end = run + seg;
-        if (end <= pen.within) { run = end; continue; }   /* already drawn */
-
-        /* the part of this segment between `within` and `want` */
-        var t0 = Math.max(0, (pen.within - run) / (seg || 1));
-        var t1 = Math.min(1, (want - run) / (seg || 1));
-        if (t1 > t0) {
-          if (!started) {
-            ctx.moveTo(ax + (bx - ax) * t0, ay + (by - ay) * t0);
-            started = true;
-          }
-          ctx.lineTo(ax + (bx - ax) * t1, ay + (by - ay) * t1);
-        }
-        run = end;
-        if (run >= want) { break; }
+  /* One pass over every part at its current progress. A part at p = 1 is
+     home, so after the last one lands this draws the finished picture and
+     is not called again. */
+  function render() {
+    ctx.clearRect(0, 0, box.w, box.h);
+    for (var i = 0; i < parts.length; i++) {
+      var q = parts[i];
+      var p = q.p;
+      if (p <= 0) { continue; }
+      /* Opaque well before it arrives: a piece still fading while it
+         settles reads as a fault rather than as an entrance. */
+      ctx.globalAlpha = p < 0.45 ? p / 0.45 : 1;
+      var moved = p < 1;
+      if (moved) {
+        var back = 1 - p;
+        ctx.save();
+        ctx.translate(q.cx + q.dx * back, q.cy + q.dy * back);
+        ctx.rotate(q.rot * back);
+        ctx.translate(-q.cx, -q.cy);
       }
-      if (s.len - pen.within <= budget) {
-        budget -= (s.len - pen.within);
-        pen.at += 1;
-        pen.within = 0;
-      } else {
-        pen.within += budget;
-        budget = 0;
+      ctx.beginPath();
+      for (var j = 0; j < q.strokes.length; j++) {
+        var pts = q.strokes[j];
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        for (var m = 1; m < pts.length; m++) { ctx.lineTo(pts[m][0], pts[m][1]); }
       }
+      ctx.stroke();
+      if (moved) { ctx.restore(); }
     }
-    ctx.stroke();
+    ctx.globalAlpha = 1;
   }
 
-  function all() {
-    ctx.clearRect(0, 0, box.w, box.h);
-    pens.forEach(function (pen) {
-      pen.at = 0; pen.within = 0; pen.drawn = pen.total;
-      advance(pen, pen.total + 1);
-    });
-  }
-
-  function rewind() {
-    ctx.clearRect(0, 0, box.w, box.h);
-    pens.forEach(function (pen) { pen.at = 0; pen.within = 0; pen.drawn = 0; });
+  function settle() {
+    parts.forEach(function (q) { q.p = 1; });
+    render();
   }
 
   /* ---- the run ------------------------------------------------------- */
 
   var done = false;
-  var t0 = 0;
 
-  function frame(now) {
-    if (!t0) { t0 = now; }
-    var p = Math.min(1, (now - t0) / (SECONDS * 1000));
-    /* Ease out, so the pens slow into their last few lines rather than
-       stopping dead on them. One curve for all three: they keep pace with
-       each other and land on the same frame. */
-    var eased = 1 - Math.pow(1 - p, 2.1);
-    pens.forEach(function (pen) {
-      var want = pen.total * eased;
-      if (want > pen.drawn) {
-        advance(pen, want - pen.drawn);
-        pen.drawn = want;
-      }
-    });
-    if (p < 1) {
-      window.requestAnimationFrame(frame);
-    } else {
-      done = true;
-      canvas.setAttribute("data-done", "1");
+  function finish() {
+    done = true;
+    settle();
+    canvas.setAttribute("data-done", "1");
+  }
+
+  function assemble() {
+    parts.forEach(function (q) { q.p = 0; });
+    render();
+
+    var A = window.anime;
+    if (A && A.animate) {
+      A.animate(parts, {
+        p: 1,
+        duration: FLIGHT,
+        delay: A.stagger ? A.stagger(STAGGER) : function (t, i) { return i * STAGGER; },
+        /* A little past the mark and back: parts that stop dead look
+           placed, parts that overshoot a hair look landed. */
+        ease: "outBack(1.3)",
+        onUpdate: render,
+        onComplete: finish
+      });
+      return;
     }
+
+    /* anime.js missing is not a reason to show nothing. */
+    var t0 = 0, span = FLIGHT + STAGGER * parts.length;
+    (function step(now) {
+      if (!t0) { t0 = now; }
+      var e = now - t0;
+      parts.forEach(function (q, i) {
+        var u = Math.max(0, Math.min(1, (e - i * STAGGER) / FLIGHT));
+        q.p = 1 - Math.pow(1 - u, 3);
+      });
+      render();
+      if (e < span) { window.requestAnimationFrame(step); } else { finish(); }
+    }(0));
   }
 
   function start() {
     if (!size()) { return; }
-    if (window.reducedMotion && window.reducedMotion()) {
-      all();
-      done = true;
-      canvas.setAttribute("data-done", "1");
-      return;
-    }
-    window.setTimeout(function () {
-      window.requestAnimationFrame(frame);
-    }, HOLD);
+    if (window.reducedMotion && window.reducedMotion()) { finish(); return; }
+    window.setTimeout(assemble, HOLD);
   }
 
   /* On a resize the drawing is replaced rather than replayed: a second
@@ -258,7 +287,11 @@
     window.clearTimeout(resizing);
     resizing = window.setTimeout(function () {
       if (!size()) { return; }
-      if (done) { all(); } else { rewind(); }
+      /* Mid-flight a resize re-places the parts and lets them carry on
+         from the progress they had: replaying it from nothing while
+         someone drags a window edge is noise. */
+      render();
+      if (done) { settle(); }
     }, 160);
   }, { passive: true });
 
