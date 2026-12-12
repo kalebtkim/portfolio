@@ -36,6 +36,16 @@
   --sans: "Segoe UI", "Segoe UI Variable Text", system-ui, -apple-system,
           "Helvetica Neue", Arial, sans-serif;
 
+  /* Avenir Next LT Pro is Linotype's, licensed per-site and not
+     something this page may serve, so it is asked for rather than
+     shipped: Apple installs Avenir Next and Avenir with the system, so
+     it resolves on a Mac and on iOS and falls back to the page's own
+     sans everywhere else. Avenir runs wider and a shade lighter than
+     Segoe at a given size, so where it is used the weight steps up one
+     notch to hold the same colour on the page. */
+  --avenir: "Avenir Next LT Pro", "Avenir Next", "Avenir",
+            "Nunito Sans", var(--sans);
+
   --measure: min(1340px, 92vw);
   --bar-h: 58px;
 
@@ -182,10 +192,13 @@ main, .bar, .totop, .hero, .strip, .foot { position: relative; z-index: 1; }
    own repaints, and the compositor keeps the result. */
 .bgtile.soft { filter: blur(2px); }
 
+/* No rule under the heading. The section already begins with its own
+   hairline and a change of ground, so a second line under the word was
+   the third thing in a row saying the same thing. The space it held is
+   kept, so the heading still sits apart from what follows. */
 .sec-h {
   display: flex; align-items: baseline; gap: 14px;
   padding-bottom: 14px; margin-bottom: clamp(22px, 3vh, 38px);
-  border-bottom: 1px solid var(--rule);
 }
 .sec-h {
   position: relative;
@@ -419,6 +432,10 @@ html:not([data-motion="always"]) .name-cover {
   display: grid; gap: clamp(26px, 4vw, 64px);
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
+/* Avenir across the whole Background block, headings and rows alike, so
+   the column reads as one voice rather than Segoe with a few lines set
+   in something else. */
+.col-h, .rows { font-family: var(--avenir); }
 .col-h {
   margin: 0 0 5px; font-size: var(--t-label); font-weight: 400;
   letter-spacing: 0.17em; text-transform: uppercase; color: var(--ink-faint);
@@ -443,7 +460,7 @@ html:not([data-motion="always"]) .name-cover {
 .rows img[src*="tamu"]    { box-shadow: 0 0 10px rgba(146, 20, 20, 0.30); }
 .rows img[src*="lockheed"]{ box-shadow: 0 0 10px rgba(32, 92, 190, 0.30); }
 .grp-main { min-width: 0; }
-.rows .who { display: block; font-size: 14px; color: var(--ink); white-space: nowrap; }
+.rows .who { display: block; font-size: 14px; font-weight: 400; color: var(--ink); white-space: nowrap; }
 /* The post's own line. A folded one is a grid of rows, so the two
    columns go on its inner box instead - without that the date ran
    straight on from the end of the title. */
@@ -478,14 +495,27 @@ html:not([data-motion="always"]) .name-cover {
   html:not([data-motion="always"]) .fold { transition: none; }
 }
 
+/* A caret, drawn rather than typed. "^" is in every font; the upside
+   down one is not - U+2304 is missing from Segoe UI and from Avenir
+   both, and a glyph that falls back lands in a different face at a
+   different weight. Two strokes with a mitred corner and butt caps give
+   the same angular mark at the page's own hairline weight, in either
+   direction, and one turns into the other on a rotation. */
 .more {
-  margin-top: 1px; padding: 7px 0; min-height: 30px;
-  background: none; border: 0; font: inherit;
-  font-size: var(--t-label); letter-spacing: 0.13em; text-transform: uppercase;
-  color: var(--ink-faint); cursor: pointer;
+  display: block; margin-top: 2px; padding: 8px 0; min-height: 30px;
+  background: none; border: 0; color: var(--ink-faint); cursor: pointer;
+  font-family: var(--avenir);
   transition: color 150ms ease;
 }
+.more svg {
+  display: block; width: 15px; height: 15px; overflow: visible;
+  transition: transform 230ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.more[aria-expanded="true"] svg { transform: rotate(180deg); }
 .more:hover, .more:focus-visible { color: var(--ink); }
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="always"]) .more svg { transition: none; }
+}
 
 /* ====== project list ================================================== */
 .plist { list-style: none; margin: 0; padding: 0; }

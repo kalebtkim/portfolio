@@ -112,14 +112,21 @@
     if (!btn || !folds) { return; }
     var open = false;
     btn.hidden = false;
-    btn.textContent = "See more";
+    /* The caret points down to open and up to close; CSS turns it over.
+       Nothing here reads, so the button carries its own label for a
+       screen reader and aria-expanded says which way it is. */
+    btn.innerHTML =
+      '<svg viewBox="0 0 15 15" fill="none" aria-hidden="true">' +
+      '<path d="M2.5 5.5 L7.5 10.5 L12.5 5.5" stroke="currentColor" ' +
+      'stroke-width="1.1" stroke-linecap="butt" stroke-linejoin="miter"/></svg>';
+    btn.setAttribute("aria-label", "Show the rest");
     btn.setAttribute("aria-expanded", "false");
     btn.addEventListener("click", function () {
       open = !open;
       /* One class on the list; the folds are CSS from there, so opening
          four of them is one style change rather than four. */
       el.classList.toggle("open", open);
-      btn.textContent = open ? "See less" : "See more";
+      btn.setAttribute("aria-label", open ? "Show fewer" : "Show the rest");
       btn.setAttribute("aria-expanded", open ? "true" : "false");
     });
   }
