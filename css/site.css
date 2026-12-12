@@ -386,11 +386,33 @@ html:not([data-motion="always"]) .name-cover {
    it is a grey image rather than a flat colour, and flattening it took
    every tone it had and left a white blob. */
 .marks img[src*="spacex"], .marks img[src*="issnl"],
-.marks img[src*="nanoracks"], .marks img[src*="ncesse"],
-.rows img[src*="mhs"], .rows img[src*="ncesse"] {
+.marks img[src*="nanoracks"], .marks img[src*="lockheed"],
+.rows img[src*="mhs"] {
   filter: brightness(0) invert(1);
   opacity: 0.78;
 }
+
+/* Two marks can be neither left alone nor flattened, so they get their
+   paper back instead.
+
+   NCESSE's wordmark is a knockout: the letters are not drawn, they are
+   the light background showing through the globe, and the file carries
+   them as holes. Take the background away and the word goes with it -
+   which is why flattening it gave a white blob with nothing legible in
+   it. No filter can recover a letter that was never ink.
+
+   FIRST is half and half: a coloured triangle over a solid black
+   wordmark. Left alone the word sinks into the page; flattened, the
+   triangle loses the only colour it has. */
+.marks img[src*="ncesse"],
+.rows img[src*="ncesse"], .rows img[src*="first"] {
+  background: #ddd9d0;
+  box-sizing: content-box;
+  border-radius: 1px;
+  opacity: 0.88;
+}
+.marks img[src*="ncesse"] { padding: 3px 5px; }
+.rows  img[src*="ncesse"], .rows img[src*="first"] { padding: 1px; }
 
 /* ====== two columns of rows =========================================== */
 .cols {
