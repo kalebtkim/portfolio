@@ -25,8 +25,8 @@
   --rule:       #2c2c33;
   --rule-soft:  #232329;
   --grid:       rgba(231, 228, 221, 0.04);
-  --accent:     #d9604a;   /* the one colour on the page */
-  --select:     rgba(217, 96, 74, 0.3);
+  --accent:     #dc3f3c;   /* the one colour on the page */
+  --select:     rgba(220, 63, 60, 0.3);
 
   /* The page colour again, as components, for the translucent bars that
      sit over the content. */
@@ -92,7 +92,7 @@ body {
 ::-moz-selection { background: var(--select); color: var(--ink); }
 
 a { color: inherit; text-decoration: none; }
-:focus-visible { outline: 2px solid rgba(217, 96, 74, 0.8); outline-offset: 3px; }
+:focus-visible { outline: 2px solid rgba(220, 63, 60, 0.8); outline-offset: 3px; }
 
 img { max-width: 100%; }
 
@@ -317,7 +317,7 @@ html:not([data-motion="always"]) .name-cover {
 }
 /* The mark goes with the words. The social marks are flat black files
    rather than icon fonts, so the colour has to be done to the pixels:
-   the filter takes black to the page's red. Measured against #d9604a. */
+   the filter takes black to the page's red. Measured against #dc3f3c. */
 @media (hover: hover) {
   .reach .seg:hover { color: var(--accent); }
   .reach .seg:hover svg { opacity: 1; }
@@ -325,7 +325,7 @@ html:not([data-motion="always"]) .name-cover {
     opacity: 1;
     /* Fitted to land exactly on --accent from a black source; the old
        chain was fitted to the light theme's red. */
-    filter: invert(43%) sepia(55%) saturate(806%) hue-rotate(323deg) brightness(96%) contrast(80%);
+    filter: invert(60%) sepia(94%) saturate(5649%) hue-rotate(338deg) brightness(91%) contrast(88%);
   }
   .reach a.seg:hover > span:last-child {
     text-decoration: underline; text-underline-offset: 4px;
@@ -429,24 +429,23 @@ html:not([data-motion="always"]) .name-cover {
    The rule belongs to the group, not to each post, so two posts at the
    same employer are not divided from one another.
 
-   Every mark gets the same slot, wide enough for a wordmark, and is
-   centred in it both ways - against the head (name and first post), not
-   the whole group, so a second post unfolding does not move it. */
+   Every mark is a square flush with the column's left edge, the name and
+   post close beside it. It is centred vertically against the head (name
+   and first post), not the whole group, so a second post unfolding does
+   not move it. */
 .grp-in {
-  --mark-w: 96px; --mark-h: 32px;
-  display: grid; grid-template-columns: var(--mark-w) minmax(0, 1fr);
+  --mark: 32px;
+  display: grid; grid-template-columns: var(--mark) minmax(0, 1fr);
   column-gap: 14px; align-items: start;
   padding: 11px 0; border-bottom: 1px solid var(--rule-soft);
 }
 .grp-in > img {
   grid-row: 1; align-self: center;
-  width: var(--mark-w); height: var(--mark-h);
+  width: var(--mark); height: var(--mark);
   object-fit: contain; object-position: center;
 }
-/* Every mark is square: a 32 px square centred in the mark column. The
-   TAMU and Lockheed tiles are the brands' own boxed marks and keep a
+/* The TAMU and Lockheed tiles are the brands' own boxed marks and keep a
    little of their colour thrown onto the page under them. */
-.grp-in > img { width: var(--mark-h); justify-self: center; }
 .rows img[src*="tamu"]     { box-shadow: 0 0 10px rgba(146, 20, 20, 0.30); }
 .rows img[src*="lockheed"] { box-shadow: 0 0 10px rgba(32, 92, 190, 0.30); }
 .grp-head {
@@ -625,10 +624,10 @@ html:not([data-motion="always"]) .name-cover {
 
 @media (hover: hover) {
   .totop:hover, .totop:focus-visible {
-    color: var(--accent); border-color: rgba(194, 80, 60, 0.55);
+    color: var(--accent); border-color: rgba(196, 56, 53, 0.55);
   }
 }
-.totop:focus-visible { color: var(--accent); border-color: rgba(194, 80, 60, 0.55); }
+.totop:focus-visible { color: var(--accent); border-color: rgba(196, 56, 53, 0.55); }
 
 .totop-label { font-size: 12.5px; letter-spacing: 0.02em; white-space: nowrap; }
 
@@ -677,7 +676,7 @@ html:not([data-motion="always"]) .name-cover {
   .nlist li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .totop-label { display: none; }
   .totop { padding: 0; width: 44px; justify-content: center; }
-  .grp-in { --mark-w: 72px; --mark-h: 26px; column-gap: 12px; }
+  .grp-in { --mark: 28px; column-gap: 12px; }
 }
 @media (max-width: 430px) {
   .nav a[href="#work"] { display: none; }
