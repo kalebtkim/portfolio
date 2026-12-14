@@ -54,7 +54,8 @@ window.SITE = {
     ["GitHub", "@kalebtkim", "https://github.com/kalebtkim", "img/github.svg"]
   ],
 
-  /* EDUCATION  newest first. `mark` is any square image in img/; `glow` is
+  /* EDUCATION  newest first. `mark` is any image in img/, square or a wide
+     wordmark - it is fitted into one 96 x 32 slot and centred; `glow` is
      the halo colour behind it, and a near-neutral one is taken as stated
      rather than brightened. */
   education: [
@@ -72,11 +73,11 @@ window.SITE = {
      own title; only the repeated mark is held back, in the rendering. */
   experience: [
     { org: "Lockheed Martin", role: "System Design Intern II",
-      when: "Incoming May 2027", mark: "img/lockheed.png", glow: "#1b75bb" },
+      when: "Incoming May 2027", mark: "img/aff-lockheed.webp", glow: "#1b75bb" },
     { org: "Lockheed Martin", role: "System Design Intern I",
-      when: "Sep 2025 - Aug 2026", mark: "img/lockheed.png", glow: "#1b75bb" },
+      when: "Sep 2025 - Aug 2026", mark: "img/aff-lockheed.webp", glow: "#1b75bb" },
     { org: "NCESSE", role: "Researcher",
-      when: "Aug 2023 - Nov 2024", mark: "img/ncesse.png", glow: "#565b58" },
+      when: "Aug 2023 - Nov 2024", mark: "img/aff-ncesse.webp", glow: "#565b58" },
     { org: "FRC Team 3676", role: "Engineering Officer",
       when: "2024 - 2025", mark: "img/first.png", glow: "#000000" },
     { org: "AVR Drones", role: "Engineering Officer",

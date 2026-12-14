@@ -97,10 +97,19 @@
     var groups = group(items, get);
 
     el.innerHTML = groups.map(function (g, i) {
-      var inner = '<img src="' + esc(g.mark) + '" alt="" width="26" height="26">' +
-        '<div class="grp-main"><span class="who">' + esc(g.who) + "</span>" +
-        g.roles.map(function (r, j) { return role(r, j > 0); }).join("") +
-        "</div>";
+      /* The head is the name over the first post, with that post's date
+         standing between the two lines; the mark is centred on the head.
+         Later posts at the same place run under it, each with its own date. */
+      var first = g.roles[0];
+      var rest = g.roles.slice(1);
+      var inner = '<img src="' + esc(g.mark) + '" alt="" width="96" height="32">' +
+        '<div class="grp-head"><span class="who">' + esc(g.who) + "</span>" +
+        '<span class="sub">' + esc(first.sub) + "</span>" +
+        '<span class="when">' + esc(first.when) + "</span></div>" +
+        (rest.length
+          ? '<div class="grp-rest">' +
+            rest.map(function (r) { return role(r, true); }).join("") + "</div>"
+          : "");
       return i < SHOWN
         ? '<li class="grp"><div class="grp-in">' + inner + "</div></li>"
         : '<li class="grp fold"><div class="fold-in">' +
