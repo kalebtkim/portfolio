@@ -102,7 +102,7 @@
          Later posts at the same place run under it, each with its own date. */
       var first = g.roles[0];
       var rest = g.roles.slice(1);
-      var inner = '<img src="' + esc(g.mark) + '" alt="" width="96" height="32">' +
+      var inner = '<img src="' + esc(g.mark) + '" alt="" width="32" height="32">' +
         '<div class="grp-head"><span class="who">' + esc(g.who) + "</span>" +
         '<span class="sub">' + esc(first.sub) + "</span>" +
         '<span class="when">' + esc(first.when) + "</span></div>" +
