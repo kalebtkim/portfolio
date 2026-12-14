@@ -400,32 +400,13 @@ html:not([data-motion="always"]) .name-cover {
    every tone it had and left a white blob. */
 .marks img[src*="spacex"], .marks img[src*="issnl"],
 .marks img[src*="nanoracks"], .marks img[src*="lockheed"],
-.rows img[src*="mhs"] {
+.rows img[src*="lockheed"] {
   filter: brightness(0) invert(1);
   opacity: 0.78;
 }
-
-/* Two marks can be neither left alone nor flattened, so they get their
-   paper back instead.
-
-   NCESSE's wordmark is a knockout: the letters are not drawn, they are
-   the light background showing through the globe, and the file carries
-   them as holes. Take the background away and the word goes with it -
-   which is why flattening it gave a white blob with nothing legible in
-   it. No filter can recover a letter that was never ink.
-
-   FIRST is half and half: a coloured triangle over a solid black
-   wordmark. Left alone the word sinks into the page; flattened, the
-   triangle loses the only colour it has. */
-.marks img[src*="ncesse"],
-.rows img[src*="ncesse"], .rows img[src*="first"] {
-  background: #ddd9d0;
-  box-sizing: content-box;
-  border-radius: 1px;
-  opacity: 0.88;
-}
-.marks img[src*="ncesse"] { padding: 3px 5px; }
-.rows  img[src*="ncesse"], .rows img[src*="first"] { padding: 1px; }
+/* NCESSE and FIRST have their black ink redrawn white in the files
+   themselves, with NCESSE's globe kept as a dim translucent grey, so
+   both sit on the page with no paper behind them. */
 
 /* ====== two columns of rows =========================================== */
 .cols {
@@ -444,23 +425,35 @@ html:not([data-motion="always"]) .name-cover {
 
 /* A group is one place: the mark, the name, and a line per post under it.
    The rule belongs to the group, not to each post, so two posts at the
-   same employer are not divided from one another. */
+   same employer are not divided from one another.
+
+   Every mark gets the same slot, wide enough for a wordmark, and is
+   centred in it both ways - against the head (name and first post), not
+   the whole group, so a second post unfolding does not move it. */
 .grp-in {
-  display: grid; grid-template-columns: 30px minmax(0, 1fr);
-  gap: 13px; align-items: start;
+  --mark-w: 96px; --mark-h: 32px;
+  display: grid; grid-template-columns: var(--mark-w) minmax(0, 1fr);
+  column-gap: 14px; align-items: start;
   padding: 11px 0; border-bottom: 1px solid var(--rule-soft);
 }
-.rows img { width: 30px; height: 30px; object-fit: contain; margin-top: 1px; }
-/* Two of these are the full square marks on their own grounds rather than
-   logos keyed out of them, so they read as tiles - square, hard corners,
-   and a little of each brand's own colour thrown onto the page under it. */
-.rows img[src*="tamu"], .rows img[src*="lockheed"] {
-  object-fit: cover; border-radius: 0;
+.grp-in > img {
+  grid-row: 1; align-self: center;
+  width: var(--mark-w); height: var(--mark-h);
+  object-fit: contain; object-position: center;
 }
-.rows img[src*="tamu"]    { box-shadow: 0 0 10px rgba(146, 20, 20, 0.30); }
-.rows img[src*="lockheed"]{ box-shadow: 0 0 10px rgba(32, 92, 190, 0.30); }
-.grp-main { min-width: 0; }
-.rows .who { display: block; font-size: 14px; font-weight: 400; color: var(--ink); white-space: nowrap; }
+/* The square TAMU tile is the brand's own boxed mark; it keeps a little of
+   its colour thrown onto the page under it. */
+.rows img[src*="tamu"] { box-shadow: 0 0 10px rgba(146, 20, 20, 0.30); width: var(--mark-h); justify-self: center; }
+.grp-head {
+  grid-column: 2; grid-row: 1; min-width: 0;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 12px; row-gap: 1px;
+}
+.grp-head .who, .grp-head .sub { grid-column: 1; min-width: 0; }
+/* The date stands between the two lines, not on either of them. */
+.grp-head .when { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+.grp-rest { grid-column: 2; grid-row: 2; min-width: 0; }
+.rows .who { display: block; font-size: 14px; font-weight: 400; color: var(--ink); }
 /* The post's own line. A folded one is a grid of rows, so the two
    columns go on its inner box instead - without that the date ran
    straight on from the end of the title. */
@@ -470,7 +463,6 @@ html:not([data-motion="always"]) .name-cover {
 }
 .role.fold { grid-template-columns: none; }
 .fold-in { display: block; }
-.role + .role { margin-top: 3px; }
 .role-in { padding-top: 3px; }
 .rows .sub { font-size: 12.5px; color: var(--ink-faint); }
 .rows .when {
@@ -680,6 +672,7 @@ html:not([data-motion="always"]) .name-cover {
   .nlist li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .totop-label { display: none; }
   .totop { padding: 0; width: 44px; justify-content: center; }
+  .grp-in { --mark-w: 72px; --mark-h: 26px; column-gap: 12px; }
 }
 @media (max-width: 430px) {
   .nav a[href="#work"] { display: none; }
