@@ -26,8 +26,9 @@
        ![Caption](img/chart.png) {light}
 
    SHORT FORM (what the projects use now): skip `body` and give
-       blurb  one line for the list, points  3-5 short lines,
-       note   one line on what the result does not show,
+       blurb  one line for the list, lead  the opening sentence on the page,
+       points  3-6 complete sentences, note  what the result does not show
+       (noteLabel changes the word in front of it),
        code   [{ file, text }] snippets shown as code blocks
    `body` still works if you want paragraphs.
 
@@ -101,15 +102,17 @@ window.SITE = {
       tag: "In progress",
       title: "CubeSat Attitude Determination on F´",
       blurb: "IMU driver, quaternion estimator and fault protection for a CubeSat, on NASA's F´ flight software",
+      lead: "A CubeSat has to know which way it is pointing before it can do anything else, so I am writing that part for NASA's F´ flight software.",
       stack: "C++, F´, FPP, I2C, GoogleTest",
       points: [
-        "Three F´ components: a 9-DoF IMU driver over I2C, a quaternion attitude estimator, and fault protection that latches safe mode.",
-        "The logic is plain C++ with no F´ dependency, so it runs under GoogleTest on a laptop. 17 tests pass.",
-        "Estimator is a Mahony complementary filter. It stays unit-norm at 90° pitch and learns a 1°/s gyro bias within 60 s in the test.",
-        "A short read and a frame of zeros are different driver errors, because they point at wiring and at a stalled sensor.",
-        "Fault monitor needs N bad ticks in a row, then stays in safe mode until a ground command clears it. The event carries the value that tripped it."
+        "The stack has three F´ components: a driver that reads a 9-DoF IMU over I2C, an estimator that turns those readings into a quaternion, and a monitor that puts the spacecraft into safe mode when the data goes bad.",
+        "I kept the logic in plain C++ with no F´ dependency, so all of it runs under GoogleTest on a laptop. All 17 tests pass.",
+        "The estimator is a complementary filter. It stays stable at 90° pitch, where Euler angles lose an axis, and in the test it learns a 1°/s gyro bias within 60 seconds.",
+        "The driver treats a short read and a frame of all zeros as different errors. The first points at wiring, and the second at a sensor that has stopped converting while still answering.",
+        "The monitor waits for several bad readings in a row, so one noisy sample cannot trip it. Once it trips, it stays in safe mode until a ground command clears it, and the event records the value that caused it."
       ],
-      note: "Done: the three cores and their tests. Not done: the F´ component wrappers (FPP) and running on a board. That is the next step.",
+      noteLabel: "Status",
+      note: "The F´ component wrappers and a run on real hardware are not done yet. What exists is the C++ underneath them and its tests.",
       code: [
         { file: "src/estimator.hpp", text: `void update(Vec3 gyro, Vec3 accel, Vec3 mag, double dt) {
     Vec3 w = gyro;
@@ -146,8 +149,7 @@ window.SITE = {
     }
     return out;
 }` }
-      ],
-      role: "Solo project."
+      ]
     },
 
     {
@@ -155,16 +157,18 @@ window.SITE = {
       tag: "Built",
       title: "UAV Basic CAD/Simulation",
       blurb: "DEXI 5 competition drone, modelled in SolidWorks and simulated in Gazebo",
+      lead: "A drone that only exists on a bench can only be tested when the team is in the same room, so I built one that anyone could fly in simulation.",
       stack: "SolidWorks, URDF, ROS 2, Gazebo, PX4 SITL",
       image: "img/proj-uav-cad.webp",
       points: [
-        "Modelled the DroneBlocks DEXI 5 in SolidWorks for the AVR competition, so anyone on the team can fly it in simulation at any hour.",
-        "Converted the assembly to URDF with the sw_urdf exporter. Frame is the base link, motors branch off it, propellers are revolute joints. Every link has its own origin, collision mesh and inertia.",
-        "Runs on WSL2 with ROS 2 Iron, Gazebo Harmonic, PX4 SITL and the ROS/Gazebo bridge, with RViz for visualization. The model loads and holds a hover under PX4.",
-        "Next: object detection in Python nodes and a SvelteKit telemetry and video dashboard."
+        "I modelled the DroneBlocks DEXI 5 in SolidWorks for the AVR competition, which rewards autonomy and so mostly rewards software.",
+        "To get it into ROS 2, I exported the assembly to URDF with the sw_urdf exporter. The frame is the base link, the motors branch off it, and the propellers hang off the motors as revolute joints.",
+        "Every link has its own origin, collision mesh and inertia, because a URDF with default inertias does not fly like the real aircraft.",
+        "The simulation runs on WSL2 with ROS 2 Iron, Gazebo Harmonic, PX4 SITL and the ROS/Gazebo bridge, and the model holds a hover under PX4.",
+        "I owned the design workflow and the simulation architecture, and my teammates built the MAVROS/MAVLink bridge and the control side.",
+        "Next are object detection in Python nodes and a SvelteKit telemetry and video dashboard."
       ],
-      links: [["Setup script", "https://github.com/kalebtkim/px4-sitl-ros2-wsl-setup"]],
-      role: "Team project, AVR Drones Club. I did the design workflow and simulation architecture. Teammates built the MAVROS/MAVLink bridge and the control side."
+      links: [["Setup script", "https://github.com/kalebtkim/px4-sitl-ros2-wsl-setup"]]
     },
 
     {
@@ -172,16 +176,16 @@ window.SITE = {
       tag: "Built",
       title: "UAV Frame Build/Simulation",
       blurb: "Replacement airframe for a salvaged UAV, 250 × 178 × 65 mm in ABS",
+      lead: "The motors and electronics on an old UAV were still good, so the frame was the only part worth replacing.",
       stack: "Autodesk Inventor, FEA, CAD, ABS",
       image: "img/proj-uav-frame.webp",
       points: [
-        "The old frame was the part worth replacing. The motors and electronics were still good, so I rebuilt the frame in Inventor around them.",
-        "Each part is drawn twice: once to print on an FDM machine, once so it could be injection moulded. That means no undercuts, draft on vertical faces and moulded wall thickness.",
-        "Landing case, four feet fixed and 30 N straight down the centre: 4.44 MPa peak von Mises against about 40 MPa yield for ABS.",
-        "All four arm joints take a near-equal share. The arm tips and feet are close to unloaded, so material can come out there."
+        "I rebuilt it in Inventor around the existing parts, inside a fixed 250 × 178 × 65 mm envelope, in ABS.",
+        "Every part is drawn twice, once to print on an FDM machine and once so it could be injection moulded later. The moulding constraint shaped most of the geometry: no undercuts, draft on the vertical faces, and walls thin enough for a mould to fill.",
+        "For the landing case I fixed the four feet and pushed 30 N straight down the centre. Peak von Mises stress was 4.44 MPa, against roughly 40 MPa yield for ABS.",
+        "The four arm joints share the load almost evenly, while the arm tips and feet carry almost none, so material could come out of both."
       ],
-      note: "One static load case on one mesh, with stock ABS properties. A real landing is an impact, so the true peak is higher than 4.44 MPa.",
-      role: "Solo project."
+      note: "This is one static load case on one mesh with stock ABS properties. A real landing is an impact, so the true peak is higher than 4.44 MPa."
     },
 
     {
@@ -189,15 +193,16 @@ window.SITE = {
       tag: "Built",
       title: "Bolted Mount Plate",
       blurb: "FEA practice: a bolted aluminium plate under 1,500 lbf",
+      lead: "A bolted plate under axial load is simple enough to estimate by hand, which makes it a good way to check an FEA setup.",
       stack: "Ansys, FEA, Inventor, 6061-T6",
       image: "img/proj-mount-plate.webp",
       points: [
-        "4 × 4 × 3/8 in 6061-T6 plate with four 1/4-20 clearance holes. Modelled in Inventor, exported as STEP, solved in Ansys.",
-        "1,500 lbf over the top face, cylindrical supports on the four bores, static linear. Run at three mesh densities.",
-        "Peak von Mises 58.8 MPa at the bolt holes, factor of safety 4.7 on 276 MPa yield. Maximum deflection 0.0218 mm at the centre."
+        "The plate is 4 × 4 × 3/8 in, 6061-T6, with four 1/4-20 clearance holes. I modelled it in Inventor, exported it as STEP and solved it in Ansys.",
+        "I applied 1,500 lbf over the top face with cylindrical supports on the four bores, and ran the study at three mesh densities.",
+        "Peak von Mises stress was 58.8 MPa at the bolt holes, a factor of safety of 4.7 on 276 MPa yield. The centre deflected 0.0218 mm.",
+        "The peak kept climbing as I refined the mesh, which is the sign of a stress singularity. The holes are drawn with sharp edges, and a fillet would put a bound on it."
       ],
-      note: "Peak stress kept rising as the mesh got finer. The holes have sharp edges, which is a singularity, and a fillet would bound it. No bolt preload, contact or fatigue in the model.",
-      role: "Solo project."
+      note: "The model has no bolt preload, contact or fatigue case, and the load is a uniform pressure rather than something passing through a joint."
     }
 
   ],

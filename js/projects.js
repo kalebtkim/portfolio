@@ -86,9 +86,8 @@
           ? '<figure><img src="' + esc(p.image) + '" alt="" loading="lazy" decoding="async"></figure>'
           : "") +
         '<div class="proj-text">' +
-          (p.points ? '<p class="lead">' + esc(p.blurb || "") + "</p>" + points(p.points) : paras(p.body)) +
-          (p.note ? '<p class="note"><b>Limits</b> ' + esc(p.note) + "</p>" : "") +
-          (p.role ? '<p class="role">' + esc(p.role) + "</p>" : "") +
+          (p.points ? '<p class="lead">' + esc(p.lead || p.blurb || "") + "</p>" + points(p.points) : paras(p.body)) +
+          (p.note ? '<p class="note"><b>' + esc(p.noteLabel || "Limits") + "</b> " + esc(p.note) + "</p>" : "") +
           (stack ? '<dl class="stack"><dt>Stack</dt><dd>' + esc(stack) + "</dd></dl>" : "") +
           (btns ? '<p class="btns">' + btns + "</p>" : "") +
         "</div>" +
@@ -107,7 +106,7 @@
     if (one) {
       host.innerHTML = articles([one]) +
         '<p class="all"><a class="btn" href="projects.html">All projects</a></p>';
-      if (n) { n.textContent = "1 of " + list.length; }
+      if (n) { n.textContent = ""; }
       document.title = (one.title || one.name) + " - Kaleb Kim";
       window.scrollTo(0, 0);
     } else {
