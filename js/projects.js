@@ -26,6 +26,37 @@
     }).join("");
   }
 
+  /* Short form: points are one line each. */
+  function points(list) {
+    if (!list || !list.length) { return ""; }
+    return '<ul class="pts">' + list.map(function (t) {
+      return "<li>" + esc(t) + "</li>";
+    }).join("") + "</ul>";
+  }
+
+  /* A very small highlighter for the C++ snippets: comments, keywords and
+     numbers. Everything else stays plain. Comments are pulled out first so
+     a keyword inside one is not coloured. */
+  var KW = /\b(void|bool|double|int|auto|const|return|if|for|while|class|struct|enum|private|public|constexpr|inline|using|namespace|template|static|nullptr|true|false|std::optional|Vec3|Quat)\b/g;
+  function hl(src) {
+    return src.split("\n").map(function (line) {
+      var i = line.indexOf("//");
+      var code = i < 0 ? line : line.slice(0, i);
+      var cm = i < 0 ? "" : line.slice(i);
+      code = esc(code)
+        .replace(KW, '<span class="k">$1</span>')
+        .replace(/\b(\d+(?:\.\d+)?(?:e-?\d+)?)\b/g, '<span class="n">$1</span>');
+      return code + (cm ? '<span class="c">' + esc(cm) + "</span>" : "");
+    }).join("\n");
+  }
+
+  function code(list) {
+    return (list || []).map(function (c) {
+      return '<figure class="code"><figcaption>' + esc(c.file) + "</figcaption>" +
+        "<pre><code>" + hl(String(c.text || "")) + "</code></pre></figure>";
+    }).join("");
+  }
+
   var list = S.projects || [];
 
   host.innerHTML = list.map(function (p) {
@@ -53,12 +84,14 @@
         (p.image
           ? '<figure><img src="' + esc(p.image) + '" alt="" loading="lazy" decoding="async"></figure>'
           : "") +
-        '<div class="proj-text">' + paras(p.body) +
+        '<div class="proj-text">' +
+          (p.points ? '<p class="lead">' + esc(p.blurb || "") + "</p>" + points(p.points) : paras(p.body)) +
+          (p.note ? '<p class="note"><b>Limits</b> ' + esc(p.note) + "</p>" : "") +
           (p.role ? '<p class="role">' + esc(p.role) + "</p>" : "") +
           (stack ? '<dl class="stack"><dt>Stack</dt><dd>' + esc(stack) + "</dd></dl>" : "") +
           (btns ? '<p class="btns">' + btns + "</p>" : "") +
         "</div>" +
-      "</div></article>";
+      "</div>" + code(p.code) + "</article>";
   }).join("");
 
   var n = document.getElementById("projects-n");
