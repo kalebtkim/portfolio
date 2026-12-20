@@ -1,8 +1,7 @@
-/* The project write-ups, one article each.
+/* The project pages.
 
-   The home page lists these; this page is where they are actually read, so
-   it carries the whole body rather than an opening line, and each article
-   is addressable by its own id for the list to link into. */
+   projects.html#<id> shows one project; with no hash it shows an index of
+   all of them. Each project is one entry in js/content.js. */
 (function () {
   "use strict";
 
@@ -10,117 +9,132 @@
   var host = document.getElementById("projects");
   if (!S || !host) { return; }
 
+  var list = S.projects || [];
+
   function esc(s) {
     return String(s == null ? "" : s)
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+      .replace(/"/g, "&quot;")
+      .replace(/F\u00b4/g, "F\u2060\u00b4");   /* keep the acute on the F when a line breaks */
   }
 
   function slug(s) {
     return String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   }
 
-  function paras(body) {
-    return String(body || "").trim().split(/\n\s*\n/).map(function (p) {
-      return "<p>" + esc(p.trim()) + "</p>";
-    }).join("");
-  }
+  function titleOf(p) { return p.title || p.name; }
+  function idOf(p) { return p.id || slug(titleOf(p)); }
+  function num(i) { return (i < 9 ? "0" : "") + (i + 1); }
 
-  /* Short form: points are one line each. */
-  function points(list) {
-    if (!list || !list.length) { return ""; }
-    return '<ul class="pts">' + list.map(function (t) {
-      return "<li>" + esc(t) + "</li>";
-    }).join("") + "</ul>";
-  }
+  /* ---- code blocks ------------------------------------------------- */
 
-  /* A very small highlighter for the C++ snippets: comments, keywords and
-     numbers. Everything else stays plain. Comments are pulled out first so
-     a keyword inside one is not coloured. */
-  var KW = /\b(void|bool|double|int|auto|const|return|if|for|while|class|struct|enum|private|public|constexpr|inline|using|namespace|template|static|nullptr|true|false|std::optional|Vec3|Quat)\b/g;
-  function hl(src) {
+  /* A very small highlighter: comments, a few keywords, numbers. */
+  var KW = {
+    cpp: /\b(void|bool|double|int|auto|const|return|if|for|while|class|struct|enum|private|public|constexpr|inline|using|namespace|template|static|nullptr|true|false|Vec3|Quat)\b/g,
+    bash: /\b(sudo|apt-get|install|export|cd|mkdir|make|bash|source|git|clone|if|then|fi)\b/g,
+    xml: /(?!)/g,
+    text: /(?!)/g
+  };
+
+  function hl(src, lang) {
+    var kw = KW[lang] || KW.cpp;
     return src.split("\n").map(function (line) {
-      var i = line.indexOf("//");
-      var x = line.indexOf("<!--");
-      if (x >= 0 && (i < 0 || x < i)) { i = x; }
-      var code = i < 0 ? line : line.slice(0, i);
-      var cm = i < 0 ? "" : line.slice(i);
+      var cut = -1;
+      ["//", "<!--"].forEach(function (m) {
+        var i = line.indexOf(m);
+        if (i >= 0 && (cut < 0 || i < cut)) { cut = i; }
+      });
+      if (lang === "bash") {
+        var h = line.search(/(^|\s)#/);
+        if (h >= 0) { h = line.indexOf("#", h); if (cut < 0 || h < cut) { cut = h; } }
+      }
+      var code = cut < 0 ? line : line.slice(0, cut);
+      var cm = cut < 0 ? "" : line.slice(cut);
       code = esc(code)
-        .replace(KW, '<span class="k">$1</span>')
+        .replace(kw, '<span class="k">$1</span>')
         .replace(/\b(\d+(?:\.\d+)?(?:e-?\d+)?)\b/g, '<span class="n">$1</span>');
       return code + (cm ? '<span class="c">' + esc(cm) + "</span>" : "");
     }).join("\n");
   }
 
-  function code(list) {
-    return (list || []).map(function (c) {
-      return '<figure class="code"><figcaption>' + esc(c.file) + "</figcaption>" +
-        "<pre><code>" + hl(String(c.text || "")) + "</code></pre></figure>";
+  function code(blocks) {
+    return (blocks || []).map(function (c) {
+      return '<figure class="pj-code"><figcaption>' + esc(c.file) + "</figcaption>" +
+        "<pre><code>" + hl(String(c.text || ""), c.lang) + "</code></pre></figure>";
     }).join("");
   }
 
-  function diagram(d) {
-    if (!d) { return ""; }
-    return '<figure class="diagram"><img src="' + esc(d.src) + '" alt="' + esc(d.alt || "") +
-      '" loading="lazy" decoding="async">' +
-      (d.caption ? "<figcaption>" + esc(d.caption) + "</figcaption>" : "") + "</figure>";
-  }
+  /* ---- one project -------------------------------------------------- */
 
-  var list = S.projects || [];
+  function one(i) {
+    var p = list[i];
+    var prev = list[(i + list.length - 1) % list.length];
+    var next = list[(i + 1) % list.length];
 
-  function articles(items) {
-    return items.map(function (p) {
-    var title = p.title || p.name;
-    var id = p.id || slug(title);
     var stack = String(p.stack || "").split(",").map(function (t) {
       return t.trim();
-    }).filter(Boolean).join("  ·  ");
-    /* Buttons come from the project's own links, so a project with no repo
-       gets no repo button, and an unlabelled link is named by its host. */
-    var btns = (p.links || []).map(function (l) {
-      var url = String(l[1] || ""), label = l[0];
-      if (!label) {
-        label = /(^|\.)github\.com/i.test(url) ? "GitHub"
-          : /(^|\.)gitlab\.com/i.test(url) ? "GitLab" : "Visit site";
-      }
-      return '<a class="btn" href="' + esc(url) + '" target="_blank" rel="noopener">' +
-        esc(label) + "</a>";
+    }).filter(Boolean);
+
+    var links = (p.links || []).map(function (l) {
+      return '<a class="btn" href="' + esc(l[1]) + '" target="_blank" rel="noopener">' + esc(l[0]) + "</a>";
     }).join("");
 
-    return '<article class="proj" id="' + esc(id) + '">' +
-      '<header class="proj-h"><h3>' + esc(title) + "</h3>" +
-      (p.tag ? '<span class="tag">' + esc(p.tag) + "</span>" : "") + "</header>" +
-      '<div class="proj-body">' +
-        (p.image
-          ? '<figure><img src="' + esc(p.image) + '" alt="" loading="lazy" decoding="async"></figure>'
-          : "") +
-        '<div class="proj-text">' +
-          (p.points ? '<p class="lead">' + esc(p.lead || p.blurb || "") + "</p>" + points(p.points) : paras(p.body)) +
-          (p.note ? '<p class="note"><b>' + esc(p.noteLabel || "Limits") + "</b> " + esc(p.note) + "</p>" : "") +
-          (stack ? '<dl class="stack"><dt>Stack</dt><dd>' + esc(stack) + "</dd></dl>" : "") +
-          (btns ? '<p class="btns">' + btns + "</p>" : "") +
-        "</div>" +
-      "</div>" + diagram(p.diagram) + code(p.code) + "</article>";
-  }).join("");
+    var spec = '<div><dt>Status</dt><dd>' + esc(p.tag || "") + "</dd></div>" +
+      (p.when ? "<div><dt>When</dt><dd>" + esc(p.when) + "</dd></div>" : "") +
+      "<div><dt>Stack</dt><dd><ul>" + stack.map(function (t) {
+        return "<li>" + esc(t) + "</li>";
+      }).join("") + "</ul></dd></div>" +
+      (links ? "<div><dt>Code</dt><dd>" + links + "</dd></div>" : "");
+
+    return '<article class="pj" id="' + esc(idOf(p)) + '">' +
+      '<header class="pj-head"><p class="pj-meta"><span>' + num(i) + " / " + num(list.length - 1) + "</span>" +
+        '<span class="st">' + esc(p.tag || "") + "</span>" +
+        (p.when ? "<span>" + esc(p.when) + "</span>" : "") + "</p>" +
+        '<h3 class="pj-title">' + esc(titleOf(p)) + "</h3>" +
+        '<p class="pj-lead">' + esc(p.lead || p.blurb || "") + "</p></header>" +
+      (p.image
+        ? '<figure class="pj-hero"><img src="' + esc(p.image) + '" alt="" decoding="async"></figure>'
+        : "") +
+      '<div class="pj-grid"><dl class="pj-spec">' + spec + "</dl>" +
+        '<ol class="pj-pts">' + (p.points || []).map(function (t) {
+          return "<li><p>" + esc(t) + "</p></li>";
+        }).join("") + "</ol></div>" +
+      (p.note
+        ? '<div class="pj-note"><b>' + esc(p.noteLabel || "Limits") + "</b><p style=\"margin:0\">" + esc(p.note) + "</p></div>"
+        : "") +
+      code(p.code) +
+      '<nav class="pj-nav" aria-label="Other projects">' +
+        '<a href="#' + esc(idOf(prev)) + '"><span class="l">Previous</span><span class="t">' + esc(titleOf(prev)) + "</span></a>" +
+        '<a href="#' + esc(idOf(next)) + '"><span class="l">Next</span><span class="t">' + esc(titleOf(next)) + "</span></a>" +
+      "</nav></article>";
   }
 
-  function idOf(p) { return p.id || slug(p.title || p.name); }
+  /* ---- the index ----------------------------------------------------- */
 
-  /* Arriving with a project's id in the hash shows that project alone;
-     with no hash (or one that matches nothing) the whole list shows. */
+  function index() {
+    return '<ul class="pj-index">' + list.map(function (p, i) {
+      return '<li><a href="#' + esc(idOf(p)) + '"><span class="n">' + num(i) + "</span>" +
+        "<div><h3>" + esc(titleOf(p)) + '</h3><span class="s">' + esc(p.blurb || "") + "</span></div>" +
+        '<span class="t">' + esc(p.tag || "") + "</span></a></li>";
+    }).join("") + "</ul>";
+  }
+
   function show() {
     var want = decodeURIComponent(location.hash.slice(1));
-    var one = list.filter(function (p) { return idOf(p) === want; })[0];
+    var at = -1;
+    list.forEach(function (p, i) { if (idOf(p) === want) { at = i; } });
     var n = document.getElementById("projects-n");
-    if (one) {
-      host.innerHTML = articles([one]) +
-        '<p class="all"><a class="btn" href="projects.html">All projects</a></p>';
+    var back = document.querySelector(".sec-h .back");
+    if (at >= 0) {
+      host.innerHTML = one(at);
       if (n) { n.textContent = ""; }
-      document.title = (one.title || one.name) + " - Kaleb Kim";
-      window.scrollTo(0, 0);
+      if (back) { back.textContent = "All projects"; back.setAttribute("href", "projects.html"); }
+      document.title = titleOf(list[at]) + " - Kaleb Kim";
+      window.setTimeout(function () { window.scrollTo(0, 0); }, 0);
     } else {
-      host.innerHTML = articles(list);
+      host.innerHTML = index();
       if (n) { n.textContent = list.length + " in all"; }
+      if (back) { back.textContent = "Back"; back.setAttribute("href", "index.html"); }
       document.title = "Projects - Kaleb Kim";
     }
   }

@@ -26,9 +26,9 @@
        ![Caption](img/chart.png) {light}
 
    SHORT FORM (what the projects use now): skip `body` and give
-       blurb  one line for the list, lead  the opening sentence on the page,
-       points  3-6 complete sentences, note  what the result does not show
-       (noteLabel changes the word in front of it),
+       blurb  one line for the list, lead  the sentence under the title,
+       when  dates, points  complete sentences without pronouns, note  what the
+       result does not show (noteLabel changes the word in front of it),
        code   [{ file, text }] snippets shown as code blocks
    `body` still works if you want paragraphs.
 
@@ -100,19 +100,20 @@ window.SITE = {
     {
       name: "CubeSat ADCS",
       tag: "In progress",
+      when: "2026 - present",
       title: "CubeSat Attitude Determination on F´",
       blurb: "IMU driver, quaternion estimator and fault protection for a CubeSat, on NASA's F´ flight software",
-      lead: "A CubeSat has to know which way it is pointing before it can do anything else, so I am writing that part for NASA's F´ flight software.",
+      lead: "Attitude determination for a CubeSat, written for NASA's F´ flight software.",
       stack: "C++, F´, FPP, I2C, GoogleTest",
       points: [
-        "The stack has three F´ components: a driver that reads a 9-DoF IMU over I2C, an estimator that turns those readings into a quaternion, and a monitor that puts the spacecraft into safe mode when the data goes bad.",
-        "I kept the logic in plain C++ with no F´ dependency, so all of it runs under GoogleTest on a laptop. All 17 tests pass.",
-        "The estimator is a complementary filter. It stays stable at 90° pitch, where Euler angles lose an axis, and in the test it learns a 1°/s gyro bias within 60 seconds.",
-        "The driver treats a short read and a frame of all zeros as different errors. The first points at wiring, and the second at a sensor that has stopped converting while still answering.",
-        "The monitor waits for several bad readings in a row, so one noisy sample cannot trip it. Once it trips, it stays in safe mode until a ground command clears it, and the event records the value that caused it."
+        "Three components make up the stack: an I2C driver for a 9-DoF IMU, a quaternion attitude estimator, and a fault monitor that latches safe mode.",
+        "All of the logic is plain C++ with no F´ dependency, so it builds and runs under GoogleTest on a laptop. 17 tests pass.",
+        "The estimator is a Mahony complementary filter. Euler angles lose an axis at 90° pitch, and the quaternion form stays unit-norm there. In the test, a 1°/s gyro bias is learned within 60 seconds.",
+        "The driver reports a short read and an all-zero frame as separate errors. A short read points at wiring. An all-zero frame points at a sensor that stopped converting but still answers.",
+        "The monitor needs several bad ticks in a row before it trips, so one noisy sample does nothing. Safe mode stays latched until a ground command clears it, and the event carries the value that tripped it."
       ],
       noteLabel: "Status",
-      note: "The F´ component wrappers and a run on real hardware are not done yet. What exists is the C++ underneath them and its tests.",
+      note: "F´ component wrappers (FPP) and a run on hardware are still to do.",
       code: [
         { file: "src/estimator.hpp", text: `void update(Vec3 gyro, Vec3 accel, Vec3 mag, double dt) {
     Vec3 w = gyro;
@@ -122,7 +123,8 @@ window.SITE = {
 
         Vec3 up_body = rotate(conj(q_), {0, 0, 1});
 
-        // flatten the field to (horizontal, vertical) so declination doesn't matter
+        // Flatten the field into (horizontal, vertical) in the world frame so
+        // the filter never needs to know the local declination.
         Vec3 h = rotate(q_, m);
         Vec3 field_world = {std::sqrt(h.x * h.x + h.y * h.y), 0, h.z};
         Vec3 field_body = rotate(conj(q_), field_world);
@@ -135,10 +137,9 @@ window.SITE = {
     double rate = norm(w);
     if (rate > 0) q_ = normalized(q_ * fromAxisAngle(w, rate * dt));
 }` },
-        { file: "src/fault_monitor.hpp", text: `std::optional<Event> step(const Reading& r) {
-    bool bad[3] = {!r.imu_fresh,
-                   r.imu_fresh && !r.imu_changed,
-                   r.innovation > lim_.innovation};
+        { file: "src/fault_monitor.hpp", text: `// Returns an event only on the tick that puts the loop into safe mode.
+std::optional<Event> step(const Reading& r) {
+    bool bad[3] = {!r.imu_fresh, r.imu_fresh && !r.imu_changed, r.innovation > lim_.innovation};
     std::optional<Event> out;
     for (int i = 0; i < 3; i++) {
         count_[i] = bad[i] ? count_[i] + 1 : 0;
@@ -148,6 +149,27 @@ window.SITE = {
         }
     }
     return out;
+}` },
+        { file: "src/imu_frame.hpp", text: `// A short read and a frame of zeros are different problems (wiring vs. a part
+// that stopped converting), so they come back as different statuses.
+inline Parsed parseFrame(const uint8_t* buf, size_t n, const Calibration& cal) {
+    if (n < kFrameBytes) return {FrameStatus::ShortRead, {}};
+
+    bool zeros = true;
+    for (size_t i = 0; i < kFrameBytes; i++) zeros = zeros && buf[i] == 0;
+    if (zeros) return {FrameStatus::AllZeros, {}};
+
+    return {FrameStatus::Ok, {apply(buf, cal.accel), apply(buf + 6, cal.gyro), apply(buf + 12, cal.mag)}};
+}` },
+        { file: "tests/estimator_test.cpp", text: `TEST(Estimator, GyroBiasIsLearned) {
+    Quat q = truth(0.2, -0.1, 0.4);
+    Vec3 bias = {0.02, -0.01, 0.015};   // rad/s, about 1 deg/s
+    AttitudeEstimator est(2.0, 0.3);
+    for (int i = 0; i < 6000; i++) est.update(bias, accelFor(q), magFor(q), 0.01);
+    EXPECT_LT(deg(angleBetween(est.attitude(), q)), 1.0);
+    EXPECT_NEAR(est.gyroBias().x, bias.x, 0.004);
+    EXPECT_NEAR(est.gyroBias().y, bias.y, 0.004);
+    EXPECT_NEAR(est.gyroBias().z, bias.z, 0.004);
 }` }
       ]
     },
@@ -155,26 +177,31 @@ window.SITE = {
     {
       name: "UAV CAD",
       tag: "Built",
+      when: "Nov 2024 - Dec 2025",
       title: "UAV Basic CAD/Simulation",
       blurb: "DEXI 5 competition drone, modelled in SolidWorks and simulated in Gazebo",
-      lead: "A drone that only exists on a bench can only be tested when the team is in the same room, so I built one that anyone could fly in simulation.",
-      stack: "SolidWorks, URDF, ROS 2, Gazebo, PX4 SITL",
+      lead: "DroneBlocks DEXI 5 modelled in SolidWorks and simulated in Gazebo for the AVR competition.",
+      stack: "SolidWorks, URDF, ROS 2, Gazebo, PX4 SITL, MAVROS",
       image: "img/proj-uav-cad.webp",
       points: [
-        "I modelled the DroneBlocks DEXI 5 in SolidWorks for the AVR competition, which rewards autonomy and so mostly rewards software.",
-        "To get it into ROS 2, I exported the assembly to URDF with the sw_urdf exporter. The frame is the base link, the motors branch off it, and the propellers hang off the motors as revolute joints.",
-        "Every link has its own origin, collision mesh and inertia, because a URDF with default inertias does not fly like the real aircraft.",
-        "The simulation runs on WSL2 with ROS 2 Iron, Gazebo Harmonic, PX4 SITL and the ROS/Gazebo bridge, and the model holds a hover under PX4.",
-        "I owned the design workflow and the simulation architecture, and my teammates built the MAVROS/MAVLink bridge and the control side.",
-        "Next are object detection in Python nodes and a SvelteKit telemetry and video dashboard."
+        "AVR rewards autonomy, which makes it mostly a software contest. A simulated airframe lets the whole team test code at any hour instead of waiting for time on the physical drone.",
+        "The SolidWorks assembly reaches ROS 2 through the sw_urdf exporter. The frame is the base link, the motors branch off it, and each propeller sits on its own revolute joint.",
+        "Every link carries an origin, a collision mesh and inertial properties. A URDF with default inertias still flies, but not like the real aircraft.",
+        "Everything runs on WSL2: ROS 2 Iron, Gazebo Harmonic, PX4 SITL, MAVROS and the ROS/Gazebo bridge, with RViz for visualization. The model holds a hover under PX4.",
+        "Role: design workflow and simulation architecture. Teammates built the MAVROS/MAVLink bridge and the control side.",
+        "Planned: object detection in Python nodes, and a SvelteKit telemetry and video dashboard."
       ],
-      diagram: {
-        src: "img/uav-sim-stack.svg",
-        alt: "Simulation stack: SolidWorks assembly to sw_urdf exporter to URDF to Gazebo Harmonic, with ROS 2, a ROS/Gazebo bridge, PX4 SITL and a MAVROS bridge, all on WSL2",
-        caption: "The simulation stack. Red outlines are my work, grey is my teammates' work, and dashed boxes are planned."
-      },
       code: [
-        { file: "dexi5.urdf (the shape of the file, values left out)", text: `<link name="base_link">            <!-- the frame, from the SolidWorks assembly -->
+        { lang: "text", file: "how the pieces connect", text: `SolidWorks assembly -> sw_urdf exporter -> URDF -> Gazebo Harmonic
+Gazebo Harmonic  <->  PX4 SITL  <->  MAVROS  <->  ROS 2 Iron
+Gazebo Harmonic  <->  ros_gz_bridge  <->  ROS 2 Iron
+
+base_link
+|-- motor_1 -- prop_1
+|-- motor_2 -- prop_2
+|-- motor_3 -- prop_3
+\`-- motor_4 -- prop_4` },
+        { lang: "xml", file: "dexi5.urdf (the shape of the file, values left out)", text: `<link name="base_link">            <!-- the frame, from the SolidWorks assembly -->
   <visual>...</visual>
   <collision>...</collision>
   <inertial>...</inertial>
@@ -186,11 +213,27 @@ window.SITE = {
   <origin xyz="..." rpy="..."/>
 </joint>
 
-<joint name="prop_1_joint" type="continuous">   <!-- a revolute joint with no limits, so it spins freely -->
+<joint name="prop_1_joint" type="continuous">   <!-- revolute with no limits, so it spins freely -->
   <parent link="motor_1"/>
   <child  link="prop_1"/>
   <axis xyz="0 0 1"/>                          <!-- along the path of revolution -->
-</joint>` }
+</joint>` },
+        { lang: "bash", file: "setup-ros2-gazebo.bat (the bash it writes into WSL)", text: `sudo apt-get install -y ros-iron-desktop python3-colcon-common-extensions python3-rosdep
+sudo apt-get install -y gz-harmonic ros-iron-ros-gz ros-iron-ros-gz-bridge
+sudo apt-get install -y ros-iron-mavros ros-iron-mavros-extras geographiclib-tools
+sudo geographiclib-get-geoids egm96-5
+
+mkdir -p ~/ros2_ws/src
+cd ~/ros2_ws
+source /opt/ros/iron/setup.bash
+colcon build --symlink-install
+
+cd ~/PX4-Autopilot
+bash ./Tools/setup/ubuntu.sh --no-nuttx --no-sim-tools
+make px4_sitl_default
+
+export GZ_VERSION=harmonic
+export GZ_SIM_RESOURCE_PATH=$GZ_SIM_RESOURCE_PATH:$HOME/PX4-Autopilot/Tools/simulation/gz/resources` }
       ],
       links: [["Setup script", "https://github.com/kalebtkim/px4-sitl-ros2-wsl-setup"]]
     },
@@ -198,35 +241,38 @@ window.SITE = {
     {
       name: "UAV frame",
       tag: "Built",
+      when: "Jan 2025",
       title: "UAV Frame Build/Simulation",
       blurb: "Replacement airframe for a salvaged UAV, 250 × 178 × 65 mm in ABS",
-      lead: "The motors and electronics on an old UAV were still good, so the frame was the only part worth replacing.",
+      lead: "Replacement airframe for a salvaged UAV, 250 × 178 × 65 mm in ABS.",
       stack: "Autodesk Inventor, FEA, CAD, ABS",
       image: "img/proj-uav-frame.webp",
       points: [
-        "I rebuilt it in Inventor around the existing parts, inside a fixed 250 × 178 × 65 mm envelope, in ABS.",
-        "Every part is drawn twice, once to print on an FDM machine and once so it could be injection moulded later. The moulding constraint shaped most of the geometry: no undercuts, draft on the vertical faces, and walls thin enough for a mould to fill.",
-        "For the landing case I fixed the four feet and pushed 30 N straight down the centre. Peak von Mises stress was 4.44 MPa, against roughly 40 MPa yield for ABS.",
-        "The four arm joints share the load almost evenly, while the arm tips and feet carry almost none, so material could come out of both."
+        "The motors, electronics and hardware on the old UAV were still usable, so only the frame needed replacing. The new one is drawn in Inventor around those parts.",
+        "Every part exists in two versions: one that prints cleanly on an FDM machine, and one drawn so it could come out of an injection mould later. The mould version sets most of the shapes: no undercuts, draft on the vertical faces, wall thickness a mould can fill.",
+        "Landing case: four feet fixed, 30 N straight down through the centre of the plate. Peak von Mises stress is 4.44 MPa, against roughly 40 MPa yield for ABS.",
+        "All four arm joints take a near-equal share of the load. The arm tips and feet are almost unloaded, so material could come out of both in a later revision."
       ],
-      note: "This is one static load case on one mesh with stock ABS properties. A real landing is an impact, so the true peak is higher than 4.44 MPa."
+      note: "One static load case, one mesh, stock ABS properties from Inventor. A real landing is an impact, so the true peak is higher than 4.44 MPa."
     },
 
     {
       name: "Mount plate",
       tag: "Built",
+      when: "May 2026",
       title: "Bolted Mount Plate",
       blurb: "FEA practice: a bolted aluminium plate under 1,500 lbf",
-      lead: "A bolted plate under axial load is simple enough to estimate by hand, which makes it a good way to check an FEA setup.",
+      lead: "Bolted aluminium plate under 1,500 lbf, solved in Ansys as FEA practice.",
       stack: "Ansys, FEA, Inventor, 6061-T6",
       image: "img/proj-mount-plate.webp",
       points: [
-        "The plate is 4 × 4 × 3/8 in, 6061-T6, with four 1/4-20 clearance holes. I modelled it in Inventor, exported it as STEP and solved it in Ansys.",
-        "I applied 1,500 lbf over the top face with cylindrical supports on the four bores, and ran the study at three mesh densities.",
-        "Peak von Mises stress was 58.8 MPa at the bolt holes, a factor of safety of 4.7 on 276 MPa yield. The centre deflected 0.0218 mm.",
-        "The peak kept climbing as I refined the mesh, which is the sign of a stress singularity. The holes are drawn with sharp edges, and a fillet would put a bound on it."
+        "A bolted plate under axial load is simple enough to estimate by hand, so a bad setup shows up immediately. That makes it a useful first problem.",
+        "Geometry: 4 × 4 × 3/8 in, 6061-T6, four 1/4-20 clearance holes inset 0.6 in from the corners. Modelled in Inventor, exported as STEP, solved in Ansys.",
+        "Load: 1,500 lbf across the top face, cylindrical supports on the four bores, static linear. The study ran at three mesh densities.",
+        "Peak von Mises stress is 58.8 MPa at the bolt holes, a safety factor of 4.7 on 276 MPa yield. Maximum deflection is 0.0218 mm at the centre.",
+        "Peak stress kept rising as the mesh got finer. The holes have perfectly sharp edges, which makes a singularity, and a fillet would bound the value."
       ],
-      note: "The model has no bolt preload, contact or fatigue case, and the load is a uniform pressure rather than something passing through a joint."
+      note: "No bolt preload, no bolt-to-bore contact, no fatigue case. The load is uniform pressure instead of passing through a joint."
     }
 
   ],
