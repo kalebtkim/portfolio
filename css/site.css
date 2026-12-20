@@ -750,6 +750,14 @@ html:not([data-motion="always"]) .name-cover {
   letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent);
 }
 
+/* Diagrams: full width, captioned underneath. */
+.proj > .diagram { margin: 18px 0 0; border: 1px solid var(--rule); background: var(--page-2); }
+.diagram img { display: block; width: 100%; height: auto; }
+.diagram figcaption {
+  padding: 8px 14px; border-top: 1px solid var(--rule);
+  font-size: 12.5px; line-height: 1.5; color: var(--ink-faint);
+}
+
 /* Code blocks: full width under the text, scroll sideways rather than wrap. */
 .proj > .code { margin: 18px 0 0; border: 1px solid var(--rule); background: var(--page-2); }
 .proj > .code + .code { margin-top: 10px; }

@@ -168,6 +168,30 @@ window.SITE = {
         "I owned the design workflow and the simulation architecture, and my teammates built the MAVROS/MAVLink bridge and the control side.",
         "Next are object detection in Python nodes and a SvelteKit telemetry and video dashboard."
       ],
+      diagram: {
+        src: "img/uav-sim-stack.svg",
+        alt: "Simulation stack: SolidWorks assembly to sw_urdf exporter to URDF to Gazebo Harmonic, with ROS 2, a ROS/Gazebo bridge, PX4 SITL and a MAVROS bridge, all on WSL2",
+        caption: "The simulation stack. Red outlines are my work, grey is my teammates' work, and dashed boxes are planned."
+      },
+      code: [
+        { file: "dexi5.urdf (the shape of the file, values left out)", text: `<link name="base_link">            <!-- the frame, from the SolidWorks assembly -->
+  <visual>...</visual>
+  <collision>...</collision>
+  <inertial>...</inertial>
+</link>
+
+<joint name="motor_1_joint" type="fixed">
+  <parent link="base_link"/>
+  <child  link="motor_1"/>
+  <origin xyz="..." rpy="..."/>
+</joint>
+
+<joint name="prop_1_joint" type="continuous">   <!-- a revolute joint with no limits, so it spins freely -->
+  <parent link="motor_1"/>
+  <child  link="prop_1"/>
+  <axis xyz="0 0 1"/>                          <!-- along the path of revolution -->
+</joint>` }
+      ],
       links: [["Setup script", "https://github.com/kalebtkim/px4-sitl-ros2-wsl-setup"]]
     },
 

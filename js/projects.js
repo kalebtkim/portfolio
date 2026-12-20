@@ -41,6 +41,8 @@
   function hl(src) {
     return src.split("\n").map(function (line) {
       var i = line.indexOf("//");
+      var x = line.indexOf("<!--");
+      if (x >= 0 && (i < 0 || x < i)) { i = x; }
       var code = i < 0 ? line : line.slice(0, i);
       var cm = i < 0 ? "" : line.slice(i);
       code = esc(code)
@@ -55,6 +57,13 @@
       return '<figure class="code"><figcaption>' + esc(c.file) + "</figcaption>" +
         "<pre><code>" + hl(String(c.text || "")) + "</code></pre></figure>";
     }).join("");
+  }
+
+  function diagram(d) {
+    if (!d) { return ""; }
+    return '<figure class="diagram"><img src="' + esc(d.src) + '" alt="' + esc(d.alt || "") +
+      '" loading="lazy" decoding="async">' +
+      (d.caption ? "<figcaption>" + esc(d.caption) + "</figcaption>" : "") + "</figure>";
   }
 
   var list = S.projects || [];
@@ -91,7 +100,7 @@
           (stack ? '<dl class="stack"><dt>Stack</dt><dd>' + esc(stack) + "</dd></dl>" : "") +
           (btns ? '<p class="btns">' + btns + "</p>" : "") +
         "</div>" +
-      "</div>" + code(p.code) + "</article>";
+      "</div>" + diagram(p.diagram) + code(p.code) + "</article>";
   }).join("");
   }
 
