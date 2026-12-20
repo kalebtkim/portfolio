@@ -810,3 +810,6 @@ svg.cube { display: block; overflow: visible; }
   html:not([data-motion="always"]) #cube path { stroke-dashoffset: 0; animation: none; }
   html:not([data-motion="always"]) #cube polygon { opacity: 1; animation: none; }
 }
+
+/* Single-project view: the way back to the full list. */
+.proj-all, #projects > .all { margin: 8px 0 0; }

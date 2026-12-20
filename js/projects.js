@@ -59,7 +59,8 @@
 
   var list = S.projects || [];
 
-  host.innerHTML = list.map(function (p) {
+  function articles(items) {
+    return items.map(function (p) {
     var title = p.title || p.name;
     var id = p.id || slug(title);
     var stack = String(p.stack || "").split(",").map(function (t) {
@@ -93,15 +94,29 @@
         "</div>" +
       "</div>" + code(p.code) + "</article>";
   }).join("");
-
-  var n = document.getElementById("projects-n");
-  if (n) { n.textContent = list.length + " in all"; }
-
-  /* Arriving from the home page's list with a hash: the bar is fixed, so
-     let CSS scroll-padding place it rather than the browser's own idea of
-     the top of the element. */
-  if (location.hash) {
-    var el = document.getElementById(location.hash.slice(1));
-    if (el) { window.setTimeout(function () { el.scrollIntoView({ block: "start" }); }, 0); }
   }
+
+  function idOf(p) { return p.id || slug(p.title || p.name); }
+
+  /* Arriving with a project's id in the hash shows that project alone;
+     with no hash (or one that matches nothing) the whole list shows. */
+  function show() {
+    var want = decodeURIComponent(location.hash.slice(1));
+    var one = list.filter(function (p) { return idOf(p) === want; })[0];
+    var n = document.getElementById("projects-n");
+    if (one) {
+      host.innerHTML = articles([one]) +
+        '<p class="all"><a class="btn" href="projects.html">All projects</a></p>';
+      if (n) { n.textContent = "1 of " + list.length; }
+      document.title = (one.title || one.name) + " - Kaleb Kim";
+      window.scrollTo(0, 0);
+    } else {
+      host.innerHTML = articles(list);
+      if (n) { n.textContent = list.length + " in all"; }
+      document.title = "Projects - Kaleb Kim";
+    }
+  }
+
+  show();
+  window.addEventListener("hashchange", show);
 }());
